@@ -32,7 +32,6 @@ export async function fetchFeaturedArtists(): Promise<Artist[]> {
     });
 
     const list: Artist[] = [];
-    const seedFallback: Artist[] = [];
 
     if (artistsRes.data) {
       artistsRes.data.forEach((a: Artist) => {
@@ -43,9 +42,6 @@ export async function fetchFeaturedArtists(): Promise<Artist[]> {
         if (isRealArtist(a) && a.user_id) {
           list.push(enriched);
           return;
-        }
-        if (a?.id && a?.name && !String(a.id).startsWith('mock-') && !String(a.id).startsWith('test-')) {
-          seedFallback.push(enriched);
         }
       });
     }
@@ -73,8 +69,7 @@ export async function fetchFeaturedArtists(): Promise<Artist[]> {
       });
     }
 
-    const result = list.length > 0 ? list : seedFallback;
-    return result.sort((a, b) => (b.followers_count || 0) - (a.followers_count || 0));
+    return list.sort((a, b) => (b.followers_count || 0) - (a.followers_count || 0));
   } catch {
     return [];
   }
