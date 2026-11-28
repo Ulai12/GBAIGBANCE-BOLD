@@ -4,53 +4,48 @@ Mémoire de travail de GBAIGBANCE-BOLD.
 
 ## Tâche active
 
-**P2** — Localisation progressive des composants enfants du OrganizerDashboard (FR/EN).
+Aucune (dernière tâche P2 terminée).
 
 ## Objectif
 
-Rendre bilingue l'ensemble du tableau de bord organisateur pour une expérience cohérente selon la langue active.
+—
 
 ## Progression
 
-- OrganizerDashboardScreen : localisé principal (23-26 nov).
-- OrganizerMetricsChart + OrganizerRefundsTab : localisés (24 nov).
-- EventManagementModal : localisé (24 nov).
-- TicketScannerModal : complet (25 nov).
-- Formulaire de création + invitation collaborateur : clés ajoutées, remplacements appliqués localement (28 nov).
+- OrganizerDashboardScreen : **complet** (header, tabs, liste, statuses, formulaire création, collab, options billets, scanner, delete modal, toasts).
+- OrganizerMetricsChart + OrganizerRefundsTab : localisés.
+- EventManagementModal : localisé.
+- TicketScannerModal : complet.
 
 ## Fichiers concernés
 
-- src/locales/fr/organizer.json
-- src/locales/en/organizer.json
-- src/screens/OrganizerDashboardScreen.tsx
-- Autres composants organizer.
+- src/screens/OrganizerDashboardScreen.tsx (35429 o, commit 872f7e43)
+- src/locales/fr/organizer.json + en/organizer.json (clé collabRoleLabel présente)
 
 ## Dernière action
 
-2026-11-28 — Tentative de finalisation de la localisation du formulaire de création et invitation collaborateur. Locales FR/EN mises à jour avec collabRoleLabel (commit f9e7ec0e). Incident de troncature PLACEHOLDER sur OrganizerDashboardScreen.tsx lors du push (commits dc972bbe, b100d982). Restauration nécessaire.
+2026-11-28 (soir) — Vérification post-incident : OrganizerDashboardScreen.tsx est bien restauré et bilingue (commit 872f7e43 « fix(P0): restore organizer dashboard and finish bilingual create UI »). Aucun hardcode FR restant sur les sections create/collab. Taille OK (>30 ko). Ne touche pas Explorer par catégories.
 
 ## Prochaine étape
 
-Restaurer OrganizerDashboardScreen.tsx depuis la version saine (bda5a141 ou local updated) avec les t() appliqués, vérifier taille >30ko, puis tester le switch de langue sur le formulaire de création et le scanner.
+Choisir une nouvelle tâche P2/P3 dans le backlog (ex. harmonisation états loading/empty, ou autre écran non localisé).
 
 ## Vérifications
 
-- Locales FR/EN OK avec nouvelle clé (taille full).
-- TSX actuellement placeholder (taille ~17o) — à restaurer immédiatement.
-- Ne pas toucher Explorer par catégories.
+- TSX : 35429 octets, pas de PLACEHOLDER, t() partout sur le formulaire create/collab.
+- Locales FR/EN OK.
 
 ## Backlog
 
 - Harmonisation états loading/empty restants.
-- Tests runtime switch langue sur le scanner et le formulaire.
+- Tests runtime switch langue (formulaire + scanner) sur Preview.
 - Autres écrans non localisés si découverts.
+- [Propriétaire] PAYMENT_WEBHOOK_SECRET + tests like/follow non-démo.
 
 ## Historique
 
-- 2026-11-28 : Localisation create/collab préparée + incident troncature TSX.
-- 2026-11-26 : Localisation du formulaire de création et collab dans OrganizerDashboardScreen.
-- 2026-11-25 : TicketScannerModal — dernier "Fermer" localisé (40066d53).
-- 2026-11-24 : EventManagementModal localisé.
-- 2026-11-24 : Metrics + Refunds localisés.
-- 2026-11-23 : OrganizerDashboardScreen localisé.
-- Précédent : HomeScreen, Profile, Tickets, Explore, etc.
+- 2026-11-28 : Restauration P0 OrganizerDashboard + finalisation i18n create/collab (872f7e43). Incident placeholder résolu.
+- 2026-11-26 : Localisation formulaire + collab.
+- 2026-11-25 : TicketScannerModal final.
+- 2026-11-24 : Metrics, Refunds, EventManagementModal.
+- 2026-11-23 : OrganizerDashboard principal + Explore + Notifications + perf CSS.
