@@ -41,6 +41,7 @@ import {
   type UserLocationState,
 } from '@/utils/geo';
 import type { Event, Artist, Organization } from '@/types';
+import { isRealArtist, isRealOrganization } from '@/features/events/status';
 import type { LucideIcon } from 'lucide-react';
 
 const GbaigbanceStatsDashboard = lazy(() =>
@@ -90,8 +91,8 @@ export function HomeScreen({
   );
   const [trending, setTrending] = useState<Event[]>(initialCache.data?.trending || []);
   const [nearby, setNearby] = useState<Event[]>(initialCache.data?.nearby || []);
-  const [artists, setArtists] = useState<Artist[]>(initialCache.data?.artists || []);
-  const [organizations, setOrganizations] = useState<Organization[]>(initialCache.data?.organizations || []);
+  const [artists, setArtists] = useState<Artist[]>((initialCache.data?.artists || []).filter(isRealArtist));
+  const [organizations, setOrganizations] = useState<Organization[]>((initialCache.data?.organizations || []).filter(isRealOrganization));
   const [platformStats, setPlatformStats] = useState<PlatformStats | null>(() =>
     initialCache.data?.stats?.analyticsVersion === 2 ? initialCache.data.stats : null
   );
@@ -138,8 +139,8 @@ export function HomeScreen({
           setFeatured((cached.featured || []).filter((e) => !isEventTerminated(e)));
           setTrending(cached.trending);
           setNearby(cached.nearby);
-          setArtists(cached.artists);
-          setOrganizations(cached.organizations);
+          setArtists((cached.artists || []).filter(isRealArtist));
+          setOrganizations((cached.organizations || []).filter(isRealOrganization));
           setPlatformStats(cached.stats?.analyticsVersion === 2 ? cached.stats : null);
           setLoading(false);
         }
@@ -238,8 +239,8 @@ export function HomeScreen({
       const validUp = sortEventsWithActiveFirst(up.filter((e) => e.status === 'published' && !isEventTerminated(e)));
       const newNearby = (validUp.length > 0 ? validUp : masterEvents).slice(0, 6);
 
-      const cappedArtists = art.slice(0, 8);
-      const cappedOrgs = orgs.slice(0, 6);
+      const cappedArtists = art.filter(isRealArtist).slice(0, 8);
+      const cappedOrgs = orgs.filter(isRealOrganization).slice(0, 6);
 
       setFeatured(newFeat);
       setTrending(newTrend);
@@ -806,7 +807,7 @@ export function HomeScreen({
                 onClick={() => setSeeMoreType('nearby')}
                 className="flex items-center gap-1 text-[13px] font-bold text-[#6600FF] hover:text-[#5200cc] active:scale-95 transition-all bg-[#6600FF]/[0.08] hover:bg-[#6600FF]/15 dark:bg-[#6600FF]/20 px-3 py-1.5 rounded-full cursor-pointer shrink-0"
               >
-                <span>{t('events', 'home.seeMore')}</span>
+                <span>{t('events', 'home.seeMoreLabel')}</span>
                 <ChevronRight className="w-3.5 h-3.5" strokeWidth={2.5} />
               </button>
             </div>
@@ -857,7 +858,7 @@ export function HomeScreen({
               onClick={() => setSeeMoreType('preferences')}
               className="flex items-center gap-1 text-[13px] font-bold text-[#6600FF] hover:text-[#5200cc] active:scale-95 transition-all bg-[#6600FF]/[0.08] hover:bg-[#6600FF]/15 dark:bg-[#6600FF]/20 px-3 py-1.5 rounded-full cursor-pointer shrink-0"
             >
-              <span>{t('events', 'home.seeMore')}</span>
+              <span>{t('events', 'home.seeMoreLabel')}</span>
               <ChevronRight className="w-3.5 h-3.5" strokeWidth={2.5} />
             </button>
           </div>
@@ -893,7 +894,7 @@ export function HomeScreen({
               onClick={() => setSeeMoreType('free')}
               className="flex items-center gap-1 text-[13px] font-bold text-[#6600FF] hover:text-[#5200cc] active:scale-95 transition-all bg-[#6600FF]/[0.08] hover:bg-[#6600FF]/15 dark:bg-[#6600FF]/20 px-3 py-1.5 rounded-full cursor-pointer shrink-0"
             >
-              <span>{t('events', 'home.seeMore')}</span>
+              <span>{t('events', 'home.seeMoreLabel')}</span>
               <ChevronRight className="w-3.5 h-3.5" strokeWidth={2.5} />
             </button>
           </div>
@@ -929,7 +930,7 @@ export function HomeScreen({
               onClick={() => setSeeMoreType('unmissable')}
               className="flex items-center gap-1 text-[13px] font-bold text-[#6600FF] hover:text-[#5200cc] active:scale-95 transition-all bg-[#6600FF]/[0.08] hover:bg-[#6600FF]/15 dark:bg-[#6600FF]/20 px-3 py-1.5 rounded-full cursor-pointer shrink-0"
             >
-              <span>{t('events', 'home.seeMore')}</span>
+              <span>{t('events', 'home.seeMoreLabel')}</span>
               <ChevronRight className="w-3.5 h-3.5" strokeWidth={2.5} />
             </button>
           </div>
@@ -965,7 +966,7 @@ export function HomeScreen({
               onClick={() => setSeeMoreType('artists')}
               className="flex items-center gap-1 text-[13px] font-bold text-[#6600FF] hover:text-[#5200cc] active:scale-95 transition-all bg-[#6600FF]/[0.08] hover:bg-[#6600FF]/15 dark:bg-[#6600FF]/20 px-3 py-1.5 rounded-full cursor-pointer shrink-0 ml-2"
             >
-              <span>{t('events', 'home.seeMore')}</span>
+              <span>{t('events', 'home.seeMoreLabel')}</span>
               <ChevronRight className="w-3.5 h-3.5" strokeWidth={2.5} />
             </button>
           </div>
@@ -1031,7 +1032,7 @@ export function HomeScreen({
               onClick={() => setSeeMoreType('organizations')}
               className="flex items-center gap-1 text-[13px] font-bold text-[#6600FF] hover:text-[#5200cc] active:scale-95 transition-all bg-[#6600FF]/[0.08] hover:bg-[#6600FF]/15 dark:bg-[#6600FF]/20 px-3 py-1.5 rounded-full cursor-pointer shrink-0 ml-2"
             >
-              <span>{t('events', 'home.seeMore')}</span>
+              <span>{t('events', 'home.seeMoreLabel')}</span>
               <ChevronRight className="w-3.5 h-3.5" strokeWidth={2.5} />
             </button>
           </div>
