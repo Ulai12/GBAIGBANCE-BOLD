@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Maintenance compteurs sociaux — fonction de resynchronisation sécurisée.
+Intégrité monétaire — contraintes CHECK pour montants XOF entiers.
 
 ## Objectif
-Fournir un outil de resync one-shot (service_role uniquement) pour recalculer likes_count / followers_count des lignes non-démo depuis les tables de liaison, sans toucher aux seeds is_demo.
+Garantir que les champs de prix (events.price_min/max, ticket_options.price, tickets.price_paid) ne contiennent que des entiers non négatifs (aligné avec « Montants en entiers (XOF) »).
 
 ## Progression
-- Vérification drift : 0 écart sur artists, organizations, events non-démo.
-- Fonction resync_social_counters créée, appliquée et testée (retour 0 updates, grants OK).
-- Migration versionnée (commit cab285a).
+- Vérification : 0 valeurs fractionnaires ou négatives existantes.
+- Migration 20261129120000_enforce_integer_xof_amounts créée, poussée et appliquée.
+- Contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261128120000_add_resync_social_counters.sql
+- supabase/migrations/20261129120000_enforce_integer_xof_amounts.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-11-28 — Ajout et application de resync_social_counters (non-démo only, service_role).
+2026-11-29 — Ajout et application des CHECK integer XOF (commit c60f3a14).
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,9 +29,8 @@ Fournir un outil de resync one-shot (service_role uniquement) pour recalculer li
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Fonction exécutée : success true, 0 rows updated (pas de drift). OK.
-- Grants : uniquement postgres + service_role. OK.
-- Fichier migration distant 1635 o, SHA 892de5c. OK.
+- Contraintes présentes : events_price_min/max_integer_xof, ticket_options_price_integer_xof, tickets_price_paid_integer_xof. OK.
+- Fichier migration distant 1689 o, SHA 3f6917d6. OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -42,7 +41,7 @@ Fournir un outil de resync one-shot (service_role uniquement) pour recalculer li
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF, dates UTC, numéros +228/+229, RLS sur tables exposées.
+Conventions : montants entiers XOF (désormais enforced par CHECK), dates UTC, numéros +228/+229, RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -52,11 +51,11 @@ Conventions : montants entiers XOF, dates UTC, numéros +228/+229, RLS sur table
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261129120000_enforce_integer_xof_amounts (appliquée 2026-11-29)
 - 20261128120000_add_resync_social_counters (appliquée 2026-11-28)
 - 20261127160000_align_follow_toggles_followers_count (appliquée 2026-11-27)
 - 20261127120000_add_tickets_checked_in_by_index (appliquée 2026-11-27)
 - 20261126120000_fix_remaining_multiple_permissive_and_internal_tables_rls (appliquée 2026-11-26)
-- 20261124130000_revoke_execute_internal_security_definer (appliquée 2026-11-24)
 
 ## ACTIONS REQUISES DU PROPRIÉTAIRE
 - Configurer PAYMENT_WEBHOOK_SECRET dans le dashboard Supabase.
@@ -81,11 +80,11 @@ Conventions : montants entiers XOF, dates UTC, numéros +228/+229, RLS sur table
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-11-29 : Contraintes CHECK integer XOF sur price_min/max, price, price_paid.
 - 2026-11-28 : Ajout resync_social_counters (service_role, non-démo only).
 - 2026-11-27 (soir) : Alignement toggle_artist_follow / toggle_organization_follow (COUNT + is_demo + followers_count dans la réponse).
 - 2026-11-27 (midi) : Index tickets.checked_in_by.
 - 2026-11-26 : Consolidation policies permissives multiples + service_role tables internes.
-- 2026-11-23 : Fix toggle_event_like (compteur fiable, protection is_demo).
 
 ## Pour les autres automatisations
 - Branche unique FRONTEND-iA.
@@ -94,12 +93,14 @@ Conventions : montants entiers XOF, dates UTC, numéros +228/+229, RLS sur table
 - Follows artistes/orgs : réponses JSON enrichies (`following`, `followers_count`, `code`). Rétrocompat si le front ne lisait que `following`.
 - user_follows inchangé (pas de compteur profil).
 - Nouvelle RPC interne : resync_social_counters (service_role only).
+- Montants prix : désormais forcés en entiers XOF ≥0 (CHECK). Le front doit envoyer des entiers.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
 - [Propriétaire] Tester like + follow non-démo (compteurs).
 - [Backend] Aucune action immédiate requise sur les compteurs.
 - [Automatisation frontend] Utiliser `followers_count` renvoyé par les RPCs follow si l'UI affiche le nombre.
+- [Automatisation frontend] S'assurer que les prix envoyés sont des entiers (pas de float).
 
 ## 2026-11-28 — Note pour automatisations
 - [Backend] resync_social_counters disponible pour maintenance. Aucun changement UI.
@@ -109,3 +110,4 @@ Conventions : montants entiers XOF, dates UTC, numéros +228/+229, RLS sur table
 - [Automatisation frontend] Polish responsive/dark mode OrganizerDashboard livré (commit 07aa2c6f). Aucune action backend requise.
 - [Propriétaire] QA manuelle du formulaire de création en dark mode + FR/EN recommandée.
 - [Automatisation frontend] ProfileScreen.tsx peut être tronqué (placeholder détecté session 29/11). Restaurer depuis 52116ba si taille <20ko. Polish a11y (min-h44 + focus-visible) en cours. Ne pas toucher Explorer par catégories.
+- [Backend] Contraintes CHECK integer XOF appliquées. Aucun impact UI si les montants sont déjà entiers.
