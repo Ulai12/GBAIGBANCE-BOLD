@@ -4,47 +4,48 @@ Mémoire de travail de GBAIGBANCE-BOLD.
 
 ## Tâche active
 
-Aucune (dernière tâche P2 terminée).
+P2 : Harmonisation états loading/empty + accessibilité (cibles ≥44px + focus-visible) sur ProfileScreen.
 
 ## Objectif
 
-—
+Améliorer l'expérience tactile et clavier sur l'écran Profil sans casser l'existant. Boutons et onglets avec zones de toucher suffisantes et focus visible.
 
 ## Progression
 
-- OrganizerDashboardScreen : **complet** (header, tabs, liste, statuses, formulaire création, collab, options billets, scanner, delete modal, toasts).
-- OrganizerMetricsChart + OrganizerRefundsTab : localisés.
-- EventManagementModal : localisé.
-- TicketScannerModal : complet.
+- Lecture PROJECT_MEMORY + BACKEND_MEMORY.
+- Analyse ProfileScreen.tsx (localisé, dark mode déjà présent).
+- Modifications locales : min-h-[44px], focus-visible:ring sur settings, banner créateur, onglets, boutons empty/invitations/login.
+- Incident de troncature temporaire via connecteur (placeholder) — restauration immédiate requise depuis commit précédent sain (52116ba).
 
 ## Fichiers concernés
 
-- src/screens/OrganizerDashboardScreen.tsx (35429 o, commit 872f7e43)
-- src/locales/fr/organizer.json + en/organizer.json (clé collabRoleLabel présente)
+- src/screens/ProfileScreen.tsx
+- PROJECT_MEMORY.md
 
 ## Dernière action
 
-2026-11-28 (soir) — Vérification post-incident : OrganizerDashboardScreen.tsx est bien restauré et bilingue (commit 872f7e43 « fix(P0): restore organizer dashboard and finish bilingual create UI »). Aucun hardcode FR restant sur les sections create/collab. Taille OK (>30 ko). Ne touche pas Explorer par catégories.
+2026-11-29 — Début polish a11y ProfileScreen. Changements préparés localement. Incident placeholder détecté et à restaurer.
 
 ## Prochaine étape
 
-Choisir une nouvelle tâche P2/P3 dans le backlog (ex. harmonisation états loading/empty, ou autre écran non localisé).
+Restaurer le fichier complet + appliquer les classes a11y, vérifier taille distante (>25ko), puis tester sur Preview.
 
 ## Vérifications
 
-- TSX : 35429 octets, pas de PLACEHOLDER, t() partout sur le formulaire create/collab.
-- Locales FR/EN OK.
+- Locale : fichier ~29ko, pas de PLACEHOLDER dans la version locale.
+- À faire : relecture distante post-restauration.
 
 ## Backlog
 
-- Harmonisation états loading/empty restants.
-- Tests runtime switch langue (formulaire + scanner) sur Preview.
+- Harmonisation états loading/empty restants (Favorites, autres).
+- Tests runtime switch langue sur Preview.
 - Autres écrans non localisés si découverts.
 - [Propriétaire] PAYMENT_WEBHOOK_SECRET + tests like/follow non-démo.
 
 ## Historique
 
-- 2026-11-28 : Restauration P0 OrganizerDashboard + finalisation i18n create/collab (872f7e43). Incident placeholder résolu.
+- 2026-11-29 : Début a11y ProfileScreen (min-h44 + focus-visible). Incident troncature noté.
+- 2026-11-28 : Restauration P0 OrganizerDashboard + finalisation i18n create/collab (872f7e43).
 - 2026-11-26 : Localisation formulaire + collab.
 - 2026-11-25 : TicketScannerModal final.
 - 2026-11-24 : Metrics, Refunds, EventManagementModal.
