@@ -539,3 +539,12 @@ Restauration P0 terminée. Reprendre polish scanner ou localisation restante das
 - Aucun changement backend/API, migration, données métier, dépendance, lockfile ou « Explorer par catégorie ». Aucun PR et aucun force push.
 - Prochaine priorité : QA manuelle du profil sur iPhone/viewport 320 px et tablette, FR/EN, clair/sombre, navigation clavier, métriques et changement de compte pendant le chargement; tester l'acceptation/refus d'invitation avec un compte de test.
 
+## 2026-11-29 — Complément QA du profil (suite au commit c3ec4b0)
+- `src/components/ProfileHeader.tsx` : hauteur minimale de 68 px appliquée aussi à la métrique non interactive « Sorties » pour aligner les 4 tuiles; forme du focus avatar adaptée au masque rond/squircle; badge caméra ramené à 32 px car il est décoratif et la cible accessible est le bouton avatar complet.
+- Partage natif localisé : titre et description de la feuille de partage passent maintenant par les traductions FR/EN. Libellés accessibles anglais ajustés pour éviter les formulations singulier/pluriel incorrectes.
+- `src/screens/ProfileScreen.tsx` : l'événement de déconnexion invalide immédiatement l'identifiant de requête actif et réinitialise l'état « réponse en cours », afin d'empêcher une réponse réseau tardive de repeupler l'ancien profil.
+- FR/EN : 2 clés de partage ajoutées; 58 clés par langue, ensembles identiques et toutes les clés utilisées par ProfileHeader/ProfileScreen présentes.
+- Commit code : `95d17acf2c9f39856ddd6507b71c65470642463d`. Preview Vercel `dpl_6GYv5sYCjVenb7HS3XwAEvhu8eea` : READY, https://gbaigbance-event-6cxnn9a95-shogun10.vercel.app. Build Vite réussi : 3 337 modules, 5,20 s; PWA 81 entrées (3 354,60 KiB); 14 fichiers statiques synchronisés; build terminé en 16 s. Smoke test HTTP : 200 OK.
+- Non exécutés inchangés : typecheck/lint séparés, tests unitaires/intégration et QA visuelle réelle. Le connecteur Browser reste inaccessible sans contexte navigateur d'origine; aucune validation visuelle sur iPhone/tablette ne doit être revendiquée.
+- Branche utilisée : `FRONTEND-iA`; aucun PR, aucun force push; aucun backend/API ni « Explorer par catégorie » modifié.
+
