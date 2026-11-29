@@ -17,6 +17,8 @@ interface ProfileHeaderProps {
   onOpenTickets?: () => void;
 }
 
+const PROFILE_HEADER_FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#151322]';
+
 export function ProfileHeader({
   profile,
   eventsCount = 0,
@@ -58,35 +60,28 @@ export function ProfileHeader({
         {/* Rangée supérieure : Actions rapides & Avatar */}
         <div className="flex items-start justify-between mb-4">
           {/* Avatar avec bague VIP et overlay d'édition */}
-          <div className="relative">
-            <div
-              className="relative cursor-pointer group active:scale-95 transition-transform"
-              onClick={onAvatarClick || onEditClick}
-              title="Modifier et redimensionner la photo de profil"
-            >
-              <UserAvatar
-                id={profile.id}
-                src={profile.avatar_url}
-                name={profile.name}
-                role={profile.role}
-                size="2xl"
-                shape={isCreator ? 'squircle' : 'circle'}
-                isVerified={isCreator}
-                className="w-24 h-24 ring-4 ring-[#6600FF]/25 dark:ring-[#6600FF]/40 shadow-lg"
-              />
-            </div>
-
-            {(onAvatarClick || onEditClick) && (
-              <button
-                type="button"
-                onClick={onAvatarClick || onEditClick}
-                className="absolute -bottom-1 -right-1 bg-white dark:bg-[#1E1B2E] text-gray-700 dark:text-gray-200 p-2 rounded-full ring-2 ring-black/10 dark:ring-white/20 shadow-md hover:bg-gray-100 dark:hover:bg-[#2A2640] transition-all cursor-pointer z-20"
-                title="Changer et recadrer la photo"
-              >
-                <Camera className="w-3.5 h-3.5 text-[#6600FF] dark:text-[#A78BFA]" />
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={onAvatarClick || onEditClick}
+            disabled={!onAvatarClick && !onEditClick}
+            aria-label={t('profile', 'changeAvatar')}
+            title={t('profile', 'changeAvatar')}
+            className={`relative block rounded-[2rem] cursor-pointer group active:scale-95 transition-transform ${PROFILE_HEADER_FOCUS_RING} disabled:cursor-default disabled:active:scale-100`}
+          >
+            <UserAvatar
+              id={profile.id}
+              src={profile.avatar_url}
+              name={profile.name}
+              role={profile.role}
+              size="2xl"
+              shape={isCreator ? 'squircle' : 'circle'}
+              isVerified={isCreator}
+              className="w-24 h-24 ring-4 ring-[#6600FF]/25 dark:ring-[#6600FF]/40 shadow-lg"
+            />
+            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-11 h-11 rounded-full bg-white dark:bg-[#1E1B2E] text-gray-700 dark:text-gray-200 ring-2 ring-black/10 dark:ring-white/20 shadow-md flex items-center justify-center pointer-events-none">
+              <Camera className="w-4 h-4 text-[#6600FF] dark:text-[#A78BFA]" />
+            </span>
+          </button>
 
           {/* Boutons d'action rapides profil */}
           <div className="flex items-center gap-2">
@@ -94,9 +89,9 @@ export function ProfileHeader({
               <button
                 type="button"
                 onClick={onOpenQR}
-                aria-label="Mon QR Code"
-                className="w-10 h-10 rounded-2xl bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 flex items-center justify-center hover:bg-gray-200 transition-all active:scale-95 shadow-xs"
-                title="Pass d'accès QR"
+                aria-label={t('profile', 'openQr')}
+                className={`w-11 h-11 rounded-2xl bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 flex items-center justify-center hover:bg-gray-200 transition-all active:scale-95 shadow-xs ${PROFILE_HEADER_FOCUS_RING}`}
+                title={t('profile', 'openQr')}
               >
                 <QrCode className="w-5 h-5" />
               </button>
@@ -104,9 +99,9 @@ export function ProfileHeader({
             <button
               type="button"
               onClick={handleShare}
-              aria-label="Partager"
-              className="w-10 h-10 rounded-2xl bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 flex items-center justify-center hover:bg-gray-200 transition-all active:scale-95 shadow-xs"
-              title="Partager le profil"
+              aria-label={t('profile', 'shareProfile')}
+              className={`w-11 h-11 rounded-2xl bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 flex items-center justify-center hover:bg-gray-200 transition-all active:scale-95 shadow-xs ${PROFILE_HEADER_FOCUS_RING}`}
+              title={t('profile', 'shareProfile')}
             >
               <Share2 className="w-5 h-5" />
             </button>
@@ -121,14 +116,14 @@ export function ProfileHeader({
             </h1>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#6600FF]/10 dark:bg-[#6600FF]/25 text-[#6600FF] dark:text-[#A78BFA] text-xs font-bold">
               <Sparkles className="w-3 h-3" />
-              {isCreator ? 'Créateur Pro' : 'Membre Pass'}
+              {isCreator ? t('profile', 'creatorProBadge') : t('profile', 'memberPassBadge')}
             </span>
           </div>
 
           <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400">
             <span className="flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-[#6600FF]" />
-              {flag} {profile.city || 'Lomé'}
+              {flag} {profile.city || t('profile', 'locationUnknown')}
             </span>
             <span>•</span>
             <span className="capitalize">{t('common', profile.role)}</span>
@@ -146,13 +141,15 @@ export function ProfileHeader({
           <button
             type="button"
             onClick={onOpenTickets}
-            className="p-2.5 rounded-2xl bg-gray-50/80 dark:bg-white/[0.04] text-center border border-black/[0.03] dark:border-white/[0.04] active:scale-95 transition-transform cursor-pointer"
+            disabled={!onOpenTickets}
+            aria-label={t('profile', 'metricTicketsAria').replace('{count}', String(ticketsCount))}
+            className={`min-h-[68px] p-2.5 rounded-2xl bg-gray-50/80 dark:bg-white/[0.04] text-center border border-black/[0.03] dark:border-white/[0.04] active:scale-95 transition-transform cursor-pointer disabled:cursor-default disabled:active:scale-100 ${PROFILE_HEADER_FOCUS_RING}`}
           >
             <p className="text-lg font-black text-[#17131D] dark:text-white leading-none">
               {ticketsCount}
             </p>
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-1 flex items-center justify-center gap-1">
-              <Ticket className="w-3 h-3 text-[#10B981]" /> Billets
+              <Ticket className="w-3 h-3 text-[#10B981]" /> {t('profile', 'metricTickets')}
             </p>
           </button>
 
@@ -161,35 +158,39 @@ export function ProfileHeader({
               {eventsCount}
             </p>
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-1 flex items-center justify-center gap-1">
-              <Calendar className="w-3 h-3 text-[#6600FF]" /> Sorties
+              <Calendar className="w-3 h-3 text-[#6600FF]" /> {t('profile', 'metricEvents')}
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => onOpenSubscriptions?.('followers')}
-            className="p-2.5 rounded-2xl bg-gray-50/80 dark:bg-white/[0.04] text-center border border-black/[0.03] dark:border-white/[0.04] active:scale-95 transition-transform cursor-pointer"
-            title="Voir mes abonnés"
+            disabled={!onOpenSubscriptions}
+            aria-label={t('profile', 'metricFollowersAria').replace('{count}', String(followersCount ?? 0))}
+            className={`min-h-[68px] p-2.5 rounded-2xl bg-gray-50/80 dark:bg-white/[0.04] text-center border border-black/[0.03] dark:border-white/[0.04] active:scale-95 transition-transform cursor-pointer disabled:cursor-default disabled:active:scale-100 ${PROFILE_HEADER_FOCUS_RING}`}
+            title={t('profile', 'metricFollowers')}
           >
             <p className="text-lg font-black text-[#17131D] dark:text-white leading-none">
               {followersCount ?? 0}
             </p>
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-1 flex items-center justify-center gap-1">
-              <Users className="w-3 h-3 text-[#6600FF]" /> Abonnés
+              <Users className="w-3 h-3 text-[#6600FF]" /> {t('profile', 'metricFollowers')}
             </p>
           </button>
 
           <button
             type="button"
             onClick={() => onOpenSubscriptions?.('users')}
-            className="p-2.5 rounded-2xl bg-gray-50/80 dark:bg-white/[0.04] text-center border border-black/[0.03] dark:border-white/[0.04] active:scale-95 transition-transform cursor-pointer"
-            title="Voir mes abonnements"
+            disabled={!onOpenSubscriptions}
+            aria-label={t('profile', 'metricFollowingAria').replace('{count}', String(followingCount))}
+            className={`min-h-[68px] p-2.5 rounded-2xl bg-gray-50/80 dark:bg-white/[0.04] text-center border border-black/[0.03] dark:border-white/[0.04] active:scale-95 transition-transform cursor-pointer disabled:cursor-default disabled:active:scale-100 ${PROFILE_HEADER_FOCUS_RING}`}
+            title={t('profile', 'metricFollowing')}
           >
             <p className="text-lg font-black text-[#17131D] dark:text-white leading-none">
               {followingCount}
             </p>
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-1 flex items-center justify-center gap-1">
-              <Users className="w-3 h-3 text-[#EC4899]" /> Abonnements
+              <Users className="w-3 h-3 text-[#EC4899]" /> {t('profile', 'metricFollowing')}
             </p>
           </button>
         </div>

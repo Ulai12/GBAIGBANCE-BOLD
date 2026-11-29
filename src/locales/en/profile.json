@@ -41,5 +41,18 @@
   "memberPass": "Member access pass",
   "memberId": "Member ID: #GB-{id}",
   "qrDesc": "Present this QR Code at secure entrances of Gbaigbance events to verify your identity and reserved tickets.",
-  "closePass": "Close my pass"
+  "closePass": "Close my pass",
+  "changeAvatar": "Change profile photo",
+  "openQr": "Open my QR pass",
+  "shareProfile": "Share profile",
+  "creatorProBadge": "Pro Creator",
+  "memberPassBadge": "Member Pass",
+  "locationUnknown": "City not set",
+  "metricTickets": "Tickets",
+  "metricEvents": "Events",
+  "metricFollowers": "Followers",
+  "metricFollowing": "Following",
+  "metricTicketsAria": "View my {count} tickets",
+  "metricFollowersAria": "View my {count} followers",
+  "metricFollowingAria": "View my {count} following"
 }

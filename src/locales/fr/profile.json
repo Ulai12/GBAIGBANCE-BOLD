@@ -41,5 +41,18 @@
   "memberPass": "Pass d'accès membre",
   "memberId": "Identifiant membre : #GB-{id}",
   "qrDesc": "Présentez ce QR Code aux entrées sécurisées des événements Gbaigbance pour vérifier votre identité et vos billets réservés.",
-  "closePass": "Fermer mon pass"
+  "closePass": "Fermer mon pass",
+  "changeAvatar": "Modifier la photo de profil",
+  "openQr": "Ouvrir mon pass QR",
+  "shareProfile": "Partager le profil",
+  "creatorProBadge": "Créateur Pro",
+  "memberPassBadge": "Membre Pass",
+  "locationUnknown": "Ville non renseignée",
+  "metricTickets": "Billets",
+  "metricEvents": "Sorties",
+  "metricFollowers": "Abonnés",
+  "metricFollowing": "Abonnements",
+  "metricTicketsAria": "Voir mes {count} billets",
+  "metricFollowersAria": "Voir mes {count} abonnés",
+  "metricFollowingAria": "Voir mes {count} abonnements"
 }
