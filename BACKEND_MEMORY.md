@@ -104,3 +104,8 @@ Conventions : montants entiers XOF, dates UTC, numéros +228/+229, RLS sur table
 ## 2026-11-28 — Note pour automatisations
 - [Backend] resync_social_counters disponible pour maintenance. Aucun changement UI.
 - [Automatisation frontend] Ne pas réécrire les gros fichiers TSX en entier via connecteur (risque troncature >25ko). Petites modifs ciblées uniquement.
+
+
+## 2026-11-29 — Note pour automatisations
+- [Automatisation frontend] Polish responsive/dark mode OrganizerDashboard livré (commit 07aa2c6f). Aucune action backend requise.
+- [Propriétaire] QA manuelle du formulaire de création en dark mode + FR/EN recommandée.
