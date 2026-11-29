@@ -98,6 +98,8 @@ export function ProfileScreen({
 
   useEffect(() => {
     const handleSignedOut = () => {
+      activeUserIdRef.current = undefined;
+      setResponding(null);
       setMyEvents([]);
       setTicketsCount(0);
       setFollowingCount(0);

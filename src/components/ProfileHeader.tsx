@@ -39,8 +39,8 @@ export function ProfileHeader({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Profil de ${profile.name} sur Gbaigbance`,
-          text: `Découvrez le profil et les événements de ${profile.name} sur Gbaigbance`,
+          title: t('profile', 'shareTitle').replace('{name}', profile.name),
+          text: t('profile', 'shareDescription').replace('{name}', profile.name),
           url: window.location.href,
         });
       } catch {
@@ -66,7 +66,7 @@ export function ProfileHeader({
             disabled={!onAvatarClick && !onEditClick}
             aria-label={t('profile', 'changeAvatar')}
             title={t('profile', 'changeAvatar')}
-            className={`relative block rounded-[2rem] cursor-pointer group active:scale-95 transition-transform ${PROFILE_HEADER_FOCUS_RING} disabled:cursor-default disabled:active:scale-100`}
+            className={`relative block ${isCreator ? 'rounded-[2rem]' : 'rounded-full'} cursor-pointer group active:scale-95 transition-transform ${PROFILE_HEADER_FOCUS_RING} disabled:cursor-default disabled:active:scale-100`}
           >
             <UserAvatar
               id={profile.id}
@@ -78,7 +78,7 @@ export function ProfileHeader({
               isVerified={isCreator}
               className="w-24 h-24 ring-4 ring-[#6600FF]/25 dark:ring-[#6600FF]/40 shadow-lg"
             />
-            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-11 h-11 rounded-full bg-white dark:bg-[#1E1B2E] text-gray-700 dark:text-gray-200 ring-2 ring-black/10 dark:ring-white/20 shadow-md flex items-center justify-center pointer-events-none">
+            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-white dark:bg-[#1E1B2E] text-gray-700 dark:text-gray-200 ring-2 ring-black/10 dark:ring-white/20 shadow-md flex items-center justify-center pointer-events-none">
               <Camera className="w-4 h-4 text-[#6600FF] dark:text-[#A78BFA]" />
             </span>
           </button>
@@ -153,7 +153,7 @@ export function ProfileHeader({
             </p>
           </button>
 
-          <div className="p-2.5 rounded-2xl bg-gray-50/80 dark:bg-white/[0.04] text-center border border-black/[0.03] dark:border-white/[0.04]">
+          <div className="min-h-[68px] p-2.5 rounded-2xl bg-gray-50/80 dark:bg-white/[0.04] text-center border border-black/[0.03] dark:border-white/[0.04] flex flex-col justify-center">
             <p className="text-lg font-black text-[#17131D] dark:text-white leading-none">
               {eventsCount}
             </p>

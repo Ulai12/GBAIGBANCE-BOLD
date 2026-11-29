@@ -52,7 +52,9 @@
   "metricEvents": "Events",
   "metricFollowers": "Followers",
   "metricFollowing": "Following",
-  "metricTicketsAria": "View my {count} tickets",
-  "metricFollowersAria": "View my {count} followers",
-  "metricFollowingAria": "View my {count} following"
+  "metricTicketsAria": "View tickets ({count})",
+  "metricFollowersAria": "View followers ({count})",
+  "metricFollowingAria": "View subscriptions ({count})",
+  "shareTitle": "Profile of {name} on Gbaigbance",
+  "shareDescription": "Discover {name}'s profile and events on Gbaigbance"
 }

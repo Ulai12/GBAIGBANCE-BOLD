@@ -52,7 +52,9 @@
   "metricEvents": "Sorties",
   "metricFollowers": "Abonnés",
   "metricFollowing": "Abonnements",
-  "metricTicketsAria": "Voir mes {count} billets",
-  "metricFollowersAria": "Voir mes {count} abonnés",
-  "metricFollowingAria": "Voir mes {count} abonnements"
+  "metricTicketsAria": "Voir les billets ({count})",
+  "metricFollowersAria": "Voir les abonnés ({count})",
+  "metricFollowingAria": "Voir les abonnements ({count})",
+  "shareTitle": "Profil de {name} sur Gbaigbance",
+  "shareDescription": "Découvrez le profil et les événements de {name} sur Gbaigbance"
 }
