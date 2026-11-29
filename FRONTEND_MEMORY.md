@@ -509,3 +509,19 @@ Restauration P0 terminée. Reprendre polish scanner ou localisation restante das
 - QA visuelle non effectuée : le connecteur Browser a refusé l'accès faute de contexte navigateur d'origine; aucune capture mobile n'a été disponible. UIAudit et Superdesign ne sont pas exposés dans les outils disponibles.
 - Aucun changement hors des quatre fichiers frontend/mémoire déjà listés; aucun backend/API, migration, dépendance ou lockfile. « Explorer par catégorie » reste intact.
 - Prochaine priorité : test manuel du formulaire de création et de l'invitation collaborateur en FR/EN sur mobile, puis retour au polish scanner uniquement après cette QA.
+
+
+## 2026-11-29 — Polish responsive + dark mode + cibles tactiles OrganizerDashboard (P2)
+- Tâche poursuivie : amélioration significative et visible du tableau de bord organisateur après localisation.
+- Objectif : le dashboard et le formulaire de création restent confortables et lisibles sur petit écran (320px), tablette et mode sombre ; cibles tactiles ≥44px.
+- Modifications sur `src/screens/OrganizerDashboardScreen.tsx` :
+  - Conteneur principal : `max-w-md` → `max-w-md md:max-w-3xl` pour mieux utiliser l’espace sur tablette/desktop.
+  - Liste des événements + skeletons : grille 2 colonnes à partir de `md`.
+  - Boutons header (scanner + créer) et actions sur cartes : `min-h-[44px]` / `min-w-[44px]` pour accessibilité tactile.
+  - Formulaire de création, options billets et modal de suppression : classes `dark:` ajoutées (bg, text, borders) pour un rendu cohérent en mode sombre. Inputs plus hauts (`py-3`, `min-h-[44px]`).
+- Commit : `07aa2c6f94836ba838f1ca5a87a359ec52aca205` sur `FRONTEND-iA`.
+- Tailles : avant ~35 444 o, après 36 597 o (augmentation normale, pas de rétrécissement).
+- Relecture distante : fichier confirmé, modifications présentes (md:max-w-3xl, min-h-[44px], dark:bg-white/5, etc.).
+- Vérifications : contrôle statique des classes. Build/typecheck/lint/QA visuelle navigateur non exécutés cette session.
+- Aucun changement backend, « Explorer par catégorie » intact.
+- Prochaine étape : QA manuelle FR/EN + dark mode sur mobile/tablette du formulaire de création ; polish scanner si besoin.
