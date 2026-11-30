@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité monétaire — contraintes CHECK pour montants XOF entiers.
+Intégrité des numéros de téléphone — contraintes CHECK format E.164.
 
 ## Objectif
-Garantir que les champs de prix (events.price_min/max, ticket_options.price, tickets.price_paid) ne contiennent que des entiers non négatifs (aligné avec « Montants en entiers (XOF) »).
+Garantir que les champs téléphone clés (profiles.phone, organizations.phone, payments.payment_phone, tickets.recipient_phone, ticket_refunds.refund_phone) sont au format E.164 (`+` suivi de 8 à 15 chiffres), aligné avec « numéros normalisés (+228, +229…) ».
 
 ## Progression
-- Vérification : 0 valeurs fractionnaires ou négatives existantes.
-- Migration 20261129120000_enforce_integer_xof_amounts créée, poussée et appliquée.
-- Contraintes confirmées en base.
+- Vérification : tables vides de données utilisateur (0 lignes) → aucune violation possible.
+- Migration 20261130120000_enforce_e164_phone_numbers créée, poussée et appliquée.
+- 5 contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261129120000_enforce_integer_xof_amounts.sql
+- supabase/migrations/20261130120000_enforce_e164_phone_numbers.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-11-29 — Ajout et application des CHECK integer XOF (commit c60f3a14).
+2026-11-30 — Ajout et application des CHECK E.164 sur les colonnes téléphone (commit 2b24d9b2).
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,8 +29,8 @@ Garantir que les champs de prix (events.price_min/max, ticket_options.price, tic
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes présentes : events_price_min/max_integer_xof, ticket_options_price_integer_xof, tickets_price_paid_integer_xof. OK.
-- Fichier migration distant 1689 o, SHA 3f6917d6. OK.
+- Contraintes présentes : profiles_phone_e164_check, organizations_phone_e164_check, payments_payment_phone_e164_check, tickets_recipient_phone_e164_check, ticket_refunds_refund_phone_e164_check. OK.
+- Fichier migration distant 1396 o, SHA 500879e2. OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -41,7 +41,7 @@ Garantir que les champs de prix (events.price_min/max, ticket_options.price, tic
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (désormais enforced par CHECK), dates UTC, numéros +228/+229, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) désormais enforced par CHECK, RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -51,6 +51,7 @@ Conventions : montants entiers XOF (désormais enforced par CHECK), dates UTC, n
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261130120000_enforce_e164_phone_numbers (appliquée 2026-11-30)
 - 20261129120000_enforce_integer_xof_amounts (appliquée 2026-11-29)
 - 20261128120000_add_resync_social_counters (appliquée 2026-11-28)
 - 20261127160000_align_follow_toggles_followers_count (appliquée 2026-11-27)
@@ -80,6 +81,7 @@ Conventions : montants entiers XOF (désormais enforced par CHECK), dates UTC, n
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-11-30 : Contraintes CHECK E.164 sur les colonnes téléphone clés.
 - 2026-11-29 : Contraintes CHECK integer XOF sur price_min/max, price, price_paid.
 - 2026-11-28 : Ajout resync_social_counters (service_role, non-démo only).
 - 2026-11-27 (soir) : Alignement toggle_artist_follow / toggle_organization_follow (COUNT + is_demo + followers_count dans la réponse).
@@ -93,7 +95,8 @@ Conventions : montants entiers XOF (désormais enforced par CHECK), dates UTC, n
 - Follows artistes/orgs : réponses JSON enrichies (`following`, `followers_count`, `code`). Rétrocompat si le front ne lisait que `following`.
 - user_follows inchangé (pas de compteur profil).
 - Nouvelle RPC interne : resync_social_counters (service_role only).
-- Montants prix : désormais forcés en entiers XOF ≥0 (CHECK). Le front doit envoyer des entiers.
+- Montants prix : forcés en entiers XOF ≥0 (CHECK). Le front doit envoyer des entiers.
+- Numéros de téléphone : forcés au format E.164 (`+` + 8-15 chiffres). Le front doit normaliser avant envoi.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -101,6 +104,8 @@ Conventions : montants entiers XOF (désormais enforced par CHECK), dates UTC, n
 - [Backend] Aucune action immédiate requise sur les compteurs.
 - [Automatisation frontend] Utiliser `followers_count` renvoyé par les RPCs follow si l'UI affiche le nombre.
 - [Automatisation frontend] S'assurer que les prix envoyés sont des entiers (pas de float).
+- [Automatisation frontend] Normaliser les numéros de téléphone au format E.164 avant envoi (ex. +228...
+).
 
 ## 2026-11-28 — Note pour automatisations
 - [Backend] resync_social_counters disponible pour maintenance. Aucun changement UI.
@@ -115,3 +120,4 @@ Conventions : montants entiers XOF (désormais enforced par CHECK), dates UTC, n
 ## 2026-11-30 — Note pour automatisations
 - [Automatisation frontend] Polish a11y FavoritesScreen livré (min-h44 + focus-visible, commit edaec34f). Aucune action backend. Ne pas toucher Explorer par catégories.
 - [Automatisation frontend] Attention aux troncatures sur fichiers >25ko : utiliser API gh directe pour restauration immédiate.
+- [Backend] Contraintes CHECK E.164 téléphone appliquées. Le front doit envoyer des numéros déjà normalisés (+228…).
