@@ -32,5 +32,73 @@
   "toastKeepPostponed": "Billet confirmé pour la nouvelle date reportée !",
   "toastScanned": "Billet scanné et validé à l’entrée ! Bon événement 🎉",
   "toastRefundSuccess": "Demande de remboursement transmise avec succès !",
-  "toastBadgeUnlocked": "Badge « Pionnier du Live » débloqué ! 🌟"
+  "toastBadgeUnlocked": "Badge « Pionnier du Live » débloqué ! 🌟",
+  "wallet": {
+    "status": {
+      "refunded": "Remboursé",
+      "refundPending": "En cours de remboursement",
+      "eventCancelled": "Événement annulé",
+      "suspended": "Suspendu",
+      "postponed": "Reporté",
+      "eventCompleted": "Événement terminé",
+      "pending": "En attente",
+      "valid": "Valide"
+    },
+    "gift": {
+      "offeredTo": "Billet offert à {name}",
+      "purchaseConfirmed": "Achat confirmé",
+      "offeredBy": "Cadeau offert par {name}",
+      "assignedTitle": "Pass attribué à {name}",
+      "assignedDescription": "Votre achat est validé et garanti. Seul le bénéficiaire possède le pass d’entrée officiel pour accéder à l’événement.",
+      "shareMessage": "Salut {recipient} ! Je t’ai offert un billet pour {event} sur Gbaïgbancê 🎟️. Voici ton pass d’accès sécurisé : {url}"
+    },
+    "event": {
+      "fallback": "Événement Gbaïgbancê",
+      "alt": "Événement",
+      "locationPending": "Lieu à confirmer",
+      "dateUnavailable": "Date à confirmer",
+      "open": "Ouvrir l’événement : {title}"
+    },
+    "recipient": {
+      "friend": "Mon ami",
+      "unknownBuyer": "Un ami",
+      "beneficiary": "Bénéficiaire",
+      "holder": "Titulaire",
+      "self": "Moi-même",
+      "namedHolder": "Titulaire : {name}"
+    },
+    "pricePaid": "Prix payé",
+    "actions": {
+      "whatsapp": "WhatsApp",
+      "copyLink": "Copier le lien",
+      "copied": "Copié !",
+      "regenerateLink": "Régénérer un nouveau lien pour cet ami",
+      "keepTicket": "Garder mon billet",
+      "refund": "Remboursement",
+      "liveChallenge": "Défi Live",
+      "close": "Fermer",
+      "closeFullscreen": "Fermer le plein écran",
+      "copyCode": "Copier le code"
+    },
+    "postponed": {
+      "confirmChoice": "Événement reporté : confirmez votre choix"
+    },
+    "qr": {
+      "show": "Afficher mon pass d’entrée",
+      "hide": "Masquer le pass QR",
+      "openFullscreen": "Ouvrir le QR code en plein écran pour le scan",
+      "alt": "QR code du billet",
+      "largeAlt": "QR code du pass en plein écran",
+      "generating": "Génération…",
+      "tampered": "Signature QR altérée",
+      "verified": "Signature Rust vérifiée",
+      "signature": "Signature Rust",
+      "tapFullscreen": "Touchez pour afficher en plein écran",
+      "dialogTitle": "Pass d’entrée",
+      "maxBrightness": "Augmentez la luminosité de votre écran pour faciliter le scan",
+      "passLabel": "Pass {type}",
+      "defaultType": "Standard",
+      "present": "Présentez ce QR code au point de contrôle d’accès"
+    }
+  }
 }

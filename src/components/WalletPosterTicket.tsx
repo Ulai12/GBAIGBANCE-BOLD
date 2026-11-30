@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   Calendar, 
   MapPin, 
@@ -23,7 +23,9 @@ import {
   Sun,
   X
 } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import type { Ticket, EventStatus } from '@/types';
+import { useApp } from '@/hooks/useApp';
 import { haptic } from '@/hooks/useHaptics';
 import { getDefaultEventCover } from '@/utils/defaultImages';
 import { coreSignTicket, coreVerifyQr } from '@/lib/rust-core';
@@ -47,6 +49,7 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
   onEventClick,
   isBuyerOnly = false,
 }) => {
+  const { language, t } = useApp();
   const event = ticket.event;
   const eventStatus: EventStatus = event?.status || 'published';
   const coverUrl = event?.cover_url || event?.images?.[0] || getDefaultEventCover(event?.id || ticket.event_id, event?.category, event?.title);
@@ -61,8 +64,10 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
     qrVerified: boolean;
     isLegacy: boolean;
   } | null>(null);
+  const fullscreenDialogRef = useRef<HTMLDivElement>(null);
+  const fullscreenCloseRef = useRef<HTMLButtonElement>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     let active = true;
     const createdMs = ticket.created_at ? Date.parse(ticket.created_at) || 0 : 0;
     const rawQr = ticket.qr_code?.trim() || '';
@@ -96,6 +101,52 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
     };
   }, [ticket.id, ticket.event_id, ticket.ticket_type, ticket.created_at, ticket.qr_code]);
 
+  useEffect(() => {
+    if (!showFullscreenQr) return;
+
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    fullscreenCloseRef.current?.focus();
+
+    const focusableSelector = 'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setShowFullscreenQr(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const dialog = fullscreenDialogRef.current;
+      if (!dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector))
+        .filter((element) => element.getClientRects().length > 0);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleDialogKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleDialogKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [showFullscreenQr]);
+
   // Statuts dérivés
   const isCancelled = eventStatus === 'cancelled';
   const isSuspended = eventStatus === 'suspended';
@@ -106,21 +157,23 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
   const isPending = ticket.status === 'pending';
   const isValid = ticket.status === 'valid' && !isCancelled && !isSuspended && !isCompleted;
 
-  // Formatage de la date de l'événement
-  const eventDate = event?.starts_at ? new Date(event.starts_at) : new Date(ticket.created_at);
-  const formattedDate = eventDate.toLocaleDateString('fr-FR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
-  const formattedTime = eventDate.toLocaleTimeString('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  // Formatage localisé de la date et de l'heure du billet
+  const dateLocale = language === 'en' ? 'en-GB' : 'fr-FR';
+  const eventDateSource = event?.starts_at || ticket.created_at;
+  const parsedEventDate = eventDateSource ? new Date(eventDateSource) : null;
+  const eventDate = parsedEventDate && Number.isFinite(parsedEventDate.getTime()) ? parsedEventDate : null;
+  const formattedDate = eventDate
+    ? eventDate.toLocaleDateString(dateLocale, { weekday: 'short', day: 'numeric', month: 'short' })
+    : t('tickets', 'wallet.event.dateUnavailable');
+  const formattedTime = eventDate
+    ? eventDate.toLocaleTimeString(dateLocale, { hour: '2-digit', minute: '2-digit' })
+    : '';
+  const formattedEventDate = eventDate ? `${formattedDate} · ${formattedTime}` : formattedDate;
 
-  const recipientName = ticket.recipient_name || 'Mon ami';
+  const recipientName = ticket.recipient_name || t('tickets', 'wallet.recipient.friend');
   const recipientPhone = ticket.recipient_phone;
-  const buyerName = ticket.buyer_name || 'Un ami';
+  const buyerName = ticket.buyer_name || t('tickets', 'wallet.recipient.unknownBuyer');
+  const eventTitle = event?.title || t('tickets', 'wallet.event.fallback');
 
   // Construction du lien de réclamation / partage direct
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -135,8 +188,10 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
 
   const handleShareWhatsApp = () => {
     haptic.selection();
-    const eventTitle = event?.title || 'cet événement';
-    const text = `Salut ${recipientName} ! Je t'ai offert un billet pour ${eventTitle} sur Gbaïgbancê 🎟️. Voici ton pass d'accès sécurisé : ${claimUrl}`;
+    const text = t('tickets', 'wallet.gift.shareMessage')
+      .replace('{recipient}', recipientName)
+      .replace('{event}', eventTitle)
+      .replace('{url}', claimUrl);
     const whatsappUrl = `https://wa.me/${recipientPhone ? recipientPhone.replace(/[^0-9]/g, '') : ''}?text=${encodeURIComponent(text)}`;
     window.open(whatsappUrl, '_blank');
   };
@@ -146,55 +201,55 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
     if (isRefunded) {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-          <XCircle className="w-3 h-3" /> Remboursé
+          <XCircle className="w-3 h-3" /> {t('tickets', 'wallet.status.refunded')}
         </span>
       );
     }
     if (isFrozen) {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-          <PauseCircle className="w-3 h-3" /> En cours de remboursement
+          <PauseCircle className="w-3 h-3" /> {t('tickets', 'wallet.status.refundPending')}
         </span>
       );
     }
     if (isCancelled) {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-600/10 text-red-600 dark:text-red-400 border border-red-500/20">
-          <AlertCircle className="w-3 h-3" /> Événement Annulé
+          <AlertCircle className="w-3 h-3" /> {t('tickets', 'wallet.status.eventCancelled')}
         </span>
       );
     }
     if (isSuspended) {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
-          <PauseCircle className="w-3 h-3" /> Suspendu
+          <PauseCircle className="w-3 h-3" /> {t('tickets', 'wallet.status.suspended')}
         </span>
       );
     }
     if (isPostponed) {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-          <Calendar className="w-3 h-3" /> Reporté
+          <Calendar className="w-3 h-3" /> {t('tickets', 'wallet.status.postponed')}
         </span>
       );
     }
     if (isCompleted) {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border border-zinc-500/20">
-          <CheckCircle2 className="w-3 h-3" /> Événement Terminé
+          <CheckCircle2 className="w-3 h-3" /> {t('tickets', 'wallet.status.eventCompleted')}
         </span>
       );
     }
     if (isPending) {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 text-amber-600 dark:text-amber-400 border border-amber-400/30">
-          <Clock className="w-3 h-3 animate-pulse" /> En attente
+          <Clock className="w-3 h-3 animate-pulse" /> {t('tickets', 'wallet.status.pending')}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-        <CheckCircle2 className="w-3 h-3" /> Valide
+        <CheckCircle2 className="w-3 h-3" /> {t('tickets', 'wallet.status.valid')}
       </span>
     );
   };
@@ -211,10 +266,10 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
       {isBuyerOnly && (
         <div className="bg-gradient-to-r from-[#6600FF]/15 via-purple-600/10 to-transparent px-4 py-2 flex items-center justify-between border-b border-purple-500/15">
           <span className="flex items-center gap-1.5 text-xs font-bold text-[#6600FF] dark:text-purple-300">
-            <Gift className="w-3.5 h-3.5" /> Billet offert à {recipientName}
+            <Gift className="w-3.5 h-3.5" /> {t('tickets', 'wallet.gift.offeredTo').replace('{name}', recipientName)}
           </span>
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-            <ShieldCheck className="w-3 h-3" /> Achat confirmé
+            <ShieldCheck className="w-3 h-3" /> {t('tickets', 'wallet.gift.purchaseConfirmed')}
           </span>
         </div>
       )}
@@ -222,7 +277,7 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
       {/* Si le billet m'a été offert par un ami */}
       {!isBuyerOnly && ticket.buyer_name && ticket.buyer_user_id !== ticket.user_id && (
         <div className="bg-emerald-500/10 dark:bg-emerald-950/30 px-4 py-1.5 flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 border-b border-emerald-500/15">
-          <Gift className="w-3.5 h-3.5" /> Cadeau offert par {buyerName}
+          <Gift className="w-3.5 h-3.5" /> {t('tickets', 'wallet.gift.offeredBy').replace('{name}', buyerName)}
         </div>
       )}
 
@@ -231,12 +286,14 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
         {/* Vignette carrée de l'événement */}
         <button
           type="button"
-          onClick={() => onEventClick && onEventClick(ticket)}
-          className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 ring-1 ring-black/10 dark:ring-white/10 active:scale-95 transition-transform bg-zinc-100 dark:bg-zinc-800"
+          onClick={() => onEventClick?.(ticket)}
+          disabled={!onEventClick}
+          aria-label={t('tickets', 'wallet.event.open').replace('{title}', eventTitle)}
+          className="w-16 h-16 sm:w-20 sm:h-20 min-h-[44px] min-w-[44px] rounded-2xl overflow-hidden shrink-0 ring-1 ring-black/10 dark:ring-white/10 active:scale-95 transition-transform bg-zinc-100 dark:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622] disabled:cursor-default disabled:active:scale-100"
         >
           <img
             src={coverUrl}
-            alt={event?.title || 'Événement'}
+            alt={eventTitle}
             className="w-full h-full object-cover"
             loading="lazy"
           />
@@ -251,23 +308,27 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
             {renderStatusBadge()}
           </div>
 
-          <h3
-            onClick={() => onEventClick && onEventClick(ticket)}
-            className="font-bold text-sm sm:text-base text-[#17131D] dark:text-white truncate mt-1 cursor-pointer hover:underline"
-          >
-            {event?.title || 'Événement Gbaïgbancê'}
+          <h3 className="font-bold text-sm sm:text-base text-[#17131D] dark:text-white truncate mt-1">
+            <button
+              type="button"
+              onClick={() => onEventClick?.(ticket)}
+              disabled={!onEventClick}
+              className="block w-full min-h-[44px] text-left truncate hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622] disabled:cursor-default disabled:no-underline"
+            >
+              {eventTitle}
+            </button>
           </h3>
 
           <div className="flex items-center gap-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
             <span className="flex items-center gap-1 font-medium">
               <Calendar className="w-3.5 h-3.5 text-[#6600FF] dark:text-[#A78BFA] shrink-0" />
-              {formattedDate} · {formattedTime}
+              {formattedEventDate}
             </span>
           </div>
 
           <div className="flex items-center gap-1 mt-0.5 text-xs text-gray-500 dark:text-gray-400 truncate">
             <MapPin className="w-3.5 h-3.5 text-[#6600FF] dark:text-[#A78BFA] shrink-0" />
-            <span className="truncate">{event?.location_name || event?.city || 'Lieu à confirmer'}</span>
+            <span className="truncate">{event?.location_name || event?.city || t('tickets', 'wallet.event.locationPending')}</span>
           </div>
         </div>
       </div>
@@ -289,10 +350,10 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
             </div>
             <div>
               <span className="text-[10px] text-gray-400 block font-semibold uppercase">
-                {isBuyerOnly ? 'Bénéficiaire' : 'Titulaire'}
+                {isBuyerOnly ? t('tickets', 'wallet.recipient.beneficiary') : t('tickets', 'wallet.recipient.holder')}
               </span>
               <span className="font-bold text-[#17131D] dark:text-white">
-                {isBuyerOnly ? recipientName : (ticket.recipient_name || 'Moi-même')}
+                {isBuyerOnly ? recipientName : (ticket.recipient_name || t('tickets', 'wallet.recipient.self'))}
               </span>
               {isBuyerOnly && recipientPhone && (
                 <span className="text-[10px] text-gray-400 block font-mono">
@@ -303,9 +364,9 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] text-gray-400 block font-semibold uppercase">Prix payé</span>
+            <span className="text-[10px] text-gray-400 block font-semibold uppercase">{t('tickets', 'wallet.pricePaid')}</span>
             <span className="font-black text-sm text-[#17131D] dark:text-white">
-              {ticket.price_paid.toLocaleString('fr-FR')} {ticket.currency || 'F CFA'}
+              {ticket.price_paid.toLocaleString(dateLocale)} {ticket.currency || 'F CFA'}
             </span>
           </div>
         </div>
@@ -320,10 +381,10 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-[#17131D] dark:text-white text-xs">
-                  Pass attribué à {recipientName}
+                  {t('tickets', 'wallet.gift.assignedTitle').replace('{name}', recipientName)}
                 </p>
                 <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
-                  Votre achat est validé et garanti. Seul le bénéficiaire possède le pass d'entrée officiel pour accéder à l'événement.
+                  {t('tickets', 'wallet.gift.assignedDescription')}
                 </p>
               </div>
             </div>
@@ -333,19 +394,19 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
               <button
                 type="button"
                 onClick={handleShareWhatsApp}
-                className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-xs"
+                className="min-h-[44px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622]"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
+                <span>{t('tickets', 'wallet.actions.whatsapp')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="py-2.5 px-3 rounded-xl bg-[#6600FF]/10 hover:bg-[#6600FF]/20 text-[#6600FF] dark:text-purple-300 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all border border-[#6600FF]/20"
+                className="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#6600FF]/10 hover:bg-[#6600FF]/20 text-[#6600FF] dark:text-purple-300 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all border border-[#6600FF]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622]"
               >
                 {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedLink ? 'Copié !' : 'Copier lien'}</span>
+                <span>{copiedLink ? t('tickets', 'wallet.actions.copied') : t('tickets', 'wallet.actions.copyLink')}</span>
               </button>
             </div>
 
@@ -354,10 +415,10 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
                 <button
                   type="button"
                   onClick={() => onRegenerateClaimLink(ticket)}
-                  className="text-[11px] text-[#6600FF] dark:text-purple-300 hover:underline font-semibold inline-flex items-center gap-1"
+                  className="min-h-[44px] px-3 text-[11px] text-[#6600FF] dark:text-purple-300 hover:underline font-semibold inline-flex items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622] rounded-lg"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  Régénérer un nouveau lien pour cet ami
+                  {t('tickets', 'wallet.actions.regenerateLink')}
                 </button>
               </div>
             )}
@@ -369,23 +430,23 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
             {isPostponed && onPostponedDecision && ticket.postponed_decision === 'pending' && (
               <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/40 text-xs space-y-2">
                 <p className="text-indigo-800 dark:text-indigo-300 font-semibold">
-                  Événement reporté : Confirmez votre choix
+                  {t('tickets', 'wallet.postponed.confirmChoice')}
                 </p>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => onPostponedDecision(ticket, 'keep')}
-                    className="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-[11px]"
+                    className="flex-1 min-h-[44px] py-2 rounded-lg bg-indigo-600 text-white font-bold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622]"
                   >
-                    Garder mon billet
+                    {t('tickets', 'wallet.actions.keepTicket')}
                   </button>
                   {onOpenRefundModal && (
                     <button
                       type="button"
                       onClick={() => onOpenRefundModal(ticket)}
-                      className="flex-1 py-1.5 rounded-lg bg-white dark:bg-white/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 font-bold text-[11px]"
+                      className="flex-1 min-h-[44px] py-2 rounded-lg bg-white dark:bg-white/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 font-bold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622]"
                     >
-                      Remboursement
+                      {t('tickets', 'wallet.actions.refund')}
                     </button>
                   )}
                 </div>
@@ -400,11 +461,12 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
                   haptic.selection();
                   setShowQrCode((prev) => !prev);
                 }}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#6600FF] hover:bg-[#5200cc] text-white font-bold text-xs flex items-center justify-between active:scale-98 transition-all shadow-xs"
+                aria-expanded={showQrCode}
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#6600FF] hover:bg-[#5200cc] text-white font-bold text-xs flex items-center justify-between active:scale-98 transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622]"
               >
                 <span className="flex items-center gap-2">
                   <QrCode className="w-4 h-4" />
-                  <span>{showQrCode ? 'Masquer le Pass QR' : 'Afficher mon Pass d’entrée'}</span>
+                  <span>{showQrCode ? t('tickets', 'wallet.qr.hide') : t('tickets', 'wallet.qr.show')}</span>
                 </span>
                 {showQrCode ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
@@ -412,52 +474,52 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
 
             {/* QR Code haute lisibilité dépliable */}
             {showQrCode && isValid && (
-              <div 
+              <button
+                type="button"
                 onClick={() => {
                   haptic.medium();
                   setShowFullscreenQr(true);
                 }}
-                className="p-4 rounded-2xl bg-white flex flex-col items-center justify-center text-center shadow-inner border border-gray-200 mt-2 animate-fade-in cursor-pointer group hover:border-[#6600FF]/50 transition-all relative"
-                title="Cliquer pour afficher en plein écran pour le scan"
+                aria-label={t('tickets', 'wallet.qr.openFullscreen')}
+                className="relative w-full min-h-[44px] p-4 rounded-2xl bg-white flex flex-col items-center justify-center text-center shadow-inner border border-gray-200 mt-2 animate-fade-in cursor-pointer group hover:border-[#6600FF]/50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622] motion-reduce:animate-none"
               >
-                <div className="absolute top-2.5 right-2.5 p-1 rounded-lg bg-gray-100 group-hover:bg-[#6600FF]/10 text-gray-400 group-hover:text-[#6600FF] transition-all">
+                <span className="absolute top-2.5 right-2.5 p-1 rounded-lg bg-gray-100 group-hover:bg-[#6600FF]/10 text-gray-400 group-hover:text-[#6600FF] transition-all" aria-hidden="true">
                   <Maximize2 className="w-3.5 h-3.5" />
-                </div>
-
+                </span>
                 {ticket.qr_code ? (
                   <img
                     src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
                       ticket.qr_code
                     )}&color=000000&bgcolor=FFFFFF`}
-                    alt="QR Code Billet"
-                    className="w-36 h-36 object-contain rounded-lg group-hover:scale-105 transition-transform"
+                    alt={t('tickets', 'wallet.qr.alt')}
+                    className="w-36 h-36 object-contain rounded-lg group-hover:scale-105 transition-transform motion-reduce:transform-none"
                     loading="lazy"
                   />
                 ) : (
-                  <div className="w-36 h-36 flex items-center justify-center bg-gray-100 rounded-lg">
-                    <span className="text-xs text-gray-500 font-mono">Génération...</span>
-                  </div>
+                  <span className="w-36 h-36 flex items-center justify-center bg-gray-100 rounded-lg text-xs text-gray-500 font-mono">
+                    {t('tickets', 'wallet.qr.generating')}
+                  </span>
                 )}
-                <span className="mt-2 font-mono text-xs font-bold text-zinc-900 tracking-wider">
+                <span className="mt-2 max-w-full break-all font-mono text-xs font-bold text-zinc-900 tracking-wider">
                   {ticket.qr_code}
                 </span>
-                <div
+                <span
                   className={`flex items-center justify-between w-full mt-2 pt-1.5 border-t border-gray-100 text-[10px] font-semibold px-1 ${
-                    signedInfo && !signedInfo.qrVerified
-                      ? 'text-rose-600'
-                      : 'text-emerald-600'
+                    signedInfo && !signedInfo.qrVerified ? 'text-rose-600' : 'text-emerald-600'
                   }`}
                 >
                   <span className="flex items-center gap-1">
                     {signedInfo && !signedInfo.qrVerified ? (
                       <>
                         <AlertCircle className="w-3.5 h-3.5 text-rose-500" />
-                        Signature QR altérée
+                        {t('tickets', 'wallet.qr.tampered')}
                       </>
                     ) : (
                       <>
                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                        {signedInfo && !signedInfo.isLegacy ? 'Signature Rust vérifiée' : 'Signature Rust'}
+                        {signedInfo && !signedInfo.isLegacy
+                          ? t('tickets', 'wallet.qr.verified')
+                          : t('tickets', 'wallet.qr.signature')}
                       </>
                     )}
                   </span>
@@ -472,11 +534,12 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
                       {signedInfo.short_code}
                     </span>
                   )}
-                </div>
-                <span className="text-[10px] text-[#6600FF] font-semibold mt-1 flex items-center gap-1 group-hover:underline">
-                  <Maximize2 className="w-3 h-3" /> Touchez pour afficher en plein écran
                 </span>
-              </div>
+                <span className="text-[10px] text-[#6600FF] font-semibold mt-1 flex items-center gap-1 group-hover:underline">
+                  <Maximize2 className="w-3 h-3" aria-hidden="true" />
+                  {t('tickets', 'wallet.qr.tapFullscreen')}
+                </span>
+              </button>
             )}
 
             {/* Actions secondaires : Bonus Défi live & Remboursement */}
@@ -485,10 +548,10 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenChallengeModal(ticket)}
-                  className="flex-1 py-2 px-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition-all border border-amber-500/20"
+                  className="flex-1 min-h-[44px] py-2 px-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition-all border border-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622]"
                 >
                   <Flame className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Défi Live</span>
+                  <span>{t('tickets', 'wallet.actions.liveChallenge')}</span>
                 </button>
               )}
 
@@ -496,10 +559,10 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenRefundModal(ticket)}
-                  className="flex-1 py-2 px-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition-all border border-rose-500/20"
+                  className="flex-1 min-h-[44px] py-2 px-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition-all border border-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#181622]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Remboursement</span>
+                  <span>{t('tickets', 'wallet.actions.refund')}</span>
                 </button>
               )}
             </div>
@@ -507,102 +570,105 @@ export const WalletPosterTicket: React.FC<WalletPosterTicketProps> = ({
         )}
       </div>
 
-      {/* OVERLAY PLEIN ÉCRAN POUR LE SCAN OPTIMAL À L'ENTRÉE (Apple Wallet Style) */}
-      {showFullscreenQr && (
-        <div 
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex flex-col justify-between items-center p-6 animate-fade-in text-white"
-          onClick={() => setShowFullscreenQr(false)}
+      {showFullscreenQr && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[99999] overflow-y-auto bg-black/95 backdrop-blur-2xl p-4 sm:p-6 text-white motion-reduce:animate-none"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setShowFullscreenQr(false);
+          }}
         >
-          {/* Barre supérieure avec bouton fermeture */}
-          <div className="w-full max-w-sm flex items-center justify-between pt-safe-header" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center gap-2">
-              <Sun className="w-4 h-4 text-amber-400 animate-pulse" />
-              <span className="text-xs font-semibold text-white/80">Luminosité maximale pour le scan</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                haptic.selection();
-                setShowFullscreenQr(false);
-              }}
-              className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 transition-transform flex items-center justify-center text-white"
-              title="Fermer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Carte blanche de présentation du QR Code */}
-          <div 
-            className="w-full max-w-xs bg-white text-zinc-950 rounded-[2.5rem] p-6 shadow-2xl flex flex-col items-center text-center my-auto border border-white/20 animate-scale-up"
-            onClick={(e) => e.stopPropagation()}
+          <div
+            ref={fullscreenDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('tickets', 'wallet.qr.dialogTitle')}
+            aria-describedby="wallet-qr-dialog-description"
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
+            className="min-h-full w-full max-w-sm mx-auto flex flex-col justify-between items-center gap-4 focus:outline-none"
           >
-            {/* Titre événement */}
-            <div className="mb-3">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#6600FF]/10 text-[#6600FF] font-black text-[11px] uppercase tracking-wider mb-1.5">
-                Pass {ticket.ticket_type || 'Standard'}
-              </span>
-              <h2 className="text-base font-black text-zinc-900 leading-snug line-clamp-2">
-                {event?.title || 'Événement Gbaïgbancê'}
-              </h2>
-              {ticket.recipient_name && (
-                <p className="text-xs text-zinc-500 font-medium mt-0.5">
-                  Titulaire : <span className="font-bold text-zinc-800">{ticket.recipient_name}</span>
-                </p>
-              )}
+            <h2 className="sr-only">{t('tickets', 'wallet.qr.dialogTitle')}</h2>
+            <div className="w-full flex items-center justify-between pt-safe-header">
+              <div className="flex items-center gap-2">
+                <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                <span className="text-xs font-semibold text-white/80">{t('tickets', 'wallet.qr.maxBrightness')}</span>
+              </div>
+              <button
+                ref={fullscreenCloseRef}
+                type="button"
+                onClick={() => {
+                  haptic.selection();
+                  setShowFullscreenQr(false);
+                }}
+                aria-label={t('tickets', 'wallet.actions.close')}
+                className="min-h-[44px] min-w-[44px] rounded-full bg-white/15 hover:bg-white/25 active:scale-90 transition-transform flex items-center justify-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
             </div>
-
-            {/* Grand QR Code ultra-net */}
-            <div className="p-3 bg-white rounded-2xl border-2 border-zinc-100 shadow-inner my-1">
-              <img
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(
-                  ticket.qr_code || ''
-                )}&color=000000&bgcolor=FFFFFF`}
-                alt="Pass QR Grand Écran"
-                className="w-56 h-56 object-contain rounded-xl"
-              />
+            <div className="w-full bg-white text-zinc-950 rounded-[2.5rem] p-5 sm:p-6 shadow-2xl flex flex-col items-center text-center my-auto border border-white/20 animate-scale-up motion-reduce:animate-none">
+              <div className="mb-3 w-full">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#6600FF]/10 text-[#6600FF] font-black text-[11px] uppercase tracking-wider mb-1.5">
+                  {t('tickets', 'wallet.qr.passLabel').replace('{type}', ticket.ticket_type || t('tickets', 'wallet.qr.defaultType'))}
+                </span>
+                <h3 className="text-base font-black text-zinc-900 leading-snug line-clamp-2">
+                  {eventTitle}
+                </h3>
+                {ticket.recipient_name && (
+                  <p className="text-xs text-zinc-500 font-medium mt-0.5">
+                    {t('tickets', 'wallet.recipient.namedHolder').replace('{name}', ticket.recipient_name)}
+                  </p>
+                )}
+              </div>
+              <div className="p-3 bg-white rounded-2xl border-2 border-zinc-100 shadow-inner my-1">
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(
+                    ticket.qr_code || ''
+                  )}&color=000000&bgcolor=FFFFFF`}
+                  alt={t('tickets', 'wallet.qr.largeAlt')}
+                  className="w-56 h-56 object-contain rounded-xl"
+                />
+              </div>
+              <div className="mt-3 flex items-center gap-2 max-w-full">
+                <span className="max-w-[calc(100%-3.5rem)] break-all font-mono text-xs font-black tracking-widest text-zinc-800 bg-zinc-100 px-3 py-1.5 rounded-lg border border-zinc-200">
+                  {ticket.qr_code || '---'}
+                </span>
+                <button
+                  type="button"
+                  disabled={!ticket.qr_code}
+                  onClick={() => {
+                    if (!ticket.qr_code) return;
+                    haptic.selection();
+                    navigator.clipboard.writeText(ticket.qr_code);
+                    setCopiedCode(true);
+                    setTimeout(() => setCopiedCode(false), 2000);
+                  }}
+                  aria-label={t('tickets', 'wallet.actions.copyCode')}
+                  className="min-h-[44px] min-w-[44px] rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 disabled:opacity-50"
+                >
+                  {copiedCode ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                </button>
+              </div>
+              <p id="wallet-qr-dialog-description" className="text-[11px] text-zinc-500 mt-3 font-medium">
+                {t('tickets', 'wallet.qr.present')}
+              </p>
             </div>
-
-            {/* Code alphanumérique sous le QR */}
-            <div className="mt-3 flex items-center gap-2">
-              <span className="font-mono text-xs font-black tracking-widest text-zinc-800 bg-zinc-100 px-3 py-1.5 rounded-lg border border-zinc-200">
-                {ticket.qr_code || '---'}
-              </span>
+            <div className="w-full pb-safe-footer">
               <button
                 type="button"
                 onClick={() => {
-                  if (!ticket.qr_code) return;
                   haptic.selection();
-                  navigator.clipboard.writeText(ticket.qr_code);
-                  setCopiedCode(true);
-                  setTimeout(() => setCopiedCode(false), 2000);
+                  setShowFullscreenQr(false);
                 }}
-                className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors"
-                title="Copier le code"
+                className="w-full min-h-[44px] py-3.5 rounded-2xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm backdrop-blur-md active:scale-98 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
-                {copiedCode ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                {t('tickets', 'wallet.actions.closeFullscreen')}
               </button>
             </div>
-
-            <p className="text-[11px] text-zinc-400 mt-3 font-medium">
-              Présentez ce QR Code au point de contrôle d'accès
-            </p>
           </div>
-
-          {/* Bouton de fermeture en bas */}
-          <div className="w-full max-w-xs pb-safe-footer" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={() => {
-                haptic.selection();
-                setShowFullscreenQr(false);
-              }}
-              className="w-full py-3.5 rounded-2xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm backdrop-blur-md active:scale-98 transition-all"
-            >
-              Fermer le plein écran
-            </button>
-          </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

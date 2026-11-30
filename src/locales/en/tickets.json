@@ -32,5 +32,73 @@
   "toastKeepPostponed": "Ticket confirmed for the new postponed date!",
   "toastScanned": "Ticket scanned and validated at the entrance! Enjoy the event 🎉",
   "toastRefundSuccess": "Refund request submitted successfully!",
-  "toastBadgeUnlocked": "“Live Pioneer” badge unlocked! 🌟"
+  "toastBadgeUnlocked": "“Live Pioneer” badge unlocked! 🌟",
+  "wallet": {
+    "status": {
+      "refunded": "Refunded",
+      "refundPending": "Refund in progress",
+      "eventCancelled": "Event cancelled",
+      "suspended": "Suspended",
+      "postponed": "Postponed",
+      "eventCompleted": "Event completed",
+      "pending": "Pending",
+      "valid": "Valid"
+    },
+    "gift": {
+      "offeredTo": "Ticket gifted to {name}",
+      "purchaseConfirmed": "Purchase confirmed",
+      "offeredBy": "Gift from {name}",
+      "assignedTitle": "Pass assigned to {name}",
+      "assignedDescription": "Your purchase is confirmed and protected. Only the recipient has the official entry pass for this event.",
+      "shareMessage": "Hi {recipient}! I’ve gifted you a ticket for {event} on Gbaïgbancê 🎟️. Here’s your secure entry pass: {url}"
+    },
+    "event": {
+      "fallback": "Gbaïgbancê event",
+      "alt": "Event",
+      "locationPending": "Venue to be confirmed",
+      "dateUnavailable": "Date to be confirmed",
+      "open": "Open event: {title}"
+    },
+    "recipient": {
+      "friend": "My friend",
+      "unknownBuyer": "A friend",
+      "beneficiary": "Recipient",
+      "holder": "Ticket holder",
+      "self": "Myself",
+      "namedHolder": "Holder: {name}"
+    },
+    "pricePaid": "Price paid",
+    "actions": {
+      "whatsapp": "WhatsApp",
+      "copyLink": "Copy link",
+      "copied": "Copied!",
+      "regenerateLink": "Generate a new link for this friend",
+      "keepTicket": "Keep my ticket",
+      "refund": "Refund",
+      "liveChallenge": "Live challenge",
+      "close": "Close",
+      "closeFullscreen": "Close full screen",
+      "copyCode": "Copy code"
+    },
+    "postponed": {
+      "confirmChoice": "Event postponed: confirm your choice"
+    },
+    "qr": {
+      "show": "Show my entry pass",
+      "hide": "Hide QR pass",
+      "openFullscreen": "Open the QR code full screen for scanning",
+      "alt": "Ticket QR code",
+      "largeAlt": "Full-screen entry pass QR code",
+      "generating": "Generating…",
+      "tampered": "QR signature altered",
+      "verified": "Rust signature verified",
+      "signature": "Rust signature",
+      "tapFullscreen": "Tap to view full screen",
+      "dialogTitle": "Entry pass",
+      "maxBrightness": "Increase your screen brightness for easier scanning",
+      "passLabel": "{type} pass",
+      "defaultType": "Standard",
+      "present": "Present this QR code at the entrance checkpoint"
+    }
+  }
 }
