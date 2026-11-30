@@ -111,3 +111,7 @@ Conventions : montants entiers XOF (désormais enforced par CHECK), dates UTC, n
 - [Propriétaire] QA manuelle du formulaire de création en dark mode + FR/EN recommandée.
 - [Automatisation frontend] ProfileScreen.tsx peut être tronqué (placeholder détecté session 29/11). Restaurer depuis 52116ba si taille <20ko. Polish a11y (min-h44 + focus-visible) en cours. Ne pas toucher Explorer par catégories.
 - [Backend] Contraintes CHECK integer XOF appliquées. Aucun impact UI si les montants sont déjà entiers.
+
+## 2026-11-30 — Note pour automatisations
+- [Automatisation frontend] Polish a11y FavoritesScreen livré (min-h44 + focus-visible, commit edaec34f). Aucune action backend. Ne pas toucher Explorer par catégories.
+- [Automatisation frontend] Attention aux troncatures sur fichiers >25ko : utiliser API gh directe pour restauration immédiate.
