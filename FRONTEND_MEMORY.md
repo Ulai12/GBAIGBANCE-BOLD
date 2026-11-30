@@ -548,3 +548,51 @@ Restauration P0 terminée. Reprendre polish scanner ou localisation restante das
 - Non exécutés inchangés : typecheck/lint séparés, tests unitaires/intégration et QA visuelle réelle. Le connecteur Browser reste inaccessible sans contexte navigateur d'origine; aucune validation visuelle sur iPhone/tablette ne doit être revendiquée.
 - Branche utilisée : `FRONTEND-iA`; aucun PR, aucun force push; aucun backend/API ni « Explorer par catégorie » modifié.
 
+## 2026-11-30 — WalletPosterTicket : internationalisation et accessibilité du QR (P2)
+
+### Contexte et décision
+- Branche vérifiée avant intervention : `FRONTEND-iA`, HEAD initial `f5f060cfd330c156ce58f3011513a0d073ff9b32`.
+- La zone « Explorer par catégorie » reste gelée et n'a été ni modifiée ni touchée.
+- Chantier unique : fiabiliser l'expérience du pass dans la carte Wallet, particulièrement pour les utilisateurs anglophones et les personnes naviguant au clavier ou au tactile.
+
+### Changements réalisés
+- `src/components/WalletPosterTicket.tsx`
+  - Connexion au contexte `useApp` pour traduire les statuts, libellés de bénéficiaire, prix, cadeaux, actions, messages WhatsApp et instructions QR.
+  - Dates et montants formatés selon la langue active (`fr-FR` / `en-GB`) ; date de remplacement explicite si la date source est absente ou invalide.
+  - Titre d'événement rendu comme un vrai bouton clavier, avec état désactivé si aucun gestionnaire de navigation n'est fourni.
+  - Aperçu QR converti d'un conteneur cliquable en bouton sémantique, avec nom accessible, focus visible et prise en charge de la réduction des animations.
+  - Contrôles d'action portés à au moins 44 px et dotés d'états de focus visibles.
+  - QR plein écran déplacé dans un portail vers `document.body` afin de ne pas être contraint par le conteneur de la carte.
+  - Dialogue QR doté de `role=dialog`, `aria-modal`, d'un libellé et d'une description ; ouverture avec focus initial, piège de focus, fermeture par Échap, restauration du focus et verrouillage/restauration du défilement.
+  - Texte de luminosité reformulé : l'interface conseille d'augmenter la luminosité sans prétendre la régler automatiquement.
+- `src/locales/fr/tickets.json` et `src/locales/en/tickets.json`
+  - Ajout du groupe `wallet` avec 52 clés terminales par langue.
+  - Les deux arbres de clés ont été comparés et sont identiques.
+
+### Contrôles réellement effectués
+- JSON FR et EN relus après push et parsés ; 52 clés terminales dans chaque langue, structure identique.
+- 53 références de traduction dans le composant ; toutes résolues par l'arbre de clés (52 clés distinctes).
+- Contrôle statique des contrôles interactifs : 14 boutons recensés, aucun sans cible tactile minimale vérifiable.
+- Vérification statique du dialogue : portail, sémantique dialog, Échap, piège et restauration du focus présents.
+- Déploiement Vercel de `11ae0b12c0d0e24d9f90e33a7a5ef696ab4943bc` : **READY**. Vite a transformé 3 337 modules et terminé en 4,90 s ; PWA : 81 entrées ; 14 fichiers de preview synchronisés ; déploiement terminé en 16 s.
+- Avertissements npm non bloquants observés : configuration `cache-dir` inconnue et scripts d'installation non approuvés pour trois dépendances. Ils n'ont pas empêché le build.
+
+### Limites et éléments non vérifiés
+- Typecheck `npm run typecheck` non exécuté séparément.
+- ESLint non exécuté séparément.
+- Aucun test manuel de lecteur d'écran, de navigation clavier réelle, de scan QR ou de partage WhatsApp.
+- QA visuelle réelle sur iPhone/tablette non effectuée : le contexte navigateur connecté n'était pas accessible dans cette session.
+- UIAudit et Superdesign ne sont pas exposés dans les outils disponibles ; aucun audit ou draft de ces outils n'est revendiqué.
+- Aucun changement backend/API, donnée, migration, dépendance ou lockfile dans ce chantier frontend.
+
+### Git et déploiement
+- Commit code : `11ae0b12c0d0e24d9f90e33a7a5ef696ab4943bc` — `feat(tickets): localize wallet pass and harden QR accessibility`.
+- Déploiement Preview : `dpl_GrX1MGrkm7LFEZguUSCvRgZxYAZa` — READY.
+- Fichiers de code touchés : uniquement `WalletPosterTicket.tsx` et les deux ressources `tickets.json`.
+- Aucun PR, aucun force push ; branche de travail maintenue à `FRONTEND-iA`.
+
+### Prochaine priorité
+- QA manuelle du QR plein écran sur petit écran et écran large : ouverture, fermeture Échap, clic arrière-plan, retour du focus, verrouillage du scroll, contraste et lisibilité du QR.
+- Tester la carte en français et en anglais, avec noms longs, lieu/date absents, billets offerts, billets reportés et statuts remboursés.
+- Ne pas rouvrir le chantier « Explorer par catégorie » sans demande explicite.
+
