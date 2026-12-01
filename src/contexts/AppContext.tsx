@@ -254,6 +254,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
     };
 
+    // Garde-fou : une restauration de session lente ne doit jamais laisser
+    // l'écran de démarrage bloqué indéfiniment (notamment sur mobile/PWA).
+    const loadingFailsafe = window.setTimeout(() => {
+      setLoading(false);
+    }, 12_000);
+
     // 1. Initial session check
     supabase.auth.getSession().then(({ data: { session: initialSession } }) => {
       setSession(initialSession);
@@ -298,7 +304,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      window.clearTimeout(loadingFailsafe);
+      subscription.unsubscribe();
+    };
   }, []);
 
   const setLanguage = useCallback((lang: Language) => {
