@@ -596,3 +596,27 @@ Restauration P0 terminée. Reprendre polish scanner ou localisation restante das
 - Tester la carte en français et en anglais, avec noms longs, lieu/date absents, billets offerts, billets reportés et statuts remboursés.
 - Ne pas rouvrir le chantier « Explorer par catégorie » sans demande explicite.
 
+
+## 2026-12-01 — Polish a11y et responsive TicketsScreen (P2)
+
+### Objectif
+Améliorer l'expérience tactile et clavier de l'écran Billets, surtout sur petits téléphones (320-360px) et pour la modal de réclamation.
+
+### Changements
+- Bouton login : min-h 44px + focus-visible ring.
+- Onglets segmentés : padding et taille de texte réduits sur xs, scroll horizontal si besoin.
+- Modal réclamation : input et boutons min-h 44px, focus rings, autocomplete/spellcheck désactivés pour les codes.
+- Aucun changement de logique métier, backend ou Explorer par catégorie.
+
+### Vérifications
+- Taille avant : 19837 o → après : 20540 o (+3,5 %, OK).
+- Relecture distante : contenu complet, pas de PLACEHOLDER, modifications présentes.
+- Incident temporaire : premier push via connecteur a écrit un placeholder (24 o). Restauration immédiate via gh api. Commit de restauration : b12b883d. Fichier final sain.
+
+### Non vérifié
+- Build/typecheck/lint, QA visuelle réelle, test clavier/lecteur d'écran.
+
+### Prochaine étape
+- Continuer le polish a11y/responsive sur d'autres écrans (ex. EventDetail ou Profile si besoin).
+- QA manuelle des cibles tactiles sur TicketsScreen.
+
