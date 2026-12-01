@@ -1,7 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { EditEventScreen } from '@/screens/EditEventScreen';
-import { UserProfileScreen } from '@/screens/UserProfileScreen';
 import { fetchEventById, fetchArtistById, fetchOrganizationById } from '@/services/events';
 import { HomeScreenSkeleton } from '@/components/Skeleton';
 import { safeNavigateBack } from '@/utils/navigation';
@@ -16,6 +14,12 @@ const ArtistDetailScreen = lazy(() =>
 );
 const OrganizerDetailScreen = lazy(() =>
   import('@/screens/OrganizerDetailScreen').then((module) => ({ default: module.OrganizerDetailScreen })),
+);
+const EditEventScreen = lazy(() =>
+  import('@/screens/EditEventScreen').then((module) => ({ default: module.EditEventScreen })),
+);
+const UserProfileScreen = lazy(() =>
+  import('@/screens/UserProfileScreen').then((module) => ({ default: module.UserProfileScreen })),
 );
 
 interface RouteProps {
@@ -112,15 +116,17 @@ export function EditEventRoute({ onToast }: { onToast: (toast: Omit<ToastData, '
   }
 
   return (
-    <EditEventScreen
-      eventId={id}
-      onBack={() => safeNavigateBack(navigate, { fallback: `/events/${id}` })}
-      onSaved={() => {
-        onToast({ message: 'Événement mis à jour avec succès', type: 'success' });
-        navigate(`/events/${id}`);
-      }}
-      onToast={onToast}
-    />
+    <Suspense fallback={<HomeScreenSkeleton />}>
+      <EditEventScreen
+        eventId={id}
+        onBack={() => safeNavigateBack(navigate, { fallback: `/events/${id}` })}
+        onSaved={() => {
+          onToast({ message: 'Événement mis à jour avec succès', type: 'success' });
+          navigate(`/events/${id}`);
+        }}
+        onToast={onToast}
+      />
+    </Suspense>
   );
 }
 
@@ -278,11 +284,13 @@ export function UserProfileRoute({ onToast }: { onToast: (toast: Omit<ToastData,
   }
 
   return (
-    <UserProfileScreen
-      userId={id}
-      onBack={() => safeNavigateBack(navigate, { fallback: '/' })}
-      onEventClick={(event) => navigate(`/events/${event.id}`, { state: { event } })}
-      onToast={onToast}
-    />
+    <Suspense fallback={<HomeScreenSkeleton />}>
+      <UserProfileScreen
+        userId={id}
+        onBack={() => safeNavigateBack(navigate, { fallback: '/' })}
+        onEventClick={(event) => navigate(`/events/${event.id}`, { state: { event } })}
+        onToast={onToast}
+      />
+    </Suspense>
   );
 }

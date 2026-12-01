@@ -4,13 +4,10 @@ import { unlockDocumentScroll } from '@/utils/scrollUnlock';
 import { safeNavigateBack, getSafeInternalPath } from '@/utils/navigation';
 import { canManageEvents } from '@/security/rbac';
 import { CreatorAccessRoute } from '@/navigation/CreatorAccessRoute';
-import { BookingModal } from '@/components/BookingModal';
 import { useApp } from '@/hooks/useApp';
 import { BottomNav } from '@/components/BottomNav';
 import { ToastContainer, type ToastData } from '@/components/Toast';
 import { EdgeSwipeBack } from '@/components/EdgeSwipeBack';
-import { AIAssistantModal } from '@/components/AIAssistantModal';
-import { SettingsModal } from '@/components/SettingsModal';
 import { AppLoadingScreen } from '@/components/Skeleton';
 import { supabase, isSupabaseConfigured } from '@/services/supabase';
 import { subscribeToUserTicketsLive } from '@/services/events';
@@ -41,6 +38,10 @@ const NotificationsScreen = lazy(() => import('@/screens/NotificationsScreen').t
 const NotificationSettingsScreen = lazy(() => import('@/screens/NotificationSettingsScreen').then((module) => ({ default: module.NotificationSettingsScreen })));
 const SubscriptionsScreen = lazy(() => import('@/screens/SubscriptionsScreen').then((module) => ({ default: module.SubscriptionsScreen })));
 const AISettingsScreen = lazy(() => import('@/screens/AISettingsScreen').then((module) => ({ default: module.AISettingsScreen })));
+// Modales globales chargées à la demande pour alléger le bundle initial
+const BookingModal = lazy(() => import('@/components/BookingModal').then((module) => ({ default: module.BookingModal })));
+const AIAssistantModal = lazy(() => import('@/components/AIAssistantModal').then((module) => ({ default: module.AIAssistantModal })));
+const SettingsModal = lazy(() => import('@/components/SettingsModal').then((module) => ({ default: module.SettingsModal })));
 
 type Tab = 'home' | 'explore' | 'tickets' | 'favorites' | 'profile';
 
@@ -80,7 +81,10 @@ function AppContent() {
     const doc = document as Document & {
       startViewTransition?: (callback: () => void) => unknown;
     };
-    if (typeof doc.startViewTransition === 'function') {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof doc.startViewTransition === 'function' && !prefersReducedMotion) {
       doc.startViewTransition(() => navigate(to, options));
       return;
     }
@@ -190,11 +194,16 @@ function AppContent() {
   const navigationType = useNavigationType();
   const scrollPositionsRef = useRef<Map<string, number>>(new Map());
 
-  // Enregistrement continu de la position de défilement par écran
+  // Enregistrement continu de la position de défilement par écran (throttlé par rAF pour préserver 60/120fps)
   useEffect(() => {
+    let rafId = 0;
     const handleScroll = () => {
-      const y = window.scrollY || scrollRef.current?.scrollTop || 0;
-      scrollPositionsRef.current.set(location.pathname, y);
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const y = window.scrollY || scrollRef.current?.scrollTop || 0;
+        scrollPositionsRef.current.set(location.pathname, y);
+      });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -204,6 +213,7 @@ function AppContent() {
     }
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', handleScroll);
       if (container) {
         container.removeEventListener('scroll', handleScroll);
@@ -712,59 +722,71 @@ function AppContent() {
         />
       )}
 
-      <BookingModal
-        open={!!bookingEvent}
-        event={bookingEvent}
-        initialOptionId={bookingInitialOptionId}
-        onClose={() => {
-          setBookingEvent(null);
-          setBookingInitialOptionId(null);
-        }}
-        onSuccess={() => {
-          addToast({ message: 'Billet confirmé. Retrouvez-le dans Mes billets.', type: 'success' });
-          setBookingEvent(null);
-          setBookingInitialOptionId(null);
-          navigate('/tickets');
-        }}
-      />
+      {bookingEvent && (
+        <Suspense fallback={null}>
+          <BookingModal
+            open={!!bookingEvent}
+            event={bookingEvent}
+            initialOptionId={bookingInitialOptionId}
+            onClose={() => {
+              setBookingEvent(null);
+              setBookingInitialOptionId(null);
+            }}
+            onSuccess={() => {
+              addToast({ message: 'Billet confirmé. Retrouvez-le dans Mes billets.', type: 'success' });
+              setBookingEvent(null);
+              setBookingInitialOptionId(null);
+              navigate('/tickets');
+            }}
+          />
+        </Suspense>
+      )}
 
-      <AIAssistantModal
-        isOpen={aiAssistantOpen}
-        onClose={() => setAiAssistantOpen(false)}
-        onOpenSettings={() => {
-          setAiAssistantOpen(false);
-          navigate('/ai-settings');
-        }}
-        onEventClick={(event) => {
-          setAiAssistantOpen(false);
-          handleEventClick(event);
-        }}
-        onAuthRequired={() => {
-          setAiAssistantOpen(false);
-          navigate('/login');
-        }}
-      />
+      {aiAssistantOpen && (
+        <Suspense fallback={null}>
+          <AIAssistantModal
+            isOpen={aiAssistantOpen}
+            onClose={() => setAiAssistantOpen(false)}
+            onOpenSettings={() => {
+              setAiAssistantOpen(false);
+              navigate('/ai-settings');
+            }}
+            onEventClick={(event) => {
+              setAiAssistantOpen(false);
+              handleEventClick(event);
+            }}
+            onAuthRequired={() => {
+              setAiAssistantOpen(false);
+              navigate('/login');
+            }}
+          />
+        </Suspense>
+      )}
 
-      <SettingsModal
-        isOpen={settingsModalOpen}
-        onClose={() => setSettingsModalOpen(false)}
-        onOpenAISettings={() => {
-          setSettingsModalOpen(false);
-          navigate('/ai-settings');
-        }}
-        onOpenNotifications={() => {
-          setSettingsModalOpen(false);
-          navigate('/notifications');
-        }}
-        onOpenNotificationSettings={() => {
-          setSettingsModalOpen(false);
-          navigate('/notifications/settings');
-        }}
-        onEditProfile={() => {
-          setSettingsModalOpen(false);
-          navigate('/profile');
-        }}
-      />
+      {settingsModalOpen && (
+        <Suspense fallback={null}>
+          <SettingsModal
+            isOpen={settingsModalOpen}
+            onClose={() => setSettingsModalOpen(false)}
+            onOpenAISettings={() => {
+              setSettingsModalOpen(false);
+              navigate('/ai-settings');
+            }}
+            onOpenNotifications={() => {
+              setSettingsModalOpen(false);
+              navigate('/notifications');
+            }}
+            onOpenNotificationSettings={() => {
+              setSettingsModalOpen(false);
+              navigate('/notifications/settings');
+            }}
+            onEditProfile={() => {
+              setSettingsModalOpen(false);
+              navigate('/profile');
+            }}
+          />
+        </Suspense>
+      )}
 
       <ToastContainer toasts={toasts} onClose={closeToast} />
       <EdgeSwipeBack />
