@@ -620,3 +620,28 @@ Améliorer l'expérience tactile et clavier de l'écran Billets, surtout sur pet
 - Continuer le polish a11y/responsive sur d'autres écrans (ex. EventDetail ou Profile si besoin).
 - QA manuelle des cibles tactiles sur TicketsScreen.
 
+
+
+## 2026-12-01 — SubscriptionsScreen : responsive, clavier, i18n et protection des sessions (P1/P2)
+- Branche vérifiée avant intervention : `FRONTEND-iA`, HEAD initial `166bf6181f15cdaee0186d5467f3e60ca6d5e2a9`. Commit code frontend : `f87de5023b0aacd64742a299ac09043742fe4eb5`.
+- Deux commits indépendants ont avancé la branche après le commit frontend; ils ont été préservés. Cette note mémoire est ajoutée sur la tête courante, sans réécrire leur historique.
+- Chantier unique : améliorer l'écran Abonnements sans modifier « Explorer par catégorie ».
+- `src/screens/SubscriptionsScreen.tsx` :
+  - Barre d'onglets défilable horizontalement sur petit viewport; boutons non rétrécis et hauteur minimale 44 px.
+  - Sémantique ARIA tablist/tab/tabpanel, état `aria-selected`, focus visible et navigation clavier par flèches gauche/droite, Home et End.
+  - Boutons Retour, connexion, synchronisation, relance et cartes de profils dotés de cibles tactiles/focus adaptés; cartes de profils à hauteur minimale 68 px.
+  - EmptyState corrigé pour le mode sombre; textes de l'état invité, onglet Abonnés, état vide abonnés, synchronisation locale et fallback de ville localisés.
+  - Les réponses asynchrones obsolètes sont ignorées par identifiant de requête; changement d'identité, déconnexion et démontage invalident les requêtes. Le cache du compte suivant est réappliqué et un skeleton masque les données du compte précédent pendant la transition.
+  - Les erreurs de rafraîchissement ne sont plus silencieuses : bandeau accessible avec action Réessayer.
+- `src/locales/fr/settings.json` et `src/locales/en/settings.json` : 13 clés ajoutées chacune dans `subscriptions`; 23 clés par langue, structures identiques.
+- Contrôles statiques : JSON FR/EN parsables; clés utilisées présentes et alignées; garde de session, navigation clavier et tablist présentes; aucune chaîne placeholder. Relecture distante après commit : TSX 22 607 caractères / 22 616 octets, FR 7 574 caractères, EN 6 883 caractères. Pas de rétrécissement.
+- Dépendances : `npm ci` réussi dans un environnement QA isolé. npm signale 8 vulnérabilités (4 modérées, 3 élevées, 1 critique) et trois scripts d'installation non approuvés; aucun correctif de dépendance appliqué dans ce chantier.
+- Build : `npm run build` réussi, 3 337 modules Vite transformés en 3,44 s; PWA 81 entrées; 14 fichiers Preview synchronisés.
+- Preview Vercel `dpl_CC6yomjg7wXmF9xsvcNYouDmkHG4` : READY pour `f87de5023b0aacd64742a299ac09043742fe4eb5`, URL https://gbaigbance-event-hqr0ev3bs-shogun10.vercel.app. Le probe HTTP a été redirigé vers l'authentification SSO Vercel (302); l'application protégée n'a donc pas été vérifiée en runtime.
+- Typecheck : `npm run typecheck` échoue avec 16 diagnostics répartis dans `src/AppContent.tsx`, `src/components/TicketScannerModal.tsx` et `src/components/TrendingDeck.tsx`; aucun diagnostic ne cible `SubscriptionsScreen.tsx`.
+- Lint global : 3 erreurs et 11 avertissements dans le dépôt, hors nouvelle logique de l'écran; `npx eslint src/screens/SubscriptionsScreen.tsx` termine avec 0 erreur et 1 avertissement `react-refresh/only-export-components` lié au ré-export `clearCachedSubscriptions`.
+- Aucun script de test dédié dans `package.json`. Tests manuels clavier, compte A → compte B, déconnexion, erreur réseau et responsive 320 px non effectués.
+- QA visuelle non effectuée : Browser n'a pas de contexte d'origine connecté et la Preview est protégée par SSO. UIAudit/Superdesign ne sont pas exposés dans les outils disponibles; aucun audit/draft de ces outils n'est revendiqué.
+- Aucun backend/API, migration, donnée métier, dépendance ou lockfile modifié dans le chantier frontend; aucun PR, aucun force push. « Explorer par catégorie » reste strictement intact.
+- Prochaine priorité : traiter séparément les 16 diagnostics TypeScript et les 3 erreurs ESLint, puis effectuer la QA manuelle de SubscriptionsScreen sur 320 px, clavier et changement de compte.
+
