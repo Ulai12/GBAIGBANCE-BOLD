@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité des numéros de téléphone — contraintes CHECK format E.164.
+Intégrité des types d'accès événements — contraintes CHECK champs requis pour external/whatsapp.
 
 ## Objectif
-Garantir que les champs téléphone clés (profiles.phone, organizations.phone, payments.payment_phone, tickets.recipient_phone, ticket_refunds.refund_phone) sont au format E.164 (`+` suivi de 8 à 15 chiffres), aligné avec « numéros normalisés (+228, +229…) ».
+Garantir la cohérence des événements : access_type='external' exige external_ticket_url non vide, access_type='whatsapp' exige whatsapp_number E.164 valide. Aligné avec le refus initiate pour ces types.
 
 ## Progression
-- Vérification : tables vides de données utilisateur (0 lignes) → aucune violation possible.
-- Migration 20261130120000_enforce_e164_phone_numbers créée, poussée et appliquée.
-- 5 contraintes confirmées en base.
+- Vérification : 0 événements → aucune violation.
+- Migration 20261201120000_enforce_access_type_required_fields créée, poussée et appliquée.
+- 2 contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261130120000_enforce_e164_phone_numbers.sql
+- supabase/migrations/20261201120000_enforce_access_type_required_fields.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-11-30 — Ajout et application des CHECK E.164 sur les colonnes téléphone (commit 2b24d9b2).
+2026-12-01 — Ajout et application des CHECK access_type required fields (commit dc433816).
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,8 +29,8 @@ Garantir que les champs téléphone clés (profiles.phone, organizations.phone, 
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes présentes : profiles_phone_e164_check, organizations_phone_e164_check, payments_payment_phone_e164_check, tickets_recipient_phone_e164_check, ticket_refunds_refund_phone_e164_check. OK.
-- Fichier migration distant 1396 o, SHA 500879e2. OK.
+- Contraintes présentes : events_external_requires_url, events_whatsapp_requires_number. OK.
+- Fichier migration distant 1020 o, SHA d83cc52d. OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -41,7 +41,7 @@ Garantir que les champs téléphone clés (profiles.phone, organizations.phone, 
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) désormais enforced par CHECK, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -51,6 +51,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261201120000_enforce_access_type_required_fields (appliquée 2026-12-01)
 - 20261130120000_enforce_e164_phone_numbers (appliquée 2026-11-30)
 - 20261129120000_enforce_integer_xof_amounts (appliquée 2026-11-29)
 - 20261128120000_add_resync_social_counters (appliquée 2026-11-28)
@@ -81,6 +82,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-01 : Contraintes CHECK access_type required fields (external/whatsapp).
 - 2026-11-30 : Contraintes CHECK E.164 sur les colonnes téléphone clés.
 - 2026-11-29 : Contraintes CHECK integer XOF sur price_min/max, price, price_paid.
 - 2026-11-28 : Ajout resync_social_counters (service_role, non-démo only).
@@ -97,6 +99,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Nouvelle RPC interne : resync_social_counters (service_role only).
 - Montants prix : forcés en entiers XOF ≥0 (CHECK). Le front doit envoyer des entiers.
 - Numéros de téléphone : forcés au format E.164 (`+` + 8-15 chiffres). Le front doit normaliser avant envoi.
+- Événements external/whatsapp : champs requis enforced (URL non vide, numéro E.164). Le front doit les remplir avant publish.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -104,8 +107,8 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Backend] Aucune action immédiate requise sur les compteurs.
 - [Automatisation frontend] Utiliser `followers_count` renvoyé par les RPCs follow si l'UI affiche le nombre.
 - [Automatisation frontend] S'assurer que les prix envoyés sont des entiers (pas de float).
-- [Automatisation frontend] Normaliser les numéros de téléphone au format E.164 avant envoi (ex. +228...
-).
+- [Automatisation frontend] Normaliser les numéros de téléphone au format E.164 avant envoi (ex. +228...).
+- [Automatisation frontend] Pour access_type external/whatsapp, remplir les champs requis avant sauvegarde.
 
 ## 2026-11-28 — Note pour automatisations
 - [Backend] resync_social_counters disponible pour maintenance. Aucun changement UI.
@@ -127,3 +130,4 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] Incident troncature temporaire sur TicketsScreen.tsx (placeholder) — restauré immédiatement via API. Continuer à préférer gh api pour fichiers moyens/grands.
 - [Automatisation frontend] Polish a11y NotificationsScreen livré (min-h44 + focus-visible + support clavier sur items, commit a68a8b53). Aucune action backend. Ne pas toucher Explorer par catégories.
 - [Automatisation frontend] Incident troncature temporaire sur NotificationsScreen.tsx (placeholder) — restauré immédiatement. Préférer petites modifs ou vérifier taille post-commit.
+- [Backend] Contraintes CHECK access_type required fields appliquées. Le front doit fournir URL non vide (external) ou numéro E.164 (whatsapp) avant publish.
