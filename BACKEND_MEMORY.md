@@ -125,3 +125,5 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 ## 2026-12-01 — Note pour automatisations
 - [Automatisation frontend] Polish a11y/responsive TicketsScreen livré (cibles ≥44px, focus-visible, tabs petits écrans). Commit b12b883d. Aucune action backend.
 - [Automatisation frontend] Incident troncature temporaire sur TicketsScreen.tsx (placeholder) — restauré immédiatement via API. Continuer à préférer gh api pour fichiers moyens/grands.
+- [Automatisation frontend] Polish a11y NotificationsScreen livré (min-h44 + focus-visible + support clavier sur items, commit a68a8b53). Aucune action backend. Ne pas toucher Explorer par catégories.
+- [Automatisation frontend] Incident troncature temporaire sur NotificationsScreen.tsx (placeholder) — restauré immédiatement. Préférer petites modifs ou vérifier taille post-commit.
