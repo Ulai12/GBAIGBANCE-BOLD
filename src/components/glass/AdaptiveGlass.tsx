@@ -17,7 +17,6 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import * as Sentry from '@sentry/react';
 import {
   GlassContext,
   useGlassContext,
@@ -87,15 +86,17 @@ export function useGlassLib(): GlassLib | null | undefined {
           setLib(importedLib);
         }
       } catch {
-        // En cas d'échec réseau ou d'incompatibilité au runtime, capture d'un avertissement télémétrique
-        try {
-          Sentry.captureMessage(
-            'Échec du chargement dynamique de @glass-sdk/liquid-glass, bascule sur le repli CSS.',
-            'warning'
-          );
-        } catch {
-          // Tolérance si Sentry n'est pas actif à cet instant
-        }
+        // En cas d'échec réseau ou d'incompatibilité au runtime, capture différée sans imposer Sentry au bundle initial
+        void import('@sentry/react')
+          .then((Sentry) => {
+            Sentry.captureMessage(
+              'Échec du chargement dynamique de @glass-sdk/liquid-glass, bascule sur le repli CSS.',
+              'warning'
+            );
+          })
+          .catch(() => {
+            // Tolérance si Sentry n'est pas actif à cet instant
+          });
 
         if (!isCancelled) {
           setLib(null);

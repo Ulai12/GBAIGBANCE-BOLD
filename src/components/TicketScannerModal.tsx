@@ -254,12 +254,12 @@ export function TicketScannerModal({
         rawCode: code,
         selectedEventId,
         availableEvents: events,
-      }).catch((error) => {
+      }).catch((error): GateValidationResult => {
         console.error('Ticket scan validation failed:', error);
         return {
-          status: 'invalid' as const,
+          status: 'invalid',
           message: 'Impossible de vérifier ce billet. Réessayez.',
-          messageKey: 'invalidOnline' as const,
+          messageKey: 'invalidOnline',
           isOffline: false,
         };
       });

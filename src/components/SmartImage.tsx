@@ -23,8 +23,18 @@ interface SmartImageProps {
 // Couverture noire par défaut avec texte en extra ultra bold GBAIGBAINCE
 const DEFAULT_FALLBACK = getDefaultEventCover();
 
-// Global memory cache of successfully loaded image URLs to prevent re-flashing on swipes or re-renders
+// Cache mémoire borné (FIFO) des URLs chargées pour éviter les flashs sans fuite mémoire
+const MAX_LOADED_IMAGE_CACHE = 300;
 const LOADED_IMAGE_URLS = new Set<string>();
+
+function rememberLoadedImage(url: string) {
+  if (LOADED_IMAGE_URLS.has(url)) return;
+  if (LOADED_IMAGE_URLS.size >= MAX_LOADED_IMAGE_CACHE) {
+    const oldest = LOADED_IMAGE_URLS.values().next().value;
+    if (oldest !== undefined) LOADED_IMAGE_URLS.delete(oldest);
+  }
+  LOADED_IMAGE_URLS.add(url);
+}
 
 export const SmartImage = memo(function SmartImage({
   src,
@@ -123,7 +133,7 @@ export const SmartImage = memo(function SmartImage({
         style={style}
         onError={handleError}
         onLoad={() => {
-          if (src) LOADED_IMAGE_URLS.add(src);
+          if (src) rememberLoadedImage(src);
           setLoaded(true);
         }}
         referrerPolicy="no-referrer"

@@ -66,8 +66,35 @@ export default defineConfig({
         skipWaiting: false,
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+        // Exclure les chunks lourds/secondaires (stats, télémétrie, WebGPU, espace organisateur) du précache initial
+        globIgnores: [
+          '**/recharts-vendor-*.js',
+          '**/sentry-vendor-*.js',
+          '**/dist-*.js',
+          '**/gpu-*.js',
+          '**/OrganizerDashboardScreen-*.js',
+          '**/CreateEventWizardScreen-*.js',
+          '**/EditEventScreen-*.js',
+          '**/preview/**',
+          '**/wasm/**',
+        ],
         navigateFallbackDenylist: [/^\/rest\/v1/, /^\/auth\/v1/, /^\/storage\/v1/, /^\/api/],
         runtimeCaching: [
+          {
+            // Mise en cache à la demande des chunks JS/CSS différés (hashés par Vite)
+            urlPattern: /\/assets\/.*\.(?:js|css)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'gba-lazy-assets',
+              expiration: {
+                maxEntries: 80,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',

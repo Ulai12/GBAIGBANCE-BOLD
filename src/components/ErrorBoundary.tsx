@@ -1,5 +1,4 @@
 import { Component, type ReactNode, type ErrorInfo } from 'react';
-import * as Sentry from '@sentry/react';
 import { RefreshCw, AlertTriangle } from 'lucide-react';
 import type { Language } from '@/types';
 import { translate } from '@/locales';
@@ -25,11 +24,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('[ErrorBoundary caught error]:', error, errorInfo);
-    try {
-      Sentry.captureException(error, { extra: { componentStack: errorInfo.componentStack } });
-    } catch {
-      // Sentry fallback
-    }
+    // Chargement dynamique de Sentry uniquement en cas d'erreur pour alléger le bundle initial
+    void import('@sentry/react')
+      .then((Sentry) => {
+        Sentry.captureException(error, { extra: { componentStack: errorInfo.componentStack } });
+      })
+      .catch(() => {
+        // Sentry fallback
+      });
   }
 
   private getLanguage(): Language {

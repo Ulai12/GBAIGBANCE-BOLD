@@ -1,5 +1,4 @@
-import { useState, memo } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { lazy, Suspense, useState, memo } from 'react';
 import {
   CalendarDays,
   ExternalLink,
@@ -16,10 +15,14 @@ import { SmartImage } from '@/components/SmartImage';
 import { isEventTerminated } from '@/services/events';
 import { getDefaultEventCover } from '@/utils/defaultImages';
 import { shareEventNative } from '@/utils/share';
-import { ShareModal } from '@/components/ShareModal';
 import { prefetchEventDetail } from '@/utils/prefetchRoutes';
 import { OptimisticHeartButton } from '@/components/OptimisticHeartButton';
 import { useApp } from '@/hooks/useApp';
+
+// Modale de partage chargée uniquement à la demande pour alléger chaque carte du fil
+const ShareModal = lazy(() =>
+  import('@/components/ShareModal').then((module) => ({ default: module.ShareModal }))
+);
 
 interface EventCardProps {
   event: Event;
@@ -53,7 +56,6 @@ function formatAttendees(count?: number | null) {
 
 export const EventCard = memo(function EventCard({ event, onClick, onShare }: EventCardProps) {
   const { language, t } = useApp();
-  const prefersReducedMotion = useReducedMotion();
   const [showShareModal, setShowShareModal] = useState(false);
 
   const formattedPrice =
@@ -85,12 +87,8 @@ export const EventCard = memo(function EventCard({ event, onClick, onShare }: Ev
 
   return (
     <>
-      <motion.article
-        // Pas d'animation d'entrée par carte : évite les pics de travail sur les grilles mobiles.
-        initial={false}
-        animate={undefined}
-        whileHover={prefersReducedMotion ? undefined : { y: -6, scale: 1.012 }}
-        transition={{ duration: prefersReducedMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
+      {/* Transition CSS GPU pure (0 listener JS par carte dans les grilles) */}
+      <article
         onMouseEnter={prefetchEventDetail}
         className="
           gba-feed-item gba-contain-content
@@ -99,13 +97,13 @@ export const EventCard = memo(function EventCard({ event, onClick, onShare }: Ev
           overflow-hidden rounded-[1.75rem] border border-white/10
           bg-neutral-100 dark:bg-[#1E172E] text-white
           shadow-[0_14px_36px_rgba(18,12,32,0.16)]
+          transition-transform duration-300 ease-out motion-reduce:transition-none
+          sm:hover:-translate-y-1.5 sm:hover:scale-[1.012]
         "
       >
         {/* IMAGE */}
-        <motion.div
-          className={`absolute inset-0 ${isTransparentAsset ? 'bg-gradient-to-br from-neutral-100 via-neutral-200 to-neutral-300 dark:from-[#30283D] dark:via-[#211B30] dark:to-[#15111F]' : 'bg-neutral-200 dark:bg-[#1E172E]'}`}
-          whileHover={prefersReducedMotion ? undefined : { scale: 1.035 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        <div
+          className={`absolute inset-0 transition-transform duration-700 ease-out motion-reduce:transition-none sm:group-hover:scale-[1.035] ${isTransparentAsset ? 'bg-gradient-to-br from-neutral-100 via-neutral-200 to-neutral-300 dark:from-[#30283D] dark:via-[#211B30] dark:to-[#15111F]' : 'bg-neutral-200 dark:bg-[#1E172E]'}`}
         >
           <SmartImage
             src={coverSrc}
@@ -116,7 +114,7 @@ export const EventCard = memo(function EventCard({ event, onClick, onShare }: Ev
             widths={[280, 380, 560, 720]}
             className={`h-full w-full ${isTransparentAsset ? 'object-contain p-2.5' : 'object-cover'}`}
           />
-        </motion.div>
+        </div>
 
         {/* GRADIENT OVERLAY */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
@@ -143,21 +141,20 @@ export const EventCard = memo(function EventCard({ event, onClick, onShare }: Ev
               {/* ACTION BUTTONS: SHARE + FAVORITE */}
               <div className="relative z-20 flex items-center gap-1.5 shrink-0">
                 {/* SHARE */}
-                <motion.button
+                <button
                   type="button"
                   aria-label={`${t('events', 'share')} ${event.title}`}
                   title={t('events', 'share')}
-                  whileTap={{ scale: 0.88 }}
-                  whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
                   onClick={handleShare}
                   className="
                     flex h-7 w-7 shrink-0 items-center justify-center
                     rounded-full border border-white/30 bg-black/65 shadow-md
-                    transition-colors hover:bg-black/75 active:scale-90 text-white shadow-xs
+                    transition-[background-color,transform] duration-150 ease-out motion-reduce:transition-none
+                    hover:bg-black/75 sm:hover:scale-105 active:scale-90 text-white shadow-xs
                   "
                 >
                   <Share2 className="h-3.5 w-3.5" />
-                </motion.button>
+                </button>
 
                 {/* FAVORITE */}
                 <OptimisticHeartButton
@@ -266,12 +263,16 @@ export const EventCard = memo(function EventCard({ event, onClick, onShare }: Ev
             className="absolute inset-0 z-10 cursor-pointer rounded-[1.5rem] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-[#6600FF]"
           />
         )}
-      </motion.article>
-      <ShareModal
-        isOpen={showShareModal}
-        event={event}
-        onClose={() => setShowShareModal(false)}
-      />
+      </article>
+      {showShareModal && (
+        <Suspense fallback={null}>
+          <ShareModal
+            isOpen={showShareModal}
+            event={event}
+            onClose={() => setShowShareModal(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
 });

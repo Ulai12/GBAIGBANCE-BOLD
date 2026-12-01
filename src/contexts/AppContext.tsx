@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, createContext, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, createContext, type ReactNode } from 'react';
 import { isSupabaseConfigured, supabase } from '@/services/supabase';
 import { fetchProfile, signOut as authSignOut } from '@/services/auth';
 import { syncGeminiConfigFromAccount, clearGeminiLocalConfig } from '@/services/gemini';
@@ -365,13 +365,46 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback((domain: string, key: string) => translate(language, domain, key), [language]);
 
+  // Mémoïser la valeur du contexte pour éviter des re-rendus inutiles de toute l'arborescence
+  const contextValue = useMemo<AppContextValue>(
+    () => ({
+      user,
+      session,
+      loading,
+      isSessionResolving,
+      language,
+      theme,
+      themeMode,
+      userLocation,
+      requestGPS,
+      setLanguage,
+      setThemeMode,
+      toggleTheme,
+      refreshProfile,
+      signOut: handleSignOut,
+      t,
+    }),
+    [
+      user,
+      session,
+      loading,
+      isSessionResolving,
+      language,
+      theme,
+      themeMode,
+      userLocation,
+      requestGPS,
+      setLanguage,
+      setThemeMode,
+      toggleTheme,
+      refreshProfile,
+      handleSignOut,
+      t,
+    ]
+  );
+
   return (
-    <AppContext.Provider value={{
-      user, session, loading, isSessionResolving, language, theme, themeMode,
-      userLocation, requestGPS,
-      setLanguage, setThemeMode, toggleTheme, refreshProfile,
-      signOut: handleSignOut, t,
-    }}>
+    <AppContext.Provider value={contextValue}>
       {children}
     </AppContext.Provider>
   );

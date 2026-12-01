@@ -16,7 +16,7 @@ import {
 } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { NotificationBell } from '@/components/NotificationBell';
-import { SeeMoreModal, type SeeMoreSectionType } from '@/components/SeeMoreModal';
+import type { SeeMoreSectionType } from '@/components/SeeMoreModal';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useApp } from '@/hooks/useApp';
 import { useFavorites } from '@/contexts/FavoritesContext';
@@ -47,6 +47,13 @@ import type { LucideIcon } from 'lucide-react';
 const GbaigbanceStatsDashboard = lazy(() =>
   import('@/components/GbaigbanceStatsDashboard').then((module) => ({
     default: module.GbaigbanceStatsDashboard,
+  }))
+);
+
+// Chargement différé de la modale Voir Plus pour alléger le bundle initial de HomeScreen
+const SeeMoreModal = lazy(() =>
+  import('@/components/SeeMoreModal').then((module) => ({
+    default: module.SeeMoreModal,
   }))
 );
 
@@ -1092,16 +1099,20 @@ export function HomeScreen({
       </section>
 
       {/* DEDICATED SEE MORE FULL SCREEN VIEW / MODAL */}
-      <SeeMoreModal
-        type={seeMoreType}
-        onClose={() => setSeeMoreType(null)}
-        events={allEventsWithDistance}
-        artists={artists}
-        organizations={organizations}
-        onEventClick={onEventClick}
-        onArtistClick={onArtistClick}
-        onOrganizationClick={onOrganizationClick}
-      />
+      {seeMoreType && (
+        <Suspense fallback={null}>
+          <SeeMoreModal
+            type={seeMoreType}
+            onClose={() => setSeeMoreType(null)}
+            events={allEventsWithDistance}
+            artists={artists}
+            organizations={organizations}
+            onEventClick={onEventClick}
+            onArtistClick={onArtistClick}
+            onOrganizationClick={onOrganizationClick}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

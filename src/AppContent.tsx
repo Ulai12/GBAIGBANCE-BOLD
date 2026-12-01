@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useCallback, useEffect, useRef } from 'react';
-import { Routes, Route, useNavigate, useLocation, useSearchParams, useNavigationType, Navigate } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation, useSearchParams, useNavigationType, Navigate, type To, type NavigateOptions } from 'react-router-dom';
 import { unlockDocumentScroll } from '@/utils/scrollUnlock';
 import { safeNavigateBack, getSafeInternalPath } from '@/utils/navigation';
 import { canManageEvents } from '@/security/rbac';
@@ -77,7 +77,8 @@ function OtpRoute() {
 function AppContent() {
   const { loading, session, user, t } = useApp();
   const navigate = useNavigate();
-  const navigateVT = useCallback((to: Parameters<typeof navigate>[0], options?: Parameters<typeof navigate>[1]) => {
+  // Typage explicite (To, NavigateOptions) car useNavigate est surchargé avec navigate(delta: number)
+  const navigateVT = useCallback((to: To, options?: NavigateOptions) => {
     const doc = document as Document & {
       startViewTransition?: (callback: () => void) => unknown;
     };

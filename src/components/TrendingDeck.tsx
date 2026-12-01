@@ -21,7 +21,7 @@ export function TrendingDeck({ events, onEventClick, onBookEvent }: TrendingDeck
   const [activeIndex, setActiveIndex] = useState(0);
   const [parentLocked, setParentLocked] = useState(false);
   const parentLockedRef = useRef(false);
-  const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lockTimerRef = useRef<number | null>(null);
   const { t } = useApp();
   const { isDataSaverActive } = useDataSaver();
   const visibleEvents = useMemo(
@@ -35,7 +35,7 @@ export function TrendingDeck({ events, onEventClick, onBookEvent }: TrendingDeck
 
   useEffect(() => {
     return () => {
-      if (lockTimerRef.current) clearTimeout(lockTimerRef.current);
+      if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
     };
   }, []);
 
@@ -63,7 +63,7 @@ export function TrendingDeck({ events, onEventClick, onBookEvent }: TrendingDeck
   const lockAdvance = useCallback(() => {
     parentLockedRef.current = true;
     setParentLocked(true);
-    if (lockTimerRef.current) clearTimeout(lockTimerRef.current);
+    if (lockTimerRef.current) window.clearTimeout(lockTimerRef.current);
     lockTimerRef.current = window.setTimeout(() => {
       parentLockedRef.current = false;
       setParentLocked(false);
