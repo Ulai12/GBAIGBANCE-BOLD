@@ -125,7 +125,20 @@
     "noOrganizers": "Aucun organisateur suivi",
     "noOrganizersDesc": "Suivez des organisateurs pour les retrouver ici",
     "noUsers": "Aucun particulier suivi",
-    "noUsersDesc": "Suivez d'autres participants pour les retrouver ici"
+    "noUsersDesc": "Suivez d'autres participants pour les retrouver ici",
+    "followers": "Abonnés",
+    "tabsLabel": "Types d'abonnements",
+    "back": "Retour",
+    "guestTitle": "Retrouvez vos abonnements",
+    "guestDescription": "Connectez-vous pour retrouver et gérer vos artistes, organisateurs et profils suivis sur tous vos appareils.",
+    "loginToManage": "Se connecter à mon compte",
+    "localOnly": "Abonnements enregistrés sur cet appareil.",
+    "sync": "Synchroniser",
+    "noFollowers": "Aucun abonné pour le moment",
+    "noFollowersDesc": "Vos amis et d'autres membres apparaîtront ici dès qu'ils s'abonneront à votre profil.",
+    "cityUnavailable": "Ville non renseignée",
+    "loadError": "Impossible d'actualiser les abonnements. Vérifiez votre connexion puis réessayez.",
+    "retry": "Réessayer"
   },
   "userProfile": {
     "follow": "Suivre",
