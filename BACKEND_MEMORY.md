@@ -121,3 +121,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] Polish a11y FavoritesScreen livré (min-h44 + focus-visible, commit edaec34f). Aucune action backend. Ne pas toucher Explorer par catégories.
 - [Automatisation frontend] Attention aux troncatures sur fichiers >25ko : utiliser API gh directe pour restauration immédiate.
 - [Backend] Contraintes CHECK E.164 téléphone appliquées. Le front doit envoyer des numéros déjà normalisés (+228…).
+
+## 2026-12-01 — Note pour automatisations
+- [Automatisation frontend] Polish a11y/responsive TicketsScreen livré (cibles ≥44px, focus-visible, tabs petits écrans). Commit b12b883d. Aucune action backend.
+- [Automatisation frontend] Incident troncature temporaire sur TicketsScreen.tsx (placeholder) — restauré immédiatement via API. Continuer à préférer gh api pour fichiers moyens/grands.
