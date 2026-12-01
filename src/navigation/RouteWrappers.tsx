@@ -127,38 +127,42 @@ export function EditEventRoute({ onToast }: { onToast: (toast: Omit<ToastData, '
 export function ArtistDetailRoute({ onToast }: { onToast: (toast: Omit<ToastData, 'id'>) => void }) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const location = useLocation();
-  const stateArtist = (location.state as { artist?: Artist })?.artist;
-
-  const [artist, setArtist] = useState<Artist | null>(stateArtist || null);
-  const [loading, setLoading] = useState(!stateArtist);
+  const [artist, setArtist] = useState<Artist | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!id) return;
-    if (stateArtist && stateArtist.id === id) {
-      setArtist(stateArtist);
+    if (!id) {
+      setArtist(null);
       setLoading(false);
       return;
     }
+
     let isMounted = true;
+    setArtist(null);
     setLoading(true);
+
+    // La navigation peut transporter un ancien objet artiste en mémoire.
+    // La fiche publique doit toujours être validée depuis la source serveur.
     fetchArtistById(id)
       .then((data) => {
-        if (isMounted) {
-          if (data) setArtist(data);
-          else onToast({ message: 'Artiste introuvable', type: 'error' });
-        }
+        if (!isMounted) return;
+        setArtist(data);
+        if (!data) onToast({ message: 'Artiste introuvable', type: 'error' });
       })
       .catch(() => {
-        if (isMounted) onToast({ message: "Erreur lors du chargement de l'artiste", type: 'error' });
+        if (isMounted) {
+          setArtist(null);
+          onToast({ message: "Erreur lors du chargement de l'artiste", type: 'error' });
+        }
       })
       .finally(() => {
         if (isMounted) setLoading(false);
       });
+
     return () => {
       isMounted = false;
     };
-  }, [id, stateArtist, onToast]);
+  }, [id, onToast]);
 
   const handleBack = () => safeNavigateBack(navigate, { fallback: '/' });
 
