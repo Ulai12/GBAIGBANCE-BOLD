@@ -86,16 +86,19 @@ export async function fetchPlatformStats(): Promise<PlatformStats> {
 export async function fetchFeaturedEvents(): Promise<Event[]> {
   if (!isSupabaseConfigured) return [];
   try {
-    const { data, error } = await supabase
-      .from('events')
-      .select('*')
-      .eq('status', 'published')
-      .order('starts_at', { ascending: true })
-      .limit(50);
+    // Charger les pages complètes : les anciens événements ne doivent pas remplir
+    // la première limite SQL et masquer les événements actifs plus récents.
+    const data = await selectPages<Event>((from, to) =>
+      supabase
+        .from('events')
+        .select('*')
+        .eq('status', 'published')
+        .order('starts_at', { ascending: true })
+        .range(from, to)
+    );
 
-    if (!error && data && data.length > 0) {
-      // La section "À la une" doit EXCLUSIVEMENT afficher des événements actifs (non terminés)
-      const activeList = (data as Event[]).filter((e) => isRealEvent(e) && isEventActive(e) && !isEventTerminated(e));
+    if (data.length > 0) {
+      const activeList = data.filter((e) => isRealEvent(e) && isEventActive(e) && !isEventTerminated(e));
       const rankedIds = await coreRankIds(
         activeList.map((event) => ({
           id: event.id,
@@ -143,15 +146,17 @@ export async function fetchEventsByCategory(category: EventCategory | string): P
 export async function fetchTrendingEvents(): Promise<Event[]> {
   if (!isSupabaseConfigured) return [];
   try {
-    const { data, error } = await supabase
-      .from('events')
-      .select('*')
-      .eq('status', 'published')
-      .order('views_count', { ascending: false })
-      .order('starts_at', { ascending: true })
-      .limit(30);
-    if (!error && data && data.length > 0) {
-      const published = (data as Event[]).filter((e) => isRealEvent(e) && e.status === 'published' && !isEventTerminated(e));
+    const data = await selectPages<Event>((from, to) =>
+      supabase
+        .from('events')
+        .select('*')
+        .eq('status', 'published')
+        .order('views_count', { ascending: false })
+        .order('starts_at', { ascending: true })
+        .range(from, to)
+    );
+    if (data.length > 0) {
+      const published = data.filter((e) => isRealEvent(e) && e.status === 'published' && !isEventTerminated(e));
       const rankedIds = await coreTrendIds(
         published.map((event) => ({
           id: event.id,
@@ -177,14 +182,16 @@ export async function fetchTrendingEvents(): Promise<Event[]> {
 export async function fetchUpcomingEvents(): Promise<Event[]> {
   if (!isSupabaseConfigured) return [];
   try {
-    const { data, error } = await supabase
-      .from('events')
-      .select('*')
-      .eq('status', 'published')
-      .order('starts_at', { ascending: true })
-      .limit(50);
-    if (!error && data && data.length > 0) {
-      const published = (data as Event[]).filter((e) => isRealEvent(e) && e.status === 'published');
+    const data = await selectPages<Event>((from, to) =>
+      supabase
+        .from('events')
+        .select('*')
+        .eq('status', 'published')
+        .order('starts_at', { ascending: true })
+        .range(from, to)
+    );
+    if (data.length > 0) {
+      const published = data.filter((e) => isRealEvent(e) && e.status === 'published');
       const sorted = [...published].sort((a, b) => {
         const endedA = hasEventEnded(a);
         const endedB = hasEventEnded(b);
@@ -239,15 +246,16 @@ export async function searchEvents(query: string): Promise<Event[]> {
   if (!sanitized) return [];
   if (!isSupabaseConfigured) return [];
   try {
-    const { data, error } = await supabase
-      .from('events')
-      .select('*')
-      .eq('status', 'published')
-      .or(`title.ilike.%${sanitized}%,description.ilike.%${sanitized}%,location_name.ilike.%${sanitized}%,city.ilike.%${sanitized}%`)
-      .order('starts_at', { ascending: true })
-      .limit(40);
-    if (error || !data) return [];
-    return (data as Event[]).filter((e) => isRealEvent(e) && isEventActive(e) && !isEventTerminated(e));
+    const data = await selectPages<Event>((from, to) =>
+      supabase
+        .from('events')
+        .select('*')
+        .eq('status', 'published')
+        .or(`title.ilike.%${sanitized}%,description.ilike.%${sanitized}%,location_name.ilike.%${sanitized}%,city.ilike.%${sanitized}%`)
+        .order('starts_at', { ascending: true })
+        .range(from, to)
+    );
+    return data.filter((e) => isRealEvent(e) && isEventActive(e) && !isEventTerminated(e));
   } catch {
     return [];
   }
