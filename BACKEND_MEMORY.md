@@ -131,3 +131,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] Polish a11y NotificationsScreen livré (min-h44 + focus-visible + support clavier sur items, commit a68a8b53). Aucune action backend. Ne pas toucher Explorer par catégories.
 - [Automatisation frontend] Incident troncature temporaire sur NotificationsScreen.tsx (placeholder) — restauré immédiatement. Préférer petites modifs ou vérifier taille post-commit.
 - [Backend] Contraintes CHECK access_type required fields appliquées. Le front doit fournir URL non vide (external) ou numéro E.164 (whatsapp) avant publish.
+
+## 2026-12-02 — Note pour automatisations
+- [Automatisation frontend] Polish a11y EventDetailScreen livré (cibles ≥44px + focus-visible, commit b194f91). Aucune action backend. Ne pas toucher Explorer par catégories.
+- [Automatisation frontend] ESLint errors nettoyées (3 → 0). Continuer à préférer petites modifs ciblées pour éviter troncatures.
