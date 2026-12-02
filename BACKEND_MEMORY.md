@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité des types d'accès événements — contraintes CHECK champs requis pour external/whatsapp.
+Intégrité des dates et capacité des événements — contraintes CHECK cohérence temporelle et capacity.
 
 ## Objectif
-Garantir la cohérence des événements : access_type='external' exige external_ticket_url non vide, access_type='whatsapp' exige whatsapp_number E.164 valide. Aligné avec le refus initiate pour ces types.
+Empêcher des événements incohérents : ends_at avant starts_at, sales_end avant sales_start, ou capacity ≤0 quand unlimited_capacity=false.
 
 ## Progression
 - Vérification : 0 événements → aucune violation.
-- Migration 20261201120000_enforce_access_type_required_fields créée, poussée et appliquée.
-- 2 contraintes confirmées en base.
+- Migration 20261202120000_enforce_event_date_and_capacity_consistency créée, poussée et appliquée.
+- 3 contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261201120000_enforce_access_type_required_fields.sql
+- supabase/migrations/20261202120000_enforce_event_date_and_capacity_consistency.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-01 — Ajout et application des CHECK access_type required fields (commit dc433816).
+2026-12-02 — Ajout et application des CHECK dates/capacity (commit 992e8244).
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,8 +29,8 @@ Garantir la cohérence des événements : access_type='external' exige external_
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes présentes : events_external_requires_url, events_whatsapp_requires_number. OK.
-- Fichier migration distant 1020 o, SHA d83cc52d. OK.
+- Contraintes présentes : events_ends_at_after_starts_at, events_sales_end_after_start, events_capacity_positive_if_limited. OK.
+- Fichier migration distant vérifié (contenu complet, pas de troncature). OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -41,7 +41,7 @@ Garantir la cohérence des événements : access_type='external' exige external_
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -51,6 +51,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261202120000_enforce_event_date_and_capacity_consistency (appliquée 2026-12-02)
 - 20261201120000_enforce_access_type_required_fields (appliquée 2026-12-01)
 - 20261130120000_enforce_e164_phone_numbers (appliquée 2026-11-30)
 - 20261129120000_enforce_integer_xof_amounts (appliquée 2026-11-29)
@@ -82,6 +83,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-02 : Contraintes CHECK cohérence dates (ends_at, sales) et capacity positive si limitée.
 - 2026-12-01 : Contraintes CHECK access_type required fields (external/whatsapp).
 - 2026-11-30 : Contraintes CHECK E.164 sur les colonnes téléphone clés.
 - 2026-11-29 : Contraintes CHECK integer XOF sur price_min/max, price, price_paid.
@@ -100,6 +102,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Montants prix : forcés en entiers XOF ≥0 (CHECK). Le front doit envoyer des entiers.
 - Numéros de téléphone : forcés au format E.164 (`+` + 8-15 chiffres). Le front doit normaliser avant envoi.
 - Événements external/whatsapp : champs requis enforced (URL non vide, numéro E.164). Le front doit les remplir avant publish.
+- Événements : ends_at >= starts_at, sales_end >= sales_start, capacity > 0 si non unlimited. Le front doit respecter ces règles avant sauvegarde.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -109,6 +112,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] S'assurer que les prix envoyés sont des entiers (pas de float).
 - [Automatisation frontend] Normaliser les numéros de téléphone au format E.164 avant envoi (ex. +228...).
 - [Automatisation frontend] Pour access_type external/whatsapp, remplir les champs requis avant sauvegarde.
+- [Automatisation frontend] S'assurer que ends_at >= starts_at et sales_end >= sales_start, capacity positive si limitée.
 
 ## 2026-11-28 — Note pour automatisations
 - [Backend] resync_social_counters disponible pour maintenance. Aucun changement UI.
@@ -136,3 +140,4 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] Polish a11y EventDetailScreen livré (cibles ≥44px + focus-visible, commit b194f91). Aucune action backend. Ne pas toucher Explorer par catégories.
 - [Automatisation frontend] ESLint errors nettoyées (3 → 0). Continuer à préférer petites modifs ciblées pour éviter troncatures.
 - [Automatisation frontend] Polish a11y NotificationSettingsScreen livré (cibles ≥44px + focus-visible sur back/toggles/test, commit d06b97b6). Aucune action backend. Ne pas toucher Explorer par catégories.
+- [Backend] Contraintes CHECK cohérence dates et capacity appliquées. Le front doit valider ends_at >= starts_at etc. avant sauvegarde.
