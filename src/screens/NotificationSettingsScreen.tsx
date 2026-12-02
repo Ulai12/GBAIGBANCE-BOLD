@@ -41,6 +41,8 @@ interface ToggleItem {
   color: string;
 }
 
+const NOTIF_SETTINGS_FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#14121E]';
+
 const toggles: ToggleItem[] = [
   { key: 'event_reminders', labelKey: 'eventReminders', descKey: 'eventRemindersDesc', icon: Calendar, color: 'bg-purple-100 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400' },
   { key: 'new_comments', labelKey: 'newComments', descKey: 'newCommentsDesc', icon: MessageSquare, color: 'bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400' },
@@ -127,20 +129,23 @@ export function NotificationSettingsScreen({ onBack, onToast }: NotificationSett
     }
   };
 
-  const Toggle = ({ enabled, onClick }: { enabled: boolean; onClick: () => void }) => (
+  const Toggle = ({ enabled, onClick, label }: { enabled: boolean; onClick: () => void; label?: string }) => (
     <button
       type="button"
       onClick={onClick}
-      className={`w-11 h-6 rounded-full transition-colors relative shrink-0 cursor-pointer ${
-        enabled ? 'bg-[#6600FF]' : 'bg-gray-300 dark:bg-zinc-700'
-      }`}
       aria-pressed={enabled}
+      aria-label={label}
+      className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full ${NOTIF_SETTINGS_FOCUS_RING}`}
     >
-      <div
-        className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-          enabled ? 'translate-x-5' : 'translate-x-0.5'
-        }`}
-      />
+      <div className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${
+        enabled ? 'bg-[#6600FF]' : 'bg-gray-300 dark:bg-zinc-700'
+      }`}>
+        <div
+          className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+            enabled ? 'translate-x-5' : 'translate-x-0.5'
+          }`}
+        />
+      </div>
     </button>
   );
 
@@ -149,8 +154,10 @@ export function NotificationSettingsScreen({ onBack, onToast }: NotificationSett
       <div className="sticky top-0 z-20 bg-white/80 dark:bg-[#14121E]/80 backdrop-blur-xl border-b border-gray-100 dark:border-white/10">
         <div className="max-w-md mx-auto px-5 pt-safe-header pb-4 flex items-center gap-3">
           <button
+            type="button"
             onClick={onBack}
-            className="w-10 h-10 rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+            aria-label={t('common', 'back') || 'Retour'}
+            className={`min-w-[44px] min-h-[44px] rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center active:scale-90 transition-transform cursor-pointer ${NOTIF_SETTINGS_FOCUS_RING}`}
           >
             <ChevronLeft className="w-5 h-5 text-[#1A1A2E] dark:text-white" />
           </button>
@@ -195,6 +202,7 @@ export function NotificationSettingsScreen({ onBack, onToast }: NotificationSett
                 <Toggle
                   enabled={prefs.push_enabled || permissionState === 'granted'}
                   onClick={() => handleToggle('push_enabled')}
+                  label="Activer les notifications push"
                 />
               </div>
 
@@ -226,7 +234,7 @@ export function NotificationSettingsScreen({ onBack, onToast }: NotificationSett
                 type="button"
                 onClick={handleTestPush}
                 disabled={testingPush}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#6600FF]/10 hover:bg-[#6600FF]/20 text-[#6600FF] dark:text-purple-300 font-bold text-xs flex items-center justify-center gap-2 active:scale-98 transition-all cursor-pointer"
+                className={`w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#6600FF]/10 hover:bg-[#6600FF]/20 text-[#6600FF] dark:text-purple-300 font-bold text-xs flex items-center justify-center gap-2 active:scale-98 transition-all cursor-pointer ${NOTIF_SETTINGS_FOCUS_RING}`}
               >
                 {testingPush ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                 <span>Tester la notification push sur cet appareil</span>
@@ -241,6 +249,7 @@ export function NotificationSettingsScreen({ onBack, onToast }: NotificationSett
               {toggles.map((item) => {
                 const Icon = item.icon;
                 const enabled = prefs[item.key] as boolean;
+                const label = t('settings', `notifSettings.${item.labelKey}`);
                 return (
                   <div key={item.key} className="card p-4 flex items-center gap-3">
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${item.color}`}>
@@ -248,13 +257,13 @@ export function NotificationSettingsScreen({ onBack, onToast }: NotificationSett
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-[#1A1A2E] dark:text-white text-sm">
-                        {t('settings', `notifSettings.${item.labelKey}`)}
+                        {label}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
                         {t('settings', `notifSettings.${item.descKey}`)}
                       </p>
                     </div>
-                    <Toggle enabled={enabled} onClick={() => handleToggle(item.key)} />
+                    <Toggle enabled={enabled} onClick={() => handleToggle(item.key)} label={`Activer ${label}`} />
                   </div>
                 );
               })}
