@@ -534,7 +534,7 @@ export function EventDetailScreen({
               onBack();
             }}
             aria-label={detailText('back')}
-            className="w-10 h-10 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-[#1A1A2E] dark:text-white active:scale-90 transition-transform shrink-0 cursor-pointer"
+            className="min-w-11 min-h-11 w-11 h-11 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-[#1A1A2E] dark:text-white active:scale-90 transition-transform shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0c0a14]"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -555,7 +555,7 @@ export function EventDetailScreen({
             onClick={() => setShowReportModal(true)}
             aria-label={detailText('report.title')}
             title={detailText('report.title')}
-            className="w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 active:scale-90 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white transition-all shrink-0 cursor-pointer"
+            className="min-w-11 min-h-11 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 active:scale-90 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0c0a14]"
           >
             <Flag className="w-4 h-4 text-amber-400" />
           </button>
@@ -563,7 +563,7 @@ export function EventDetailScreen({
             type="button"
             onClick={handleShare}
             aria-label={detailText('share.modalTitle')}
-            className="w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 active:scale-90 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white transition-all shrink-0 cursor-pointer"
+            className="min-w-11 min-h-11 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 active:scale-90 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0c0a14]"
           >
             <Share2 className="w-4 h-4" />
           </button>
@@ -1096,7 +1096,7 @@ export function EventDetailScreen({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => haptic.selection()}
-            className="min-h-[44px] px-6 sm:px-7 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#25D366]/35 active:scale-95 cursor-pointer"
+            className="min-h-[44px] px-6 sm:px-7 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#25D366]/35 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
           >
             <MessageCircle className="w-4 h-4" />
             <span>{detailText('whatsapp.reserve')}</span>
@@ -1108,7 +1108,7 @@ export function EventDetailScreen({
               haptic.selection();
               onBook(displayEvent as Event);
             }}
-            className="min-h-[44px] px-6 sm:px-7 py-3 rounded-full bg-[#6600FF] hover:bg-[#5200cc] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#6600FF]/35 active:scale-95 cursor-pointer"
+            className="min-h-[44px] px-6 sm:px-7 py-3 rounded-full bg-[#6600FF] hover:bg-[#5200cc] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#6600FF]/35 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#14121E]"
           >
             <ExternalLink className="w-4 h-4" />
             <span>{detailText('external.button')}</span>
@@ -1126,7 +1126,7 @@ export function EventDetailScreen({
               haptic.selection();
               onBook(displayEvent as Event);
             }}
-            className="min-h-[44px] px-6 sm:px-7 py-3 rounded-full bg-[#6600FF] hover:bg-[#5200cc] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#6600FF]/35 active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+            className="min-h-[44px] px-6 sm:px-7 py-3 rounded-full bg-[#6600FF] hover:bg-[#5200cc] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#6600FF]/35 active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#14121E]"
           >
             <Ticket className="w-4 h-4" />
             <span>{canBook ? detailText('reserveTicket') : statusLabel || detailText('unavailable')}</span>

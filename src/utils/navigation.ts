@@ -37,7 +37,7 @@ export function getSafeInternalPath(value: unknown, fallback = '/'): string {
     !value.startsWith('/') ||
     value.startsWith('//') ||
     value.includes('\\') ||
-    /[\u0000-\u001F]/.test(value)
+    /[\u0000-\u001F]/.test(value) // eslint-disable-line no-control-regex -- intentional control-char filter
   ) {
     return fallback;
   }

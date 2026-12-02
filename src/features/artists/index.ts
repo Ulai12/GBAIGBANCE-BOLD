@@ -191,7 +191,7 @@ export async function searchArtists(query: string): Promise<Artist[]> {
   return merged as Artist[];
 }
 
-export async function toggleArtistFollow(artistId: string, _userId?: string): Promise<boolean> {
+export async function toggleArtistFollow(artistId: string, _userId?: string): Promise<boolean> { // eslint-disable-line @typescript-eslint/no-unused-vars -- signature conservée pour les appelants
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError || !sessionData.session?.user?.id) {
     throw new Error('Connectez-vous pour suivre un artiste.');

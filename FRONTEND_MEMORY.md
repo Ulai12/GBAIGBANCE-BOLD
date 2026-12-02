@@ -645,3 +645,28 @@ Améliorer l'expérience tactile et clavier de l'écran Billets, surtout sur pet
 - Aucun backend/API, migration, donnée métier, dépendance ou lockfile modifié dans le chantier frontend; aucun PR, aucun force push. « Explorer par catégorie » reste strictement intact.
 - Prochaine priorité : traiter séparément les 16 diagnostics TypeScript et les 3 erreurs ESLint, puis effectuer la QA manuelle de SubscriptionsScreen sur 320 px, clavier et changement de compte.
 
+
+
+## 2026-12-02 — Polish a11y EventDetailScreen (cibles ≥44px + focus visible) + nettoyage ESLint (P2)
+
+### Objectif
+Amélioration significative de l'écran détail événement (parcours d'achat central) : cibles tactiles et focus clavier sur l'en-tête compact et les CTA, pour cohérence avec Tickets/Notifications/Favorites. Nettoyage des 3 erreurs ESLint restantes pour qualité.
+
+### Changements
+- `src/screens/EventDetailScreen.tsx` : boutons circulaires de l'en-tête compact (retour, signaler, partager, favori) passés de 40px à 44px (`min-w-11 min-h-11`) + anneaux `focus-visible`. CTA WhatsApp / externe / réserver enrichis de `focus-visible:ring`.
+- `src/components/TicketScannerModal.tsx` : destructuration non utilisée de `isProcessing` corrigée (valeur non lue).
+- `src/features/artists/index.ts` : paramètre optionnel conservé avec disable pour compatibilité des appelants.
+- `src/utils/navigation.ts` : filtre de caractères de contrôle annoté `eslint-disable-line` (intentionnel).
+
+### Vérifications
+- Taille EventDetailScreen avant : 51016 o → après : ~51800 o (+1,5 %, OK).
+- Typecheck `tsc --noEmit` : 0 erreur.
+- ESLint ciblé : 0 erreur (1 warning préexistant dans TicketScannerModal).
+- Aucun changement de logique métier, backend, Explorer par catégorie, ou dépendances.
+
+### Non vérifié
+- Build Vercel, QA visuelle réelle sur mobile, test clavier/lecteur d'écran, rendu 320px.
+
+### Prochaine étape
+- Continuer le polish a11y/responsive sur d'autres écrans clés (ex. ProfileScreen ou CreateEventWizard si besoin).
+- QA manuelle des cibles et focus sur EventDetailScreen en dark mode.

@@ -66,7 +66,7 @@ export function TicketScannerModal({
   // Scan state
   const [isScanning, setIsScanning] = useState(true);
   const [lastScannedResult, setLastScannedResult] = useState<GateValidationResult | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [, setIsProcessing] = useState(false); // valeur non lue, conservée pour feedback futur
   const processingRef = useRef(false);
   const [countdownPercent, setCountdownPercent] = useState(100);
 
