@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité des quantités de billets — contraintes CHECK sur tickets.quantity et inventaire ticket_options.
+Intégrité options de billets + remboursements — fenêtre de vente, prix gratuit, montant remboursement.
 
 ## Objectif
-Empêcher des quantités invalides : quantity ≤0 sur tickets, quantity_sold négatif ou > total sur ticket_options.
+Empêcher : sales_end < sales_start sur ticket_options, billet free avec prix ≠ 0, montant de remboursement négatif.
 
 ## Progression
-- Vérification : 0 lignes dans tickets et ticket_options → aucune violation.
-- Migration 20261203120000_enforce_ticket_quantity_consistency créée, appliquée et versionnée.
-- 4 contraintes confirmées en base.
+- Vérification : 0 lignes ticket_options / ticket_refunds → aucune violation.
+- Migration 20261203150000_enforce_ticket_option_sales_and_free_price créée, appliquée et versionnée.
+- 3 contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261203120000_enforce_ticket_quantity_consistency.sql
+- supabase/migrations/20261203150000_enforce_ticket_option_sales_and_free_price.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-03 — Ajout et application des CHECK quantités billets/inventaire.
+2026-12-03 (PM) — CHECK sales window + free price zero + refund amount ≥ 0.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,7 +29,7 @@ Empêcher des quantités invalides : quantity ≤0 sur tickets, quantity_sold n�
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes présentes : tickets_quantity_positive, ticket_options_quantity_total_positive, ticket_options_quantity_sold_non_negative, ticket_options_sold_lte_total. OK.
+- Contraintes présentes : ticket_options_sales_end_after_start, ticket_options_free_price_zero, ticket_refunds_amount_xof_non_negative. OK.
 - Fichier migration distant vérifié (contenu complet, pas de troncature). OK.
 - Aucune troncature cette session.
 
@@ -41,7 +41,7 @@ Empêcher des quantités invalides : quantity ≤0 sur tickets, quantity_sold n�
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -51,6 +51,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261203150000_enforce_ticket_option_sales_and_free_price (appliquée 2026-12-03)
 - 20261203120000_enforce_ticket_quantity_consistency (appliquée 2026-12-03)
 - 20261202120000_enforce_event_date_and_capacity_consistency (appliquée 2026-12-02)
 - 20261201120000_enforce_access_type_required_fields (appliquée 2026-12-01)
@@ -84,7 +85,8 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
-- 2026-12-03 : Contraintes CHECK quantités positives sur tickets et cohérence inventaire (sold ≤ total) sur ticket_options.
+- 2026-12-03 (PM) : CHECK fenêtre vente options, free price = 0, montant remboursement ≥ 0.
+- 2026-12-03 (AM) : Contraintes CHECK quantités positives sur tickets et cohérence inventaire (sold ≤ total) sur ticket_options.
 - 2026-12-02 : Contraintes CHECK cohérence dates (ends_at, sales) et capacity positive si limitée.
 - 2026-12-01 : Contraintes CHECK access_type required fields (external/whatsapp).
 - 2026-11-30 : Contraintes CHECK E.164 sur les colonnes téléphone clés.
@@ -106,6 +108,8 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Événements external/whatsapp : champs requis enforced (URL non vide, numéro E.164). Le front doit les remplir avant publish.
 - Événements : ends_at >= starts_at, sales_end >= sales_start, capacity > 0 si non unlimited. Le front doit respecter ces règles avant sauvegarde.
 - Billets : quantity > 0. Options : quantity_total > 0 ou null, quantity_sold ≥ 0 et ≤ total. Le front doit envoyer des quantités valides.
+- Options de billets : sales_end_at >= sales_start_at si les deux sont renseignés ; type free ⇒ price = 0.
+- Remboursements : amount_xof >= 0.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -117,6 +121,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] Pour access_type external/whatsapp, remplir les champs requis avant sauvegarde.
 - [Automatisation frontend] S'assurer que ends_at >= starts_at et sales_end >= sales_start, capacity positive si limitée.
 - [Automatisation frontend] Envoyer quantity > 0 pour les billets et respecter sold ≤ total sur les options.
+- [Automatisation frontend] Pour options free : price = 0 ; fenêtre sales_end >= sales_start si les deux dates sont présentes.
 
 ## 2026-11-28 — Note pour automatisations
 - [Backend] resync_social_counters disponible pour maintenance. Aucun changement UI.
@@ -146,9 +151,8 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] Polish a11y NotificationSettingsScreen livré (cibles ≥44px + focus-visible sur back/toggles/test, commit d06b97b6). Aucune action backend. Ne pas toucher Explorer par catégories.
 - [Backend] Contraintes CHECK cohérence dates et capacity appliquées. Le front doit valider ends_at >= starts_at etc. avant sauvegarde.
 
-
 ## 2026-12-03 — Note pour automatisations
 - [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f320d09e) : feedback live E.164 sur WhatsApp + filtre entier sur prix. Aucune action backend.
 - [Automatisation frontend] Incident placeholder temporaire sur le wizard — restauré via gh api. Continuer à préférer gh api pour fichiers >25ko.
-- [Backend] Aucune action requise. Les CHECK E.164 et integer XOF restent en place.
-- [Backend] Contraintes CHECK quantités billets/inventaire appliquées. Le front doit envoyer quantity > 0 et respecter les limites d'inventaire.
+- [Backend] CHECK quantités billets/inventaire appliquées (matin).
+- [Backend] CHECK fenêtre vente options + free price = 0 + refund amount ≥ 0 appliquées (après-midi). Le front doit respecter ces règles sur le formulaire d'options de billets.
