@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité des dates et capacité des événements — contraintes CHECK cohérence temporelle et capacity.
+Intégrité des quantités de billets — contraintes CHECK sur tickets.quantity et inventaire ticket_options.
 
 ## Objectif
-Empêcher des événements incohérents : ends_at avant starts_at, sales_end avant sales_start, ou capacity ≤0 quand unlimited_capacity=false.
+Empêcher des quantités invalides : quantity ≤0 sur tickets, quantity_sold négatif ou > total sur ticket_options.
 
 ## Progression
-- Vérification : 0 événements → aucune violation.
-- Migration 20261202120000_enforce_event_date_and_capacity_consistency créée, poussée et appliquée.
-- 3 contraintes confirmées en base.
+- Vérification : 0 lignes dans tickets et ticket_options → aucune violation.
+- Migration 20261203120000_enforce_ticket_quantity_consistency créée, appliquée et versionnée.
+- 4 contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261202120000_enforce_event_date_and_capacity_consistency.sql
+- supabase/migrations/20261203120000_enforce_ticket_quantity_consistency.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-02 — Ajout et application des CHECK dates/capacity (commit 992e8244).
+2026-12-03 — Ajout et application des CHECK quantités billets/inventaire.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,7 +29,7 @@ Empêcher des événements incohérents : ends_at avant starts_at, sales_end ava
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes présentes : events_ends_at_after_starts_at, events_sales_end_after_start, events_capacity_positive_if_limited. OK.
+- Contraintes présentes : tickets_quantity_positive, ticket_options_quantity_total_positive, ticket_options_quantity_sold_non_negative, ticket_options_sold_lte_total. OK.
 - Fichier migration distant vérifié (contenu complet, pas de troncature). OK.
 - Aucune troncature cette session.
 
@@ -41,7 +41,7 @@ Empêcher des événements incohérents : ends_at avant starts_at, sales_end ava
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -51,6 +51,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261203120000_enforce_ticket_quantity_consistency (appliquée 2026-12-03)
 - 20261202120000_enforce_event_date_and_capacity_consistency (appliquée 2026-12-02)
 - 20261201120000_enforce_access_type_required_fields (appliquée 2026-12-01)
 - 20261130120000_enforce_e164_phone_numbers (appliquée 2026-11-30)
@@ -83,6 +84,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-03 : Contraintes CHECK quantités positives sur tickets et cohérence inventaire (sold ≤ total) sur ticket_options.
 - 2026-12-02 : Contraintes CHECK cohérence dates (ends_at, sales) et capacity positive si limitée.
 - 2026-12-01 : Contraintes CHECK access_type required fields (external/whatsapp).
 - 2026-11-30 : Contraintes CHECK E.164 sur les colonnes téléphone clés.
@@ -103,6 +105,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Numéros de téléphone : forcés au format E.164 (`+` + 8-15 chiffres). Le front doit normaliser avant envoi.
 - Événements external/whatsapp : champs requis enforced (URL non vide, numéro E.164). Le front doit les remplir avant publish.
 - Événements : ends_at >= starts_at, sales_end >= sales_start, capacity > 0 si non unlimited. Le front doit respecter ces règles avant sauvegarde.
+- Billets : quantity > 0. Options : quantity_total > 0 ou null, quantity_sold ≥ 0 et ≤ total. Le front doit envoyer des quantités valides.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -113,6 +116,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] Normaliser les numéros de téléphone au format E.164 avant envoi (ex. +228...).
 - [Automatisation frontend] Pour access_type external/whatsapp, remplir les champs requis avant sauvegarde.
 - [Automatisation frontend] S'assurer que ends_at >= starts_at et sales_end >= sales_start, capacity positive si limitée.
+- [Automatisation frontend] Envoyer quantity > 0 pour les billets et respecter sold ≤ total sur les options.
 
 ## 2026-11-28 — Note pour automatisations
 - [Backend] resync_social_counters disponible pour maintenance. Aucun changement UI.
@@ -147,3 +151,4 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f320d09e) : feedback live E.164 sur WhatsApp + filtre entier sur prix. Aucune action backend.
 - [Automatisation frontend] Incident placeholder temporaire sur le wizard — restauré via gh api. Continuer à préférer gh api pour fichiers >25ko.
 - [Backend] Aucune action requise. Les CHECK E.164 et integer XOF restent en place.
+- [Backend] Contraintes CHECK quantités billets/inventaire appliquées. Le front doit envoyer quantity > 0 et respecter les limites d'inventaire.
