@@ -670,3 +670,34 @@ Amélioration significative de l'écran détail événement (parcours d'achat ce
 ### Prochaine étape
 - Continuer le polish a11y/responsive sur d'autres écrans clés (ex. ProfileScreen ou CreateEventWizard si besoin).
 - QA manuelle des cibles et focus sur EventDetailScreen en dark mode.
+
+
+## 2026-12-03 — Wizard création : alignement contraintes backend (E.164 + prix entiers XOF) (P1)
+
+### Objectif
+Amélioration significative du flux de création d'événement : rendre visible et robuste le respect des contraintes CHECK backend (numéros E.164, montants entiers XOF ≥0). Feedback live pour l'utilisateur mobile.
+
+### Changements
+- `src/screens/CreateEventWizardScreen.tsx` :
+  - Input WhatsApp : auto-préfixe `+`, filtre caractères, feedback live vert/gris si format E.164 valide (`+` + 8-15 chiffres).
+  - Validation étape : exige désormais `^\+\d{8,15}$`.
+  - Inputs prix (natifs et WhatsApp) : `type="number" step="1" inputMode="numeric"`, filtre non-chiffres en onChange pour forcer entiers.
+- Aligné avec BACKEND_MEMORY notes (CHECK E.164, integer XOF).
+
+### Vérifications
+- Taille avant ~107.5 ko → après 108.6 ko (+1 %, OK, pas de rétrécissement).
+- Relecture distante : fichier complet, modifications présentes (E.164, step="1").
+- Commit : f320d09e sur FRONTEND-iA.
+- Incident temporaire : premier essai connecteur a écrit placeholder (restauré immédiatement via gh api avant suite).
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, test création avec numéro +228... et prix entier.
+
+### Prochaine étape
+- Localiser les messages hardcodés du feedback E.164.
+- Continuer polish a11y sur autres formulaires ou ProfileScreen si besoin.
+- QA manuelle du wizard en dark mode / 320px.
+
+## Incidents
+- 2026-12-03 : tentative push connecteur avec placeholder sur CreateEventWizardScreen.tsx. Restauré immédiatement via gh api (taille finale 108572 o). Cause : argument content non injecté correctement dans l'appel outil.
+
