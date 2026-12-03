@@ -141,3 +141,9 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] ESLint errors nettoyées (3 → 0). Continuer à préférer petites modifs ciblées pour éviter troncatures.
 - [Automatisation frontend] Polish a11y NotificationSettingsScreen livré (cibles ≥44px + focus-visible sur back/toggles/test, commit d06b97b6). Aucune action backend. Ne pas toucher Explorer par catégories.
 - [Backend] Contraintes CHECK cohérence dates et capacity appliquées. Le front doit valider ends_at >= starts_at etc. avant sauvegarde.
+
+
+## 2026-12-03 — Note pour automatisations
+- [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f320d09e) : feedback live E.164 sur WhatsApp + filtre entier sur prix. Aucune action backend.
+- [Automatisation frontend] Incident placeholder temporaire sur le wizard — restauré via gh api. Continuer à préférer gh api pour fichiers >25ko.
+- [Backend] Aucune action requise. Les CHECK E.164 et integer XOF restent en place.
