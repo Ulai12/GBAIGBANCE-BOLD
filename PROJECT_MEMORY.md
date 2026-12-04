@@ -4,19 +4,20 @@ Mémoire de travail de GBAIGBANCE-BOLD.
 
 ## Tâche active
 
-P2 : Polish a11y (cibles ≥44px + focus-visible) sur AISettingsScreen.
+P2 : Polish a11y (cibles ≥44px + focus-visible) sur AISettingsScreen — TERMINÉ.
 
 ## Objectif
 
-Améliorer l'expérience tactile et clavier sur l'écran des réglages de l'assistant IA : zones de toucher suffisantes (≥44px) et focus visible sur tous les contrôles interactifs (boutons, toggles, segments, champs).
+Améliorer l'expérience tactile et clavier sur l'écran des réglages de l'assistant IA : zones de toucher suffisantes (≥44px) et focus visible sur tous les contrôles interactifs (boutons, toggles, segments, champs, lien, range).
 
 ## Progression
 
 - Lecture PROJECT_MEMORY + BACKEND_MEMORY + FRONTEND_MEMORY.
 - NotificationSettingsScreen a11y considéré terminé.
-- Identification de AISettingsScreen comme prochain écran (hardcodes présents, contrôles sans min-h/focus complet).
+- Identification de AISettingsScreen comme prochain écran.
 - Ajout constante AI_SETTINGS_FOCUS_RING.
-- Application min-h-[44px] + focus-visible + rôles ARIA améliorés sur Segmented, Toggle, bouton retour, statut, œil clé, enregistrer/supprimer.
+- Application min-h-[44px] + focus-visible + rôles ARIA améliorés sur Segmented, Toggle, bouton retour, statut, œil clé, enregistrer/supprimer, FAQ, reset.
+- Finalisation : input clé API, lien externe Google AI Studio, et range température avec aria-label.
 
 ## Fichiers concernés
 
@@ -25,26 +26,27 @@ Améliorer l'expérience tactile et clavier sur l'écran des réglages de l'assi
 
 ## Dernière action
 
-2026-12-03 — Début polish a11y AISettingsScreen (constante focus, min-h sur principaux contrôles).
+2026-12-04 — Finalisation polish a11y AISettingsScreen (input, lien, range). Commit b4f647f9.
 
 ## Prochaine étape
 
-Finaliser les boutons restants (FAQ, reset, etc.) si nécessaire. Vérifier taille post-commit. Puis tester focus clavier / cibles sur Preview. Ensuite harmoniser empty states ou localiser les hardcodes de cet écran.
+Localiser les hardcodes FR de AISettingsScreen (domaine aiSettings) ou harmoniser empty/loading states sur un autre écran (ex. Profile ou Favorites). Tester focus clavier / cibles sur Preview si possible.
 
 ## Vérifications
 
-- Modifications locales appliquées. À confirmer après push (taille ~24ko attendue, présence AI_SETTINGS_FOCUS_RING et min-h-[44px]).
+- Commit distant b4f647f9 sur FRONTEND-iA. Taille 23001 o (pas de troncature). Présence min-h-[44px] + AI_SETTINGS_FOCUS_RING sur input clé, lien et range confirmée.
 
 ## Backlog
 
+- Localisation progressive AISettingsScreen (hardcodes FR).
 - Harmonisation états loading/empty restants (autres écrans).
 - Tests runtime switch langue sur Preview.
-- Localisation progressive AISettingsScreen (hardcodes FR).
 - [Propriétaire] PAYMENT_WEBHOOK_SECRET + tests like/follow non-démo.
-- Vérification visuelle FavoritesScreen / NotificationsScreen / NotificationSettings a11y.
+- Vérification visuelle FavoritesScreen / NotificationsScreen / NotificationSettings / AISettings a11y.
 
 ## Historique
 
+- 2026-12-04 : Finalisation polish a11y AISettingsScreen. Commit b4f647f9.
 - 2026-12-03 : Début polish a11y AISettingsScreen.
 - 2026-12-02 : Polish a11y NotificationSettingsScreen (min-h44 + focus-visible). Commit d06b97b6.
 - 2026-12-01 : Polish a11y NotificationsScreen (min-h44 + focus-visible + keyboard) + restauration P0. Commit a68a8b53.
