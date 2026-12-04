@@ -135,3 +135,9 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 ## 2026-12-04 — Note pour automatisations
 - [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f97a034d) : messages de validation localisés (E.164, dates, billets, URLs, capacité) + feedback live sur dateOrder et E.164. Aucune action backend.
 - [Automatisation frontend] Incident placeholder temporaire sur events.json — restauré via gh api. Continuer à préférer gh api pour fichiers >25ko.
+
+
+## 2026-12-04 — Note pour automatisations
+- [Automatisation frontend] Polish a11y AISettingsScreen finalisé (commit b4f647f9) : cibles ≥44px + focus-visible sur input clé API, lien externe et range température. Aucune action backend.
+- [Automatisation frontend] Prochaine étape côté front : localisation des hardcodes de AISettingsScreen.
+
