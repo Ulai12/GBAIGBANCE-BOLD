@@ -243,7 +243,17 @@
         "createFailed": "La création de l’événement a échoué.",
         "createSuccess": "Événement créé et publié avec succès.",
         "createSuccessWithInvites": "Événement créé ! Les invitations ont été envoyées aux collaborateurs.",
-        "publishing": "Publication en cours..."
+        "publishing": "Publication en cours...",
+        "whatsappE164": "Le numéro WhatsApp doit être au format international E.164 (ex. +22890123456).",
+        "e164Valid": "✓ Format E.164 valide",
+        "e164Hint": "Format attendu : + suivi de 8 à 15 chiffres (ex. +22890123456)",
+        "invalidUrl": "Veuillez saisir une URL valide commençant par https:// ou http://.",
+        "invalidCapacity": "Veuillez définir une capacité totale valide.",
+        "invalidTickets": "Chaque billet doit avoir un prix valide et une quantité entière supérieure à zéro. Un billet gratuit doit avoir un prix de 0 FCFA.",
+        "quantityExceedsCapacity": "La quantité totale des billets dépasse la capacité de l’événement.",
+        "invalidLiveUrl": "Un lien de diffusion est invalide. Utilisez une URL commençant par https:// ou http://.",
+        "invalidSponsorUrl": "Vérifiez les liens du sponsor : seules les URL http:// et https:// sont acceptées.",
+        "dateOrder": "La fin de l’événement doit être postérieure à son début."
       },
       "confirmation": {
         "publicationNotice": "Vérifiez les informations avant publication. Les événements avec collaborateurs peuvent nécessiter une validation avant leur mise en ligne."
