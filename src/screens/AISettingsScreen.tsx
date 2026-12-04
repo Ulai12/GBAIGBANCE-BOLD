@@ -305,7 +305,7 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
                 setApiKeySaved(false);
               }}
               placeholder="Collez votre clé Google AI Studio"
-              className="min-w-0 flex-1 px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-black/20 border border-black/10 dark:border-white/10 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#6600FF]/30"
+              className={`min-w-0 flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-black/20 border border-black/10 dark:border-white/10 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#6600FF]/40 ${AI_SETTINGS_FOCUS_RING}`}
             />
             <button
               type="button"
@@ -323,7 +323,7 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
             href="https://aistudio.google.com/apikey"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex text-xs font-semibold text-[#6600FF] dark:text-[#C084FC] underline underline-offset-2"
+            className={`inline-flex items-center min-h-[44px] px-1 text-xs font-semibold text-[#6600FF] dark:text-[#C084FC] underline underline-offset-2 ${AI_SETTINGS_FOCUS_RING}`}
           >
             Créer ou gérer une clé Google AI Studio
           </a>
@@ -418,7 +418,8 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
               step={0.1}
               value={settings.temperature}
               onChange={(e) => update('temperature', Number(e.target.value))}
-              className="w-full accent-[#6600FF]"
+              aria-label="Créativité de l'assistant (température)"
+              className={`w-full min-h-[44px] accent-[#6600FF] ${AI_SETTINGS_FOCUS_RING}`}
             />
             <p className="text-[11px] text-gray-400 dark:text-zinc-500">
               Bas = rigoureux et factuel. Haut = suggestions plus imagées et expressives.
