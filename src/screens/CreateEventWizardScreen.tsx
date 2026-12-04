@@ -409,7 +409,7 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
         return false;
       }
       if (endDate && (Number.isNaN(endDate.getTime()) || endDate <= startDate)) {
-        setError('La fin de l’événement doit être postérieure à son début.');
+        setError(t('events', 'creation.wizard.errors.dateOrder'));
         return false;
       }
     }
@@ -434,7 +434,7 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
         } catch { return true; }
       });
       if (invalidLink) {
-        setError('Un lien de diffusion est invalide. Utilisez une URL commençant par https:// ou http://.');
+        setError(t('events', 'creation.wizard.errors.invalidLiveUrl'));
         return false;
       }
     }
@@ -447,41 +447,41 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
         } catch { return true; }
       }));
       if (invalidSponsor) {
-        setError('Vérifiez les liens du sponsor : seules les URL http:// et https:// sont acceptées.');
+        setError(t('events', 'creation.wizard.errors.invalidSponsorUrl'));
         return false;
       }
     }
     if (step === 'Billets') {
       if (accessType === 'whatsapp') {
         if (!/^\+\d{8,15}$/.test(whatsappNumber.trim())) {
-          setError('Le numéro WhatsApp doit être au format international E.164 (ex. +22890123456).');
+          setError(t('events', 'creation.wizard.errors.whatsappE164'));
           return false;
         }
       }
       if (accessType === 'external') {
         if (!externalTicketUrl.trim()) {
-          setError('Veuillez renseigner l’URL du site dédié ou de la billetterie externe.');
+          setError(t('events', 'creation.wizard.errors.externalUrlRequired'));
           return false;
         }
         try {
           const ticketUrl = new URL(externalTicketUrl.trim());
           if (ticketUrl.protocol !== 'http:' && ticketUrl.protocol !== 'https:') throw new Error('Invalid protocol');
         } catch {
-          setError('Veuillez saisir une URL valide commençant par https:// ou http://.');
+          setError(t('events', 'creation.wizard.errors.invalidUrl'));
           return false;
         }
       }
       if (!unlimitedCapacity) {
         const capacity = Number(form.capacity);
         if (!Number.isInteger(capacity) || capacity < 1) {
-          setError('Veuillez définir une capacité totale valide.');
+          setError(t('events', 'creation.wizard.errors.invalidCapacity'));
           return false;
         }
       }
       if (accessType === 'tickets') {
         const configuredTickets = tickets.filter((ticket) => ticket.label.trim());
         if (configuredTickets.length === 0) {
-          setError('Veuillez configurer au moins un type de billet.');
+          setError(t('events', 'creation.wizard.errors.ticketTypeRequired'));
           return false;
         }
         const hasInvalidTicket = configuredTickets.some((ticket) => {
@@ -498,13 +498,13 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
           );
         });
         if (hasInvalidTicket) {
-          setError('Chaque billet doit avoir un prix valide et une quantité entière supérieure à zéro. Un billet gratuit doit avoir un prix de 0 FCFA.');
+          setError(t('events', 'creation.wizard.errors.invalidTickets'));
           return false;
         }
         if (!unlimitedCapacity) {
           const totalQuantity = configuredTickets.reduce((sum, ticket) => sum + Number(ticket.quantity_total), 0);
           if (totalQuantity > Number(form.capacity)) {
-            setError('La quantité totale des billets dépasse la capacité de l’événement.');
+            setError(t('events', 'creation.wizard.errors.quantityExceedsCapacity'));
             return false;
           }
         }
@@ -517,7 +517,7 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
   const createEvent = async () => {
     if (!user) return;
     if (!form.title.trim() || !form.starts_at || !form.location_name.trim() || !form.city.trim()) {
-      setError('Veuillez compléter les informations essentielles (titre, date, lieu, ville).');
+      setError(t('events', 'creation.wizard.errors.essentialInfoRequired'));
       return;
     }
 
@@ -1166,6 +1166,12 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
                   </div>
                 </div>
 
+                {form.starts_at && form.ends_at && new Date(form.ends_at) <= new Date(form.starts_at) && (
+                  <p className="text-[11px] text-red-500 dark:text-red-400 mt-1">
+                    {t('events', 'creation.wizard.errors.dateOrder')}
+                  </p>
+                )}
+
                 {form.starts_at && !form.ends_at && (
                   <button
                     type="button"
@@ -1461,8 +1467,8 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
                   />
                   <p id="whatsapp-hint" className={`text-[11px] mt-1 ${whatsappNumber && /^\+\d{8,15}$/.test(whatsappNumber) ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'}`}>
                     {whatsappNumber && /^\+\d{8,15}$/.test(whatsappNumber)
-                      ? '✓ Format E.164 valide'
-                      : t('events', 'creation.wizard.access.whatsappHint') + ' (ex. +22890123456)'}
+                      ? t('events', 'creation.wizard.errors.e164Valid')
+                      : t('events', 'creation.wizard.errors.e164Hint')}
                   </p>
                 </div>
 
