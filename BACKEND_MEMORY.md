@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité prix événement + libellés options + commentaires — CHECK price_min ≤ price_max, label non vide, body non vide.
+Intégrité signalements d'événements — CHECK reason non vide + UNIQUE (event_id, reporter_id).
 
 ## Objectif
-Empêcher price_min > price_max, options sans libellé, commentaires vides.
+Empêcher les signalements vides ou les doublons du même utilisateur sur le même événement.
 
 ## Progression
-- Vérification : 0 violation.
-- Migration 20261203160000_enforce_price_range_labels_and_comment_body créée, appliquée et versionnée.
-- 3 contraintes confirmées en base.
+- Vérification : 0 ligne dans event_reports.
+- Migration 20261204120000_enforce_event_report_integrity créée, appliquée et versionnée.
+- 2 contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261203160000_enforce_price_range_labels_and_comment_body.sql
+- supabase/migrations/20261204120000_enforce_event_report_integrity.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-03 (soir) — CHECK price range + labels + comment body.
+2026-12-04 — CHECK reason non vide + unique par utilisateur/événement sur event_reports.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,8 +29,8 @@ Empêcher price_min > price_max, options sans libellé, commentaires vides.
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes présentes : events_price_min_lte_max, ticket_options_label_not_empty, event_comments_body_not_empty. OK.
-- Fichier migration distant vérifié (contenu complet, pas de troncature). OK.
+- Contraintes présentes : event_reports_reason_not_empty, event_reports_unique_per_user_event. OK.
+- Fichier migration distant vérifié (contenu complet, taille 632 o, pas de troncature). OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -38,19 +38,22 @@ Empêcher price_min > price_max, options sans libellé, commentaires vides.
 - artist_follows (PK artist_id+user_id) → artists.followers_count via toggle_artist_follow + resync
 - organization_follows (unique org+user) → organizations.followers_count via toggle_organization_follow + resync
 - user_follows (unique follower+following, CHECK no self) → pas de compteur dénormalisé sur profiles
-- RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables
+- event_reports (UNIQUE event_id+reporter_id, CHECK reason non vide) → submit_event_report + notifs
+- RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
 - OK abonnements artistes/orgs : toggles alignés (following + followers_count + code FOLLOWED/UNFOLLOWED)
 - OK user_follows : toggle_user_follow (following bool + code) — pas de compteur profil
+- OK signalements : submit_event_report (raison trim, unique maintenant enforced)
 - Client : FavoritesContext + interactions ; à confirmer que le front lit bien followers_count renvoyé
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261204120000_enforce_event_report_integrity (appliquée 2026-12-04)
 - 20261203160000_enforce_price_range_labels_and_comment_body (appliquée 2026-12-03)
 - 20261203150000_enforce_ticket_option_sales_and_free_price (appliquée 2026-12-03)
 - 20261203120000_enforce_ticket_quantity_consistency (appliquée 2026-12-03)
@@ -60,7 +63,6 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - 20261129120000_enforce_integer_xof_amounts (appliquée 2026-11-29)
 - 20261128120000_add_resync_social_counters (appliquée 2026-11-28)
 - 20261127160000_align_follow_toggles_followers_count (appliquée 2026-11-27)
-- 20261127120000_add_tickets_checked_in_by_index (appliquée 2026-11-27)
 
 ## ACTIONS REQUISES DU PROPRIÉTAIRE
 - Configurer PAYMENT_WEBHOOK_SECRET dans le dashboard Supabase.
@@ -85,6 +87,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-04 : CHECK reason signalement non vide + UNIQUE (event_id, reporter_id) sur event_reports.
 - 2026-12-03 (soir) : CHECK price_min ≤ price_max, label option non vide, body commentaire non vide.
 - 2026-12-03 (PM) : CHECK fenêtre vente options, free price = 0, montant remboursement ≥ 0.
 - 2026-12-03 (AM) : Contraintes CHECK quantités positives sur tickets et cohérence inventaire (sold ≤ total) sur ticket_options.
@@ -111,6 +114,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Options de billets : sales_end_at >= sales_start_at si les deux sont renseignés ; type free ⇒ price = 0.
 - Remboursements : amount_xof >= 0.
 - Commentaires : body non vide (trim).
+- Signalements : reason non vide (trim) ; un seul signalement par utilisateur et par événement (UNIQUE). Le front doit gérer l'erreur de doublon.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -124,6 +128,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] Envoyer quantity > 0 pour les billets et respecter sold ≤ total sur les options.
 - [Automatisation frontend] Pour options free : price = 0 ; fenêtre sales_end >= sales_start si les deux dates sont présentes ; label non vide.
 - [Automatisation frontend] Commentaires : body non vide.
+- [Automatisation frontend] Signalements : reason non vide ; gérer l'erreur si l'utilisateur a déjà signalé l'événement.
 
 ## 2026-12-03 — Note pour automatisations
 - [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f320d09e) : feedback live E.164 sur WhatsApp + filtre entier sur prix. Aucune action backend.
@@ -135,9 +140,6 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 ## 2026-12-04 — Note pour automatisations
 - [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f97a034d) : messages de validation localisés (E.164, dates, billets, URLs, capacité) + feedback live sur dateOrder et E.164. Aucune action backend.
 - [Automatisation frontend] Incident placeholder temporaire sur events.json — restauré via gh api. Continuer à préférer gh api pour fichiers >25ko.
-
-
-## 2026-12-04 — Note pour automatisations
+- [Backend] CHECK reason signalement non vide + UNIQUE (event_id, reporter_id) sur event_reports (commit migration fb1a8e3). Le front doit gérer le cas doublon.
 - [Automatisation frontend] Polish a11y AISettingsScreen finalisé (commit b4f647f9) : cibles ≥44px + focus-visible sur input clé API, lien externe et range température. Aucune action backend.
 - [Automatisation frontend] Prochaine étape côté front : localisation des hardcodes de AISettingsScreen.
-
