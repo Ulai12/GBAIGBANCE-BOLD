@@ -243,7 +243,17 @@
         "createFailed": "Event creation failed.",
         "createSuccess": "Event created and published successfully.",
         "createSuccessWithInvites": "Event created! Invitations were sent to your collaborators.",
-        "publishing": "Publishing..."
+        "publishing": "Publishing...",
+        "whatsappE164": "The WhatsApp number must be in international E.164 format (e.g. +22890123456).",
+        "e164Valid": "✓ Valid E.164 format",
+        "e164Hint": "Expected format: + followed by 8 to 15 digits (e.g. +22890123456)",
+        "invalidUrl": "Please enter a valid URL starting with https:// or http://.",
+        "invalidCapacity": "Please set a valid total capacity.",
+        "invalidTickets": "Each ticket must have a valid price and a whole number quantity greater than zero. A free ticket must have a price of 0 XOF.",
+        "quantityExceedsCapacity": "The total ticket quantity exceeds the event capacity.",
+        "invalidLiveUrl": "A streaming link is invalid. Use a URL starting with https:// or http://.",
+        "invalidSponsorUrl": "Check the sponsor links: only http:// and https:// URLs are accepted.",
+        "dateOrder": "The event end must be after its start."
       },
       "confirmation": {
         "publicationNotice": "Review the details before publishing. Events with collaborators may require approval before going live."
