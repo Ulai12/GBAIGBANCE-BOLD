@@ -131,3 +131,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Backend] CHECK quantités billets/inventaire appliquées (matin).
 - [Backend] CHECK fenêtre vente options + free price = 0 + refund amount ≥ 0 appliquées (après-midi).
 - [Backend] CHECK price_min ≤ price_max + label option non vide + body commentaire non vide (soir).
+
+## 2026-12-04 — Note pour automatisations
+- [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f97a034d) : messages de validation localisés (E.164, dates, billets, URLs, capacité) + feedback live sur dateOrder et E.164. Aucune action backend.
+- [Automatisation frontend] Incident placeholder temporaire sur events.json — restauré via gh api. Continuer à préférer gh api pour fichiers >25ko.
