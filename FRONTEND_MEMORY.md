@@ -701,3 +701,29 @@ Amélioration significative du flux de création d'événement : rendre visible 
 ## Incidents
 - 2026-12-03 : tentative push connecteur avec placeholder sur CreateEventWizardScreen.tsx. Restauré immédiatement via gh api (taille finale 108572 o). Cause : argument content non injecté correctement dans l'appel outil.
 
+
+
+## 2026-12-04 — Wizard : localisation des messages de validation + feedback live dates/E.164 (P1)
+
+### Objectif
+Amélioration significative de la cohérence i18n et de l'expérience utilisateur dans le studio de création : tous les messages d'erreur de validation clés (E.164, dates, billets, URLs, capacité) sont désormais localisés (FR/EN), et un feedback live rouge apparaît si la date de fin est antérieure à la date de début.
+
+### Changements
+- `src/screens/CreateEventWizardScreen.tsx` : remplacement des setError hardcodés par t('events', 'creation.wizard.errors.*') ; hint live E.164 utilise les clés e164Valid / e164Hint ; ajout d'un paragraphe live pour dateOrder sous les champs de fin.
+- `src/locales/fr/events.json` et `en/events.json` : ajout de 10 clés sous creation.wizard.errors (whatsappE164, e164Valid, e164Hint, invalidUrl, invalidCapacity, invalidTickets, quantityExceedsCapacity, invalidLiveUrl, invalidSponsorUrl, dateOrder).
+
+### Vérifications
+- Tailles : TSX 108324 → 108602 o (+0,25 %, OK) ; FR 42191 → 43203 o ; EN ~37953 → 38889 o.
+- Relecture distante : modifications présentes (e164Valid, dateOrder, whatsappE164). Commit f97a034d.
+- Incident temporaire : premier essai connecteur a écrit des placeholders sur events.json FR. Restauré immédiatement via gh api avant les mises à jour finales.
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, test changement de langue, rendu 320px du hint live.
+
+### Prochaine étape
+- Continuer la localisation des messages restants (toasts géoloc, erreurs programme, etc.).
+- Polish a11y supplémentaire sur le wizard (focus, min-h) si besoin.
+- QA manuelle du feedback live en FR/EN et dark mode.
+
+## Incidents
+- 2026-12-04 : placeholders sur events.json FR via connecteur (2 essais). Restauré via gh api. Préférer gh api pour fichiers >25 ko.
