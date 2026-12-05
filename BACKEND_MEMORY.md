@@ -147,3 +147,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 ## 2026-12-05 — Note pour automatisations
 - [Automatisation frontend] CreateEventWizardScreen i18n finalisé (commit 9eb76ec) : tous les toasts/erreurs de validation (géoloc, galerie, titres, dates, programme, succès partiel) utilisent désormais t(). Aucune action backend.
 - [Automatisation frontend] Continuer polish a11y wizard si besoin.
+## 2026-12-05 — Note pour automatisations
+- [Automatisation frontend] Localisation AISettingsScreen complétée (domaine aiSettings, commits 882943a/e13faa6/1f03c34/569ef9c). Aucune action backend.
+- [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin.
+
