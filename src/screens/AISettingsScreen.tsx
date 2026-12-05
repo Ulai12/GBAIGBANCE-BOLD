@@ -138,7 +138,7 @@ interface AISettingsScreenProps {
 }
 
 export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onToast }) => {
-  const { userLocation } = useApp();
+  const { userLocation, t } = useApp();
 
   const [settings, setSettings] = useState<AISettings>(loadSettings);
   const [apiKey, setApiKey] = useState(getUserGeminiApiKey);
@@ -154,7 +154,7 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
     loading: true,
     online: false,
     model: 'gemini-2.5-flash',
-    message: 'Vérification du service serveur...',
+    message: t('aiSettings', 'statusChecking'),
   });
 
   const [showFaq, setShowFaq] = useState(false);
@@ -179,7 +179,7 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
 
   const handleReset = () => {
     setSettings(resetSettings());
-    onToast?.({ message: 'Préférences IA réinitialisées aux valeurs par défaut.', type: 'success' });
+    onToast?.({ message: t('aiSettings', 'resetToast'), type: 'success' });
   };
 
   const handleSaveApiKey = async () => {
@@ -189,16 +189,16 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
         setApiKey(apiKey.trim());
         setApiKeySaved(true);
         setStoredApiKey(true);
-        onToast?.({ message: 'Clé Gemini enregistrée sur cet appareil.', type: 'success' });
+        onToast?.({ message: t('aiSettings', 'apiKeySavedToast'), type: 'success' });
       } else {
         removeUserGeminiApiKey();
         setApiKeySaved(false);
         setStoredApiKey(false);
-        onToast?.({ message: 'La clé personnelle a été supprimée.', type: 'success' });
+        onToast?.({ message: t('aiSettings', 'apiKeyRemovedToast'), type: 'success' });
       }
       await checkStatus();
     } catch {
-      onToast?.({ message: 'Impossible d’enregistrer la clé dans le stockage local.', type: 'error' });
+      onToast?.({ message: t('aiSettings', 'apiKeySaveError'), type: 'error' });
     }
   };
 
@@ -212,11 +212,11 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
         loading: false,
         online: false,
         model: 'gemini-2.5-flash',
-        message: 'La clé personnelle a été supprimée. Le serveur utilisera sa clé par défaut si elle est configurée.',
+        message: t('aiSettings', 'apiKeyRemovedStatus'),
       });
-      onToast?.({ message: 'La clé personnelle a été supprimée de cet appareil.', type: 'success' });
+      onToast?.({ message: t('aiSettings', 'apiKeyRemovedDeviceToast'), type: 'success' });
     } catch {
-      onToast?.({ message: 'Impossible de supprimer la clé du stockage local.', type: 'error' });
+      onToast?.({ message: t('aiSettings', 'apiKeyRemoveError'), type: 'error' });
     }
   };
 
@@ -230,15 +230,15 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
           id="ai-settings-back-button"
           type="button"
           onClick={onBack}
-          aria-label="Retour aux paramètres"
+          aria-label={t('aiSettings', 'backAria')}
           className={`flex items-center gap-1 min-h-[44px] px-2 text-sm font-semibold text-gray-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors ${AI_SETTINGS_FOCUS_RING}`}
         >
           <ChevronLeft className="w-5 h-5" />
-          <span>Retour</span>
+          {t('aiSettings', 'back')}
         </button>
         <h1 className="text-base font-bold flex items-center gap-1.5">
           <Sparkles className="w-4 h-4 text-[#6600FF]" />
-          <span>Assistant IA & Performances</span>
+          {t('aiSettings', 'title')}
         </h1>
         <div className="w-16" />
       </header>
@@ -251,12 +251,12 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
           </div>
           <div className="space-y-1 min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <h2 className="text-base font-extrabold">Concierge Gbaigbance IA</h2>
+              <h2 className="text-base font-extrabold">{t('aiSettings', 'statusTitle')}</h2>
               <button
                 type="button"
                 onClick={checkStatus}
                 disabled={serverStatus.loading}
-                aria-label="Vérifier le statut du service IA"
+                aria-label={t('aiSettings', 'statusCheck')}
                 className={`inline-flex items-center gap-1 min-h-[44px] px-2.5 py-0.5 rounded-full border text-xs font-bold transition-colors cursor-pointer ${AI_SETTINGS_FOCUS_RING} ${
                   serverStatus.online
                     ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25'
@@ -270,12 +270,12 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
                     ? <CheckCircle2 className="w-3 h-3" />
                     : <AlertCircle className="w-3 h-3" />
                 )}
-                <span>{serverStatus.loading ? 'Vérification' : serverStatus.online ? 'Disponible' : 'À vérifier'}</span>
+                <span>{serverStatus.loading ? t('aiSettings', 'statusCheckingShort') : serverStatus.online ? t('aiSettings', 'statusAvailable') : t('aiSettings', 'statusToCheck')}</span>
                 <RefreshCw className="w-3 h-3 ml-0.5 opacity-60" />
               </button>
             </div>
             <p className="text-xs text-gray-600 dark:text-zinc-400 leading-relaxed">
-              {serverStatus.message} {serverStatus.online && <>Modèle disponible : <strong>{serverStatus.model}</strong>.</>}
+              {serverStatus.message} {serverStatus.online && <>{t('aiSettings', 'statusModel')} <strong>{serverStatus.model}</strong>.</>}
             </p>
           </div>
         </div>
@@ -286,12 +286,12 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
               <KeyRound className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white">Votre clé Google Gemini</h3>
-              <p className="text-xs text-gray-500 dark:text-zinc-400">Facultative — elle remplace la clé serveur pour vos requêtes. Sans clé personnelle, le serveur utilise sa clé par défaut si elle est configurée.</p>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white">{t('aiSettings', 'apiKeyTitle')}</h3>
+              <p className="text-xs text-gray-500 dark:text-zinc-400">{t('aiSettings', 'apiKeyDesc')}</p>
             </div>
           </div>
           <label htmlFor="gemini-api-key" className="block text-xs font-bold text-gray-700 dark:text-zinc-300">
-            Clé API Gemini {storedApiKey && apiKeySaved && <span className="font-medium text-emerald-600 dark:text-emerald-400">· enregistrée sur cet appareil</span>}
+            {t('aiSettings', 'apiKeyLabel')} {storedApiKey && apiKeySaved && <span className="font-medium text-emerald-600 dark:text-emerald-400">{t('aiSettings', 'apiKeySaved')}</span>}
           </label>
           <div className="flex gap-2">
             <input
@@ -304,20 +304,20 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
                 setApiKey(event.target.value);
                 setApiKeySaved(false);
               }}
-              placeholder="Collez votre clé Google AI Studio"
+              placeholder={t('aiSettings', 'apiKeyPlaceholder')}
               className={`min-w-0 flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-black/20 border border-black/10 dark:border-white/10 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#6600FF]/40 ${AI_SETTINGS_FOCUS_RING}`}
             />
             <button
               type="button"
               onClick={() => setShowApiKey((visible) => !visible)}
               className={`min-h-[44px] min-w-[44px] px-3 rounded-xl bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-zinc-300 ${AI_SETTINGS_FOCUS_RING}`}
-              aria-label={showApiKey ? 'Masquer la clé API' : 'Afficher la clé API'}
+              aria-label={showApiKey ? t('aiSettings', 'apiKeyHide') : t('aiSettings', 'apiKeyShow')}
             >
               {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
           <p className="text-[11px] text-gray-500 dark:text-zinc-400 leading-relaxed">
-            La clé est conservée uniquement dans le stockage local de ce navigateur, jamais dans votre profil. Lors d’une requête, elle est transmise au service IA Gbaigbance puis à Google. Une clé Google AI Studio peut être soumise aux quotas et conditions de Google.
+            {t('aiSettings', 'apiKeyPrivacy')}
           </p>
           <a
             href="https://aistudio.google.com/apikey"
@@ -325,7 +325,7 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
             rel="noopener noreferrer"
             className={`inline-flex items-center min-h-[44px] px-1 text-xs font-semibold text-[#6600FF] dark:text-[#C084FC] underline underline-offset-2 ${AI_SETTINGS_FOCUS_RING}`}
           >
-            Créer ou gérer une clé Google AI Studio
+            {t('aiSettings', 'apiKeyCreateLink')}
           </a>
           <div className="flex flex-wrap gap-2">
             <button
@@ -334,7 +334,7 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
               disabled={!apiKey.trim() && !apiKeySaved}
               className={`min-h-[44px] px-3.5 py-2 rounded-xl bg-[#6600FF] text-white text-xs font-bold disabled:opacity-40 ${AI_SETTINGS_FOCUS_RING}`}
             >
-              Enregistrer et vérifier
+              {t('aiSettings', 'apiKeySave')}
             </button>
             {storedApiKey && (
               <button
@@ -343,7 +343,7 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-300 text-xs font-bold inline-flex items-center gap-1.5 ${AI_SETTINGS_FOCUS_RING}`}
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Supprimer
+                {t('aiSettings', 'apiKeyRemove')}
               </button>
             )}
           </div>
@@ -356,8 +356,8 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
               <Cpu className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white">Capacités Multimodales</h3>
-              <p className="text-xs text-gray-500 dark:text-zinc-400">Services propulsés par les modèles Gemini de dernière génération</p>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white">{t('aiSettings', 'capabilitiesTitle')}</h3>
+              <p className="text-xs text-gray-500 dark:text-zinc-400">{t('aiSettings', 'capabilitiesDesc')}</p>
             </div>
           </div>
 
@@ -365,20 +365,20 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
             <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-white/5 border border-black/[0.06] dark:border-white/5 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-gray-900 dark:text-white">
                 <Sparkles className="w-4 h-4 text-[#6600FF]" />
-                <span>Streaming & Recherche</span>
+                <span>{t('aiSettings', 'capStreamingTitle')}</span>
               </div>
               <p className="text-[11px] text-gray-500 dark:text-zinc-400 leading-relaxed">
-                Réponses instantanées caractère par caractère avec cartes d'événements interactives et coordonnées géolocalisées.
+                {t('aiSettings', 'capStreamingDesc')}
               </p>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-white/5 border border-black/[0.06] dark:border-white/5 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-gray-900 dark:text-white">
                 <Mic className="w-4 h-4 text-emerald-500" />
-                <span>Conversation Vocale Directe</span>
+                <span>{t('aiSettings', 'capVoiceTitle')}</span>
               </div>
               <p className="text-[11px] text-gray-500 dark:text-zinc-400 leading-relaxed">
-                Échangez en direct à la voix avec l'assistant via l'API Live bidirectionnelle sur WebSocket.
+                {t('aiSettings', 'capVoiceDesc')}
               </p>
             </div>
           </div>
@@ -390,25 +390,25 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
             <div className="w-9 h-9 rounded-xl bg-[#6600FF]/10 text-[#6600FF] flex items-center justify-center shrink-0">
               <SlidersHorizontal className="w-4 h-4" />
             </div>
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white">Préférences de réponse</h3>
+            <h3 className="text-sm font-bold text-gray-900 dark:text-white">{t('aiSettings', 'prefsTitle')}</h3>
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-bold text-gray-700 dark:text-zinc-300">Style des réponses</p>
+            <p className="text-xs font-bold text-gray-700 dark:text-zinc-300">{t('aiSettings', 'styleTitle')}</p>
             <Segmented<AISettings['answerStyle']>
               value={settings.answerStyle}
               onChange={(v) => update('answerStyle', v)}
               options={[
-                { value: 'concise', label: 'Concis' },
-                { value: 'balanced', label: 'Équilibré' },
-                { value: 'detailed', label: 'Détaillé' },
+                { value: 'concise', label: t('aiSettings', 'styleConcise') },
+                { value: 'balanced', label: t('aiSettings', 'styleBalanced') },
+                { value: 'detailed', label: t('aiSettings', 'styleDetailed') },
               ]}
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold text-gray-700 dark:text-zinc-300">Créativité (température)</p>
+              <p className="text-xs font-bold text-gray-700 dark:text-zinc-300">{t('aiSettings', 'tempTitle')}</p>
               <span className="text-xs font-mono text-[#6600FF] dark:text-[#A855F7]">{settings.temperature.toFixed(1)}</span>
             </div>
             <input
@@ -418,24 +418,24 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
               step={0.1}
               value={settings.temperature}
               onChange={(e) => update('temperature', Number(e.target.value))}
-              aria-label="Créativité de l'assistant (température)"
+              aria-label={t('aiSettings', 'tempAria')}
               className={`w-full min-h-[44px] accent-[#6600FF] ${AI_SETTINGS_FOCUS_RING}`}
             />
             <p className="text-[11px] text-gray-400 dark:text-zinc-500">
-              Bas = rigoureux et factuel. Haut = suggestions plus imagées et expressives.
+              {t('aiSettings', 'tempHint')}
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-bold text-gray-700 dark:text-zinc-300">Longueur maximale de réponse</p>
+            <p className="text-xs font-bold text-gray-700 dark:text-zinc-300">{t('aiSettings', 'lengthTitle')}</p>
             <Segmented<string>
               value={String(settings.maxOutputTokens)}
               onChange={(v) => update('maxOutputTokens', Number(v))}
               options={[
-                { value: '512', label: 'Courte' },
-                { value: '1024', label: 'Standard' },
-                { value: '2048', label: 'Longue' },
-                { value: '4096', label: 'Complète' },
+                { value: '512', label: t('aiSettings', 'lengthShort') },
+                { value: '1024', label: t('aiSettings', 'lengthStandard') },
+                { value: '2048', label: t('aiSettings', 'lengthLong') },
+                { value: '4096', label: t('aiSettings', 'lengthFull') },
               ]}
             />
           </div>
@@ -444,9 +444,9 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
             <div className="flex items-start gap-2.5 min-w-0">
               <MapPin className="w-4 h-4 text-[#6600FF] mt-0.5 shrink-0" />
               <div>
-                <p className="text-xs font-bold text-gray-700 dark:text-zinc-300">Partager ma position avec l’assistant</p>
+                <p className="text-xs font-bold text-gray-700 dark:text-zinc-300">{t('aiSettings', 'locationTitle')}</p>
                 <p className="text-[11px] text-gray-400 dark:text-zinc-500">
-                  {userLocation ? 'Permet de recommander automatiquement les événements les plus proches de vous.' : 'Position GPS inactive.'}
+                  {userLocation ? t('aiSettings', 'locationActive') : t('aiSettings', 'locationInactive')}
                 </p>
               </div>
             </div>
@@ -457,7 +457,7 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
         {/* Sécurité et gouvernance des données */}
         <div className="space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-500 px-1">
-            Garanties et sécurité des données
+            {t('aiSettings', 'securityTitle')}
           </h3>
 
           <div className={`${smallCard} flex items-start gap-3`}>
@@ -465,9 +465,9 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-bold text-gray-900 dark:text-white">Données locales uniquement</p>
+              <p className="text-xs font-bold text-gray-900 dark:text-white">{t('aiSettings', 'localTitle')}</p>
               <p className="text-[11px] text-gray-500 dark:text-zinc-400 leading-relaxed mt-0.5">
-                Tes préférences et ta clé API personnelle restent dans ce navigateur. Aucune information sensible n’est stockée côté serveur Gbaigbance.
+                {t('aiSettings', 'localDesc')}
               </p>
             </div>
           </div>
@@ -477,9 +477,9 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
               <Zap className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-bold text-gray-900 dark:text-white">Traitement via Google Gemini</p>
+              <p className="text-xs font-bold text-gray-900 dark:text-white">{t('aiSettings', 'geminiTitle')}</p>
               <p className="text-[11px] text-gray-500 dark:text-zinc-400 leading-relaxed mt-0.5">
-                Les requêtes sont envoyées à l’API Gemini. Consulte les conditions Google AI pour les détails de traitement et de rétention.
+                {t('aiSettings', 'geminiDesc')}
               </p>
             </div>
           </div>
@@ -495,15 +495,15 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
           >
             <div className="flex items-center gap-2.5">
               <HelpCircle className="w-4 h-4 text-[#6600FF]" />
-              <h3 className="text-sm font-bold">Questions fréquentes</h3>
+              <h3 className="text-sm font-bold">{t('aiSettings', 'faqTitle')}</h3>
             </div>
-            <span className="text-xs text-gray-500">{showFaq ? 'Masquer' : 'Afficher'}</span>
+            <span className="text-xs text-gray-500">{showFaq ? t('aiSettings', 'faqHide') : t('aiSettings', 'faqShow')}</span>
           </button>
           {showFaq && (
             <div className="space-y-3 pt-2 text-xs text-gray-600 dark:text-zinc-400 leading-relaxed">
-              <p><strong>La clé est-elle obligatoire ?</strong><br />Non. Sans clé personnelle, le serveur utilise sa configuration par défaut si elle est active.</p>
-              <p><strong>Mes conversations sont-elles stockées ?</strong><br />Les messages passent par le proxy Gbaigbance puis Google. Aucun historique complet n’est conservé côté Gbaigbance au-delà du traitement de la requête.</p>
-              <p><strong>Puis-je réinitialiser ?</strong><br />Oui, le bouton ci-dessous remet les préférences aux valeurs d’usine (la clé API n’est pas touchée).</p>
+              <p><strong>{t('aiSettings', 'faqKeyRequired')}</strong><br />{t('aiSettings', 'faqKeyRequiredAnswer')}</p>
+              <p><strong>{t('aiSettings', 'faqStored')}</strong><br />{t('aiSettings', 'faqStoredAnswer')}</p>
+              <p><strong>{t('aiSettings', 'faqReset')}</strong><br />{t('aiSettings', 'faqResetAnswer')}</p>
             </div>
           )}
         </div>
@@ -515,7 +515,7 @@ export const AISettingsScreen: React.FC<AISettingsScreenProps> = ({ onBack, onTo
             className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-zinc-300 bg-gray-100 dark:bg-white/5 ${AI_SETTINGS_FOCUS_RING}`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Réinitialiser les préférences
+            {t('aiSettings', 'resetButton')}
           </button>
         </div>
       </main>
