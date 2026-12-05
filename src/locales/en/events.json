@@ -253,7 +253,10 @@
         "quantityExceedsCapacity": "The total ticket quantity exceeds the event capacity.",
         "invalidLiveUrl": "A streaming link is invalid. Use a URL starting with https:// or http://.",
         "invalidSponsorUrl": "Check the sponsor links: only http:// and https:// URLs are accepted.",
-        "dateOrder": "The event end must be after its start."
+        "dateOrder": "The event end must be after its start.",
+        "invalidStartDateTime": "The start date and time are invalid.",
+        "invalidProgramTimes": "Check the program times: the end must be after the start.",
+        "createPartialSuccess": "Event created, but some items were not saved: {sections}. You can add them from its page."
       },
       "confirmation": {
         "publicationNotice": "Review the details before publishing. Events with collaborators may require approval before going live."

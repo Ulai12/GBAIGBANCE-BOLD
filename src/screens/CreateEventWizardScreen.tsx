@@ -144,12 +144,12 @@ const CITY_COUNTRIES: Record<string, string> = {
   Bamako: 'ML',
 };
 
-function getErrorMessage(error: unknown) {
+function getErrorMessage(error: unknown, t: (domain: string, key: string) => string) {
   const message = error instanceof Error ? error.message : '';
-  if (message.includes('row-level security')) return "Vous n'avez pas la permission de créer cet événement.";
-  if (message.includes('duplicate key')) return 'Un événement similaire existe déjà.';
-  if (message.includes('foreign key')) return 'Une des références est invalide.';
-  return message || 'La création de l’événement a échoué.';
+  if (message.includes('row-level security')) return t('events', 'creation.wizard.errors.permission');
+  if (message.includes('duplicate key')) return t('events', 'creation.wizard.errors.duplicate');
+  if (message.includes('foreign key')) return t('events', 'creation.wizard.errors.invalidReference');
+  return message || t('events', 'creation.wizard.errors.createFailed');
 }
 
 export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
@@ -340,7 +340,7 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
 
   const handleLocateMe = () => {
     if (!navigator.geolocation) {
-      onToast({ message: 'Géolocalisation non supportée par votre navigateur', type: 'error' });
+      onToast({ message: t('events', 'creation.wizard.errors.geolocationUnsupported'), type: 'error' });
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -350,10 +350,10 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
           latitude: parseFloat(pos.coords.latitude.toFixed(6)),
           longitude: parseFloat(pos.coords.longitude.toFixed(6)),
         }));
-        onToast({ message: 'Coordonnées GPS synchronisées !', type: 'success' });
+        onToast({ message: t('events', 'creation.wizard.errors.coordinatesSynced'), type: 'success' });
       },
       () => {
-        onToast({ message: 'Impossible de récupérer votre position GPS', type: 'error' });
+        onToast({ message: t('events', 'creation.wizard.errors.geolocationFailed'), type: 'error' });
       },
       { timeout: 8000 }
     );
@@ -364,7 +364,7 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
     const files = Array.from(event.target.files || []);
     if (files.length === 0) return;
     if (galleryFiles.length + files.length > 8) {
-      onToast({ message: 'Maximum 8 photos de galerie autorisées', type: 'error' });
+      onToast({ message: t('events', 'creation.wizard.photos.tooManyPhotos'), type: 'error' });
       return;
     }
     const newItems = files.map((file) => ({
@@ -388,7 +388,7 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
   const validateCurrentStep = (): boolean => {
     if (step === 'Infos') {
       if (!form.title.trim()) {
-        setError('Le titre de l’événement est requis.');
+        setError(t('events', 'creation.wizard.errors.titleRequired'));
         return false;
       }
     }
@@ -398,14 +398,14 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
       if (!form.location_name.trim()) missing.push('le nom du lieu');
       if (!form.city.trim()) missing.push('la ville');
       if (missing.length) {
-        setError(`Champs requis : ${missing.join(', ')}.`);
+        setError(t('events', 'creation.wizard.errors.requiredFields').replace('{fields}', missing.join(', ')));
         return false;
       }
 
       const startDate = new Date(form.starts_at);
       const endDate = form.ends_at ? new Date(form.ends_at) : null;
       if (Number.isNaN(startDate.getTime())) {
-        setError('La date et l’heure de début sont invalides.');
+        setError(t('events', 'creation.wizard.errors.invalidStartDateTime'));
         return false;
       }
       if (endDate && (Number.isNaN(endDate.getTime()) || endDate <= startDate)) {
@@ -421,7 +421,7 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
         return Number.isNaN(start.getTime()) || (end !== null && (Number.isNaN(end.getTime()) || end <= start));
       });
       if (invalidSlot) {
-        setError('Vérifiez les horaires du programme : la fin doit être postérieure au début.');
+        setError(t('events', 'creation.wizard.errors.invalidProgramTimes'));
         return false;
       }
     }
@@ -656,20 +656,20 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
       const failedSections = [...new Set(optionalFailures)];
       onToast(failedSections.length
         ? {
-            message: `Événement créé, mais certains éléments n’ont pas été enregistrés : ${failedSections.join(', ')}. Vous pourrez les ajouter depuis sa fiche.`,
+            message: t('events', 'creation.wizard.errors.createPartialSuccess').replace('{sections}', failedSections.join(', ')),
             type: 'info',
           }
         : {
             message: collaborators.length
-              ? 'Événement créé avec succès ! Invitations envoyées aux collaborateurs.'
-              : 'Événement créé et publié avec succès.',
+              ? t('events', 'creation.wizard.errors.createSuccessWithInvites')
+              : t('events', 'creation.wizard.errors.createSuccess'),
             type: 'success',
           });
       window.dispatchEvent(new CustomEvent('gba-refresh-events'));
       window.dispatchEvent(new CustomEvent('gba-event-created', { detail: { event } }));
       onCreated(event);
     } catch (caught) {
-      const message = getErrorMessage(caught);
+      const message = getErrorMessage(caught, t);
       setError(message);
       onToast({ message, type: 'error' });
     } finally {

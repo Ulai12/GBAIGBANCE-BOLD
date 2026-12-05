@@ -253,7 +253,10 @@
         "quantityExceedsCapacity": "La quantité totale des billets dépasse la capacité de l’événement.",
         "invalidLiveUrl": "Un lien de diffusion est invalide. Utilisez une URL commençant par https:// ou http://.",
         "invalidSponsorUrl": "Vérifiez les liens du sponsor : seules les URL http:// et https:// sont acceptées.",
-        "dateOrder": "La fin de l’événement doit être postérieure à son début."
+        "dateOrder": "La fin de l’événement doit être postérieure à son début.",
+        "invalidStartDateTime": "La date et l’heure de début sont invalides.",
+        "invalidProgramTimes": "Vérifiez les horaires du programme : la fin doit être postérieure au début.",
+        "createPartialSuccess": "Événement créé, mais certains éléments n’ont pas été enregistrés : {sections}. Vous pourrez les ajouter depuis sa fiche."
       },
       "confirmation": {
         "publicationNotice": "Vérifiez les informations avant publication. Les événements avec collaborateurs peuvent nécessiter une validation avant leur mise en ligne."
