@@ -143,3 +143,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Backend] CHECK reason signalement non vide + UNIQUE (event_id, reporter_id) sur event_reports (commit migration fb1a8e3). Le front doit gérer le cas doublon.
 - [Automatisation frontend] Polish a11y AISettingsScreen finalisé (commit b4f647f9) : cibles ≥44px + focus-visible sur input clé API, lien externe et range température. Aucune action backend.
 - [Automatisation frontend] Prochaine étape côté front : localisation des hardcodes de AISettingsScreen.
+
+## 2026-12-05 — Note pour automatisations
+- [Automatisation frontend] CreateEventWizardScreen i18n finalisé (commit 9eb76ec) : tous les toasts/erreurs de validation (géoloc, galerie, titres, dates, programme, succès partiel) utilisent désormais t(). Aucune action backend.
+- [Automatisation frontend] Continuer polish a11y wizard si besoin.

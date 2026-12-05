@@ -727,3 +727,33 @@ Amélioration significative de la cohérence i18n et de l'expérience utilisateu
 
 ## Incidents
 - 2026-12-04 : placeholders sur events.json FR via connecteur (2 essais). Restauré via gh api. Préférer gh api pour fichiers >25 ko.
+
+## 2026-12-05 — Wizard : finalisation i18n des messages restants (P1)
+
+### Objectif
+Compléter la localisation du studio de création pour que tous les toasts et erreurs de validation utilisateur soient en FR/EN selon la langue active. Amélioration visible de la cohérence pour les utilisateurs anglophones.
+
+### Changements
+- `src/screens/CreateEventWizardScreen.tsx` : 
+  - getErrorMessage accepte maintenant `t` et utilise les clés permission/duplicate/invalidReference/createFailed.
+  - Toasts géolocalisation (unsupported, synced, failed) → t().
+  - Toast limite galerie → photos.tooManyPhotos.
+  - Erreurs validation : titre requis, champs requis (avec replace {fields}), date début invalide, horaires programme → t().
+  - Toast succès partiel (createPartialSuccess avec {sections}) et succès avec/sans invites.
+- `src/locales/fr/events.json` + `en/events.json` : ajout de invalidStartDateTime, invalidProgramTimes, createPartialSuccess.
+
+### Vérifications
+- Tailles : TSX 108602 → 108708 o (+0,1 %, OK) ; FR 43203 → 43567 o ; EN 38889 → 39179 o.
+- Relecture distante : clés présentes, appels t() confirmés. Commit 9eb76ec sur FRONTEND-iA.
+- Aucune troncature (édition locale + push git).
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, test changement de langue en live, rendu 320px.
+
+### Prochaine étape
+- Polish a11y supplémentaire sur le wizard (focus-visible, min-h 44px sur contrôles restants).
+- Localisation des derniers hardcodes mineurs si présents (labels internes).
+- QA manuelle du wizard complet en FR/EN, dark mode, 320–414px.
+
+## Incidents
+- Aucun cette session. Édition via clone local pour éviter le connecteur sur gros fichiers.
