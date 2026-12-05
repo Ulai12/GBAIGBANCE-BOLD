@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité signalements d'événements — CHECK reason non vide + UNIQUE (event_id, reporter_id).
+Intégrité des champs texte clés — CHECK non-vide (trim) sur titres, questions, noms.
 
 ## Objectif
-Empêcher les signalements vides ou les doublons du même utilisateur sur le même événement.
+Empêcher les titres d'événements, questions, notifications, noms d'artistes/orgs/profils vides ou blancs uniquement.
 
 ## Progression
-- Vérification : 0 ligne dans event_reports.
-- Migration 20261204120000_enforce_event_report_integrity créée, appliquée et versionnée.
-- 2 contraintes confirmées en base.
+- Vérification : 0 ligne avec valeur vide (trim) dans les tables concernées.
+- Migration 20261205120000_enforce_non_empty_key_text_fields créée, appliquée et versionnée.
+- 7 contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261204120000_enforce_event_report_integrity.sql
+- supabase/migrations/20261205120000_enforce_non_empty_key_text_fields.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-04 — CHECK reason non vide + unique par utilisateur/événement sur event_reports.
+2026-12-05 — CHECK non-vide (trim) sur events.title, event_questions.question/answer, notifications.title, artists.name, organizations.name, profiles.name.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,8 +29,8 @@ Empêcher les signalements vides ou les doublons du même utilisateur sur le mê
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes présentes : event_reports_reason_not_empty, event_reports_unique_per_user_event. OK.
-- Fichier migration distant vérifié (contenu complet, taille 632 o, pas de troncature). OK.
+- Contraintes présentes : events_title_not_empty, event_questions_question_not_empty, event_questions_answer_not_empty_if_present, notifications_title_not_empty, artists_name_not_empty, organizations_name_not_empty, profiles_name_not_empty. OK.
+- Fichier migration distant vérifié (contenu complet, taille 1623 o, pas de troncature). OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -42,7 +42,7 @@ Empêcher les signalements vides ou les doublons du même utilisateur sur le mê
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -53,6 +53,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261205120000_enforce_non_empty_key_text_fields (appliquée 2026-12-05)
 - 20261204120000_enforce_event_report_integrity (appliquée 2026-12-04)
 - 20261203160000_enforce_price_range_labels_and_comment_body (appliquée 2026-12-03)
 - 20261203150000_enforce_ticket_option_sales_and_free_price (appliquée 2026-12-03)
@@ -62,7 +63,6 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - 20261130120000_enforce_e164_phone_numbers (appliquée 2026-11-30)
 - 20261129120000_enforce_integer_xof_amounts (appliquée 2026-11-29)
 - 20261128120000_add_resync_social_counters (appliquée 2026-11-28)
-- 20261127160000_align_follow_toggles_followers_count (appliquée 2026-11-27)
 
 ## ACTIONS REQUISES DU PROPRIÉTAIRE
 - Configurer PAYMENT_WEBHOOK_SECRET dans le dashboard Supabase.
@@ -87,6 +87,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-05 : CHECK non-vide (trim) sur events.title, event_questions.question/answer, notifications.title, artists/organizations/profiles.name.
 - 2026-12-04 : CHECK reason signalement non vide + UNIQUE (event_id, reporter_id) sur event_reports.
 - 2026-12-03 (soir) : CHECK price_min ≤ price_max, label option non vide, body commentaire non vide.
 - 2026-12-03 (PM) : CHECK fenêtre vente options, free price = 0, montant remboursement ≥ 0.
@@ -96,8 +97,6 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - 2026-11-30 : Contraintes CHECK E.164 sur les colonnes téléphone clés.
 - 2026-11-29 : Contraintes CHECK integer XOF sur price_min/max, price, price_paid.
 - 2026-11-28 : Ajout resync_social_counters (service_role, non-démo only).
-- 2026-11-27 (soir) : Alignement toggle_artist_follow / toggle_organization_follow (COUNT + is_demo + followers_count dans la réponse).
-- 2026-11-27 (midi) : Index tickets.checked_in_by.
 
 ## Pour les autres automatisations
 - Branche unique FRONTEND-iA.
@@ -109,12 +108,15 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Montants prix : forcés en entiers XOF ≥0 (CHECK). Le front doit envoyer des entiers.
 - Numéros de téléphone : forcés au format E.164 (`+` + 8-15 chiffres). Le front doit normaliser avant envoi.
 - Événements external/whatsapp : champs requis enforced (URL non vide, numéro E.164). Le front doit les remplir avant publish.
-- Événements : ends_at >= starts_at, sales_end >= sales_start, capacity > 0 si non unlimited, price_min ≤ price_max. Le front doit respecter ces règles avant sauvegarde.
+- Événements : ends_at >= starts_at, sales_end >= sales_start, capacity > 0 si non unlimited, price_min ≤ price_max, title non vide (trim). Le front doit respecter ces règles avant sauvegarde.
 - Billets : quantity > 0. Options : quantity_total > 0 ou null, quantity_sold ≥ 0 et ≤ total, label non vide. Le front doit envoyer des quantités/libellés valides.
 - Options de billets : sales_end_at >= sales_start_at si les deux sont renseignés ; type free ⇒ price = 0.
 - Remboursements : amount_xof >= 0.
 - Commentaires : body non vide (trim).
 - Signalements : reason non vide (trim) ; un seul signalement par utilisateur et par événement (UNIQUE). Le front doit gérer l'erreur de doublon.
+- Questions : question non vide (trim) ; answer non vide si renseignée.
+- Notifications : title non vide (trim).
+- Artistes / Organisations / Profils : name non vide (trim).
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -124,11 +126,14 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] S'assurer que les prix envoyés sont des entiers (pas de float) et price_min ≤ price_max.
 - [Automatisation frontend] Normaliser les numéros de téléphone au format E.164 avant envoi (ex. +228...).
 - [Automatisation frontend] Pour access_type external/whatsapp, remplir les champs requis avant sauvegarde.
-- [Automatisation frontend] S'assurer que ends_at >= starts_at et sales_end >= sales_start, capacity positive si limitée.
+- [Automatisation frontend] S'assurer que ends_at >= starts_at et sales_end >= sales_start, capacity positive si limitée, title non vide.
 - [Automatisation frontend] Envoyer quantity > 0 pour les billets et respecter sold ≤ total sur les options.
 - [Automatisation frontend] Pour options free : price = 0 ; fenêtre sales_end >= sales_start si les deux dates sont présentes ; label non vide.
 - [Automatisation frontend] Commentaires : body non vide.
 - [Automatisation frontend] Signalements : reason non vide ; gérer l'erreur si l'utilisateur a déjà signalé l'événement.
+- [Automatisation frontend] Questions : question non vide (trim) ; answer non vide si fournie.
+- [Automatisation frontend] Notifications : title non vide.
+- [Automatisation frontend] Noms d'artistes, organisations et profils : non vides (trim).
 
 ## 2026-12-03 — Note pour automatisations
 - [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f320d09e) : feedback live E.164 sur WhatsApp + filtre entier sur prix. Aucune action backend.
@@ -147,7 +152,6 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 ## 2026-12-05 — Note pour automatisations
 - [Automatisation frontend] CreateEventWizardScreen i18n finalisé (commit 9eb76ec) : tous les toasts/erreurs de validation (géoloc, galerie, titres, dates, programme, succès partiel) utilisent désormais t(). Aucune action backend.
 - [Automatisation frontend] Continuer polish a11y wizard si besoin.
-## 2026-12-05 — Note pour automatisations
+- [Backend] CHECK non-vide (trim) sur champs texte clés (events.title, questions, notifications.title, noms artistes/orgs/profils). Le front doit envoyer des valeurs non vides après trim.
 - [Automatisation frontend] Localisation AISettingsScreen complétée (domaine aiSettings, commits 882943a/e13faa6/1f03c34/569ef9c). Aucune action backend.
 - [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin.
-
