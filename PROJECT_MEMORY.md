@@ -4,51 +4,58 @@ Mémoire de travail de GBAIGBANCE-BOLD.
 
 ## Tâche active
 
-P2 : Localisation des hardcodes FR de AISettingsScreen (domaine aiSettings) — EN COURS / PROGRESSION MAJEURE.
+**PROGRAMME FONCTIONNEL** (demandé 2026-12-05) — une mission principale par session.
 
-## Objectif
+### Périmètre A → E + suite
 
-Rendre l'écran des réglages de l'assistant IA pleinement multilingue (FR/EN) en remplaçant tous les textes en dur par des appels à t('aiSettings', ...).
+| ID | Sujet | État | Prochaine action |
+|----|--------|------|------------------|
+| **A** | États vides / loading + CTA | En cours | Brancher `actionLabel`/`onAction` sur Favorites, Tickets, Subscriptions |
+| **B** | `followers_count` live | Déjà affiché (cards, detail, Favorites) | Vérifier update après toggle RPC |
+| **C** | Wizard création | Validations OK | Feedback succès + polish étapes |
+| **D** | Paiement billets | Code présent | [Propriétaire] secret + test staging |
+| **E** | Préférences AI → appels | Branché (stream + generate + location) | i18n AISettings **avancée** (domaine aiSettings) |
+| **F+** | Suite | — | claim tickets, présence, empty autres écrans |
+
+## Objectif session
+
+1. Enrichir EmptyState pour guider l'utilisateur (CTA).
+2. Poursuivre i18n AISettings si restes.
+3. Enchaîner les empty states écran par écran.
 
 ## Progression
 
-- Création de src/locales/fr/aiSettings.json et src/locales/en/aiSettings.json avec ~50 clés.
-- Enregistrement du domaine aiSettings dans src/locales/index.ts.
-- Mise à jour de AISettingsScreen.tsx : extraction de t depuis useApp, remplacement de tous les toasts, labels, aria-labels, placeholders, titres et descriptions.
-- Incident de placeholder temporaire sur le TSX résolu immédiatement via gh api (restauration + push propre).
+- Audit A–E (2026-12-05).
+- **E** client : préférences déjà envoyées ; i18n AISettings en cours (commits 882943a…).
+- **A** : `EmptyState` + `actionLabel` / `onAction` / min-h 44px (commit 9abd35af).
 
 ## Fichiers concernés
 
-- src/screens/AISettingsScreen.tsx
-- src/locales/fr/aiSettings.json
-- src/locales/en/aiSettings.json
-- src/locales/index.ts
-- PROJECT_MEMORY.md
+- `src/components/EmptyState.tsx`
+- `src/screens/AISettingsScreen.tsx` + locales aiSettings
+- `PROJECT_MEMORY.md`
 
 ## Dernière action
 
-2026-12-05 — Localisation principale de AISettingsScreen (commits 882943a, e13faa6, 1f03c34, 569ef9c).
+2026-12-05 — EmptyState CTA (9abd35af) + programme fonctionnel documenté. i18n AISettings déjà avancée en parallèle.
 
 ## Prochaine étape
 
-Vérifier visuellement le switch FR/EN sur Preview. Harmoniser d'éventuels empty/loading restants sur d'autres écrans si besoin. Continuer a11y polish si des cibles <44px apparaissent.
+Brancher un CTA sur Favorites (empty events → explorer) **sans toucher Explorer par catégories**.
 
 ## Vérifications
 
-- Fichiers JSON valides, index mis à jour, TSX relecture distante taille 22138 o (pas de troncature). Commits sur FRONTEND-iA.
+- EmptyState 2419 o, commit 9abd35af, API rétrocompatible.
 
-## Backlog
+## Backlog fonctionnel (ordre)
 
-- Tests runtime switch langue sur Preview pour AISettings.
-- Harmonisation états loading/empty restants.
-- [Propriétaire] PAYMENT_WEBHOOK_SECRET + tests like/follow non-démo.
-- Vérification visuelle a11y sur écrans récents.
+1. A — CTA empty Favorites / Tickets / Subscriptions
+2. E — finaliser i18n AISettings + test switch langue
+3. C — polish wizard succès
+4. B — audit followers après toggle
+5. D — doc test paiement (propriétaire)
 
 ## Historique
 
-- 2026-12-05 : Localisation AISettingsScreen (domaine aiSettings).
-- 2026-12-04 : Finalisation polish a11y AISettingsScreen. Commit b4f647f9.
-- 2026-12-03 : Début polish a11y AISettingsScreen.
-- 2026-12-02 : Polish a11y NotificationSettingsScreen.
-- 2026-12-01 : Polish a11y NotificationsScreen.
-- 2026-11-30 : Polish a11y FavoritesScreen.
+- 2026-12-05 : Programme fonctionnel A→E. EmptyState CTA. i18n AISettings.
+- 2026-12-04 : a11y AISettings final. Commit b4f647f9.
