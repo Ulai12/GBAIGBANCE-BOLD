@@ -4,57 +4,51 @@ Mémoire de travail de GBAIGBANCE-BOLD.
 
 ## Tâche active
 
-P2 : Polish a11y (cibles ≥44px + focus-visible) sur AISettingsScreen — TERMINÉ.
+P2 : Localisation des hardcodes FR de AISettingsScreen (domaine aiSettings) — EN COURS / PROGRESSION MAJEURE.
 
 ## Objectif
 
-Améliorer l'expérience tactile et clavier sur l'écran des réglages de l'assistant IA : zones de toucher suffisantes (≥44px) et focus visible sur tous les contrôles interactifs (boutons, toggles, segments, champs, lien, range).
+Rendre l'écran des réglages de l'assistant IA pleinement multilingue (FR/EN) en remplaçant tous les textes en dur par des appels à t('aiSettings', ...).
 
 ## Progression
 
-- Lecture PROJECT_MEMORY + BACKEND_MEMORY + FRONTEND_MEMORY.
-- NotificationSettingsScreen a11y considéré terminé.
-- Identification de AISettingsScreen comme prochain écran.
-- Ajout constante AI_SETTINGS_FOCUS_RING.
-- Application min-h-[44px] + focus-visible + rôles ARIA améliorés sur Segmented, Toggle, bouton retour, statut, œil clé, enregistrer/supprimer, FAQ, reset.
-- Finalisation : input clé API, lien externe Google AI Studio, et range température avec aria-label.
+- Création de src/locales/fr/aiSettings.json et src/locales/en/aiSettings.json avec ~50 clés.
+- Enregistrement du domaine aiSettings dans src/locales/index.ts.
+- Mise à jour de AISettingsScreen.tsx : extraction de t depuis useApp, remplacement de tous les toasts, labels, aria-labels, placeholders, titres et descriptions.
+- Incident de placeholder temporaire sur le TSX résolu immédiatement via gh api (restauration + push propre).
 
 ## Fichiers concernés
 
 - src/screens/AISettingsScreen.tsx
+- src/locales/fr/aiSettings.json
+- src/locales/en/aiSettings.json
+- src/locales/index.ts
 - PROJECT_MEMORY.md
 
 ## Dernière action
 
-2026-12-04 — Finalisation polish a11y AISettingsScreen (input, lien, range). Commit b4f647f9.
+2026-12-05 — Localisation principale de AISettingsScreen (commits 882943a, e13faa6, 1f03c34, 569ef9c).
 
 ## Prochaine étape
 
-Localiser les hardcodes FR de AISettingsScreen (domaine aiSettings) ou harmoniser empty/loading states sur un autre écran (ex. Profile ou Favorites). Tester focus clavier / cibles sur Preview si possible.
+Vérifier visuellement le switch FR/EN sur Preview. Harmoniser d'éventuels empty/loading restants sur d'autres écrans si besoin. Continuer a11y polish si des cibles <44px apparaissent.
 
 ## Vérifications
 
-- Commit distant b4f647f9 sur FRONTEND-iA. Taille 23001 o (pas de troncature). Présence min-h-[44px] + AI_SETTINGS_FOCUS_RING sur input clé, lien et range confirmée.
+- Fichiers JSON valides, index mis à jour, TSX relecture distante taille 22138 o (pas de troncature). Commits sur FRONTEND-iA.
 
 ## Backlog
 
-- Localisation progressive AISettingsScreen (hardcodes FR).
-- Harmonisation états loading/empty restants (autres écrans).
-- Tests runtime switch langue sur Preview.
+- Tests runtime switch langue sur Preview pour AISettings.
+- Harmonisation états loading/empty restants.
 - [Propriétaire] PAYMENT_WEBHOOK_SECRET + tests like/follow non-démo.
-- Vérification visuelle FavoritesScreen / NotificationsScreen / NotificationSettings / AISettings a11y.
+- Vérification visuelle a11y sur écrans récents.
 
 ## Historique
 
+- 2026-12-05 : Localisation AISettingsScreen (domaine aiSettings).
 - 2026-12-04 : Finalisation polish a11y AISettingsScreen. Commit b4f647f9.
 - 2026-12-03 : Début polish a11y AISettingsScreen.
-- 2026-12-02 : Polish a11y NotificationSettingsScreen (min-h44 + focus-visible). Commit d06b97b6.
-- 2026-12-01 : Polish a11y NotificationsScreen (min-h44 + focus-visible + keyboard) + restauration P0. Commit a68a8b53.
-- 2026-11-30 : Polish a11y FavoritesScreen (min-h44 + focus-visible) + restauration P0 placeholder. Commit edaec34f.
-- 2026-11-30 : Restauration NotificationsScreen (73812d68).
-- 2026-11-29 : Début a11y ProfileScreen (min-h44 + focus-visible). Classes confirmées présentes.
-- 2026-11-28 : Restauration P0 OrganizerDashboard + finalisation i18n create/collab (872f7e43).
-- 2026-11-26 : Localisation formulaire + collab.
-- 2026-11-25 : TicketScannerModal final.
-- 2026-11-24 : Metrics, Refunds, EventManagementModal.
-- 2026-11-23 : OrganizerDashboard principal + Explore + Notifications + perf CSS.
+- 2026-12-02 : Polish a11y NotificationSettingsScreen.
+- 2026-12-01 : Polish a11y NotificationsScreen.
+- 2026-11-30 : Polish a11y FavoritesScreen.
