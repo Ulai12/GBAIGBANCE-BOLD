@@ -9,6 +9,7 @@ import frProfile from '@/locales/fr/profile.json';
 import frNotifications from '@/locales/fr/notifications.json';
 import frOrganizer from '@/locales/fr/organizer.json';
 import frOnboarding from '@/locales/fr/onboarding.json';
+import frAiSettings from '@/locales/fr/aiSettings.json';
 import enCommon from '@/locales/en/common.json';
 import enEvents from '@/locales/en/events.json';
 import enAuth from '@/locales/en/auth.json';
@@ -18,6 +19,7 @@ import enProfile from '@/locales/en/profile.json';
 import enNotifications from '@/locales/en/notifications.json';
 import enOrganizer from '@/locales/en/organizer.json';
 import enOnboarding from '@/locales/en/onboarding.json';
+import enAiSettings from '@/locales/en/aiSettings.json';
 
 const translations: Record<Language, Record<string, Record<string, unknown>>> = {
   fr: {
@@ -30,6 +32,7 @@ const translations: Record<Language, Record<string, Record<string, unknown>>> = 
     notifications: frNotifications,
     onboarding: frOnboarding,
     organizer: frOrganizer,
+    aiSettings: frAiSettings,
   },
   en: {
     common: enCommon,
@@ -41,6 +44,7 @@ const translations: Record<Language, Record<string, Record<string, unknown>>> = 
     notifications: enNotifications,
     onboarding: enOnboarding,
     organizer: enOrganizer,
+    aiSettings: enAiSettings,
   },
 };
 
