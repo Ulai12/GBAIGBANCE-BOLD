@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité des champs texte clés — CHECK non-vide (trim) sur titres, questions, noms.
+Intégrité monétaire — CHECK currency = 'XOF' sur events, tickets, payments, ticket_refunds.
 
 ## Objectif
-Empêcher les titres d'événements, questions, notifications, noms d'artistes/orgs/profils vides ou blancs uniquement.
+Forcer la devise à XOF partout (zone Togo/Bénin/Afrique de l'Ouest francophone). Defaults déjà XOF, mais plus de garantie en base.
 
 ## Progression
-- Vérification : 0 ligne avec valeur vide (trim) dans les tables concernées.
-- Migration 20261205120000_enforce_non_empty_key_text_fields créée, appliquée et versionnée.
-- 7 contraintes confirmées en base.
+- Vérification : 0 ligne avec currency != 'XOF' (tables vides).
+- Migration 20261206120000_enforce_currency_xof créée, appliquée et versionnée.
+- 4 contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261205120000_enforce_non_empty_key_text_fields.sql
+- supabase/migrations/20261206120000_enforce_currency_xof.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-05 — CHECK non-vide (trim) sur events.title, event_questions.question/answer, notifications.title, artists.name, organizations.name, profiles.name.
+2026-12-06 — CHECK currency = 'XOF' sur events, tickets, payments, ticket_refunds.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,8 +29,8 @@ Empêcher les titres d'événements, questions, notifications, noms d'artistes/o
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes présentes : events_title_not_empty, event_questions_question_not_empty, event_questions_answer_not_empty_if_present, notifications_title_not_empty, artists_name_not_empty, organizations_name_not_empty, profiles_name_not_empty. OK.
-- Fichier migration distant vérifié (contenu complet, taille 1623 o, pas de troncature). OK.
+- Contraintes présentes : events_currency_xof, tickets_currency_xof, payments_currency_xof, ticket_refunds_currency_xof. OK.
+- Fichier migration distant vérifié (contenu complet, taille 859 o, pas de troncature). OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -42,7 +42,7 @@ Empêcher les titres d'événements, questions, notifications, noms d'artistes/o
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -53,6 +53,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261206120000_enforce_currency_xof (appliquée 2026-12-06)
 - 20261205120000_enforce_non_empty_key_text_fields (appliquée 2026-12-05)
 - 20261204120000_enforce_event_report_integrity (appliquée 2026-12-04)
 - 20261203160000_enforce_price_range_labels_and_comment_body (appliquée 2026-12-03)
@@ -87,6 +88,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-06 : CHECK currency = 'XOF' sur events, tickets, payments, ticket_refunds.
 - 2026-12-05 : CHECK non-vide (trim) sur events.title, event_questions.question/answer, notifications.title, artists/organizations/profiles.name.
 - 2026-12-04 : CHECK reason signalement non vide + UNIQUE (event_id, reporter_id) sur event_reports.
 - 2026-12-03 (soir) : CHECK price_min ≤ price_max, label option non vide, body commentaire non vide.
@@ -106,6 +108,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - user_follows inchangé (pas de compteur profil).
 - Nouvelle RPC interne : resync_social_counters (service_role only).
 - Montants prix : forcés en entiers XOF ≥0 (CHECK). Le front doit envoyer des entiers.
+- Currency : forcée à 'XOF' (CHECK) sur events/tickets/payments/refunds. Le front doit envoyer currency = 'XOF' (ou laisser le default).
 - Numéros de téléphone : forcés au format E.164 (`+` + 8-15 chiffres). Le front doit normaliser avant envoi.
 - Événements external/whatsapp : champs requis enforced (URL non vide, numéro E.164). Le front doit les remplir avant publish.
 - Événements : ends_at >= starts_at, sales_end >= sales_start, capacity > 0 si non unlimited, price_min ≤ price_max, title non vide (trim). Le front doit respecter ces règles avant sauvegarde.
@@ -124,6 +127,7 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Backend] Aucune action immédiate requise sur les compteurs.
 - [Automatisation frontend] Utiliser `followers_count` renvoyé par les RPCs follow si l'UI affiche le nombre.
 - [Automatisation frontend] S'assurer que les prix envoyés sont des entiers (pas de float) et price_min ≤ price_max.
+- [Automatisation frontend] Currency doit être 'XOF' (ou omettre pour utiliser le default).
 - [Automatisation frontend] Normaliser les numéros de téléphone au format E.164 avant envoi (ex. +228...).
 - [Automatisation frontend] Pour access_type external/whatsapp, remplir les champs requis avant sauvegarde.
 - [Automatisation frontend] S'assurer que ends_at >= starts_at et sales_end >= sales_start, capacity positive si limitée, title non vide.
@@ -156,13 +160,10 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] Localisation AISettingsScreen complétée (domaine aiSettings, commits 882943a/e13faa6/1f03c34/569ef9c). Aucune action backend.
 - [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin.
 
-
 ## 2026-12-06 — Note pour automatisations
 - [Automatisation frontend] Polish a11y cibles ≥44px + focus-visible sur ArtistDetailScreen et OrganizerDetailScreen (commit 809865f). Aucune action backend.
 - [Automatisation frontend] Incident placeholder temporaire via connecteur — restauré via git local. Continuer à préférer clone + push ou gh api pour fichiers moyens/gros.
-
-
-## 2026-12-06 — Note pour automatisations
 - [Automatisation frontend] CTA empty state Favorites events (hors recherche) : bouton « Découvrir des événements » (t('events','favorites.explore')) → navigate('/explore') (commit 75429c4). Aucune action backend.
 - [Automatisation frontend] Incident placeholder temporaire via connecteur sur FavoritesScreen.tsx — restauré immédiatement via git local. Continuer à préférer clone + push ou gh api pour fichiers moyens/gros.
 - [Automatisation frontend] Explorer par catégories non modifié (déjà parfait).
+- [Backend] CHECK currency = 'XOF' sur events/tickets/payments/ticket_refunds (migration 20261206120000, commit 3a0b463). Le front doit envoyer currency = 'XOF' ou omettre le champ (default). Aucune action frontend urgente.
