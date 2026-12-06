@@ -155,3 +155,9 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Backend] CHECK non-vide (trim) sur champs texte clés (events.title, questions, notifications.title, noms artistes/orgs/profils). Le front doit envoyer des valeurs non vides après trim.
 - [Automatisation frontend] Localisation AISettingsScreen complétée (domaine aiSettings, commits 882943a/e13faa6/1f03c34/569ef9c). Aucune action backend.
 - [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin.
+
+
+## 2026-12-06 — Note pour automatisations
+- [Automatisation frontend] Polish a11y cibles ≥44px + focus-visible sur ArtistDetailScreen et OrganizerDetailScreen (commit 809865f). Aucune action backend.
+- [Automatisation frontend] Incident placeholder temporaire via connecteur — restauré via git local. Continuer à préférer clone + push ou gh api pour fichiers moyens/gros.
+
