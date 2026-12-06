@@ -161,3 +161,8 @@ Conventions : montants entiers XOF (enforced), dates UTC, numéros E.164 (+228/+
 - [Automatisation frontend] Polish a11y cibles ≥44px + focus-visible sur ArtistDetailScreen et OrganizerDetailScreen (commit 809865f). Aucune action backend.
 - [Automatisation frontend] Incident placeholder temporaire via connecteur — restauré via git local. Continuer à préférer clone + push ou gh api pour fichiers moyens/gros.
 
+
+## 2026-12-06 — Note pour automatisations
+- [Automatisation frontend] CTA empty state Favorites events (hors recherche) : bouton « Découvrir des événements » (t('events','favorites.explore')) → navigate('/explore') (commit 75429c4). Aucune action backend.
+- [Automatisation frontend] Incident placeholder temporaire via connecteur sur FavoritesScreen.tsx — restauré immédiatement via git local. Continuer à préférer clone + push ou gh api pour fichiers moyens/gros.
+- [Automatisation frontend] Explorer par catégories non modifié (déjà parfait).
