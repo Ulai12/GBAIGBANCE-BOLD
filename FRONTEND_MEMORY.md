@@ -757,3 +757,28 @@ Compléter la localisation du studio de création pour que tous les toasts et er
 
 ## Incidents
 - Aucun cette session. Édition via clone local pour éviter le connecteur sur gros fichiers.
+
+## 2026-12-06 — Polish a11y cibles tactiles ≥44px + focus-visible sur écrans détail Artiste et Organisateur (P2)
+
+### Objectif
+Amélioration significative et visible de l'accessibilité et de l'ergonomie mobile sur les profils artiste et organisateur : tous les boutons d'action (retour, partage, suivre, lire plus, contacts) respectent désormais les cibles ≥44px et ont un focus-visible clair pour navigation clavier. Cohérence avec le design system et les autres écrans déjà polishés.
+
+### Changements
+- `src/screens/ArtistDetailScreen.tsx` : boutons header (back/share) → w-11 h-11 min-h/min-w-[44px] + focus-visible ring ; CTA suivre min-h-[44px] + focus ; bouton bio expand min-h44 + focus + rounded.
+- `src/screens/OrganizerDetailScreen.tsx` : mêmes améliorations sur header (back/follow/share), CTA principal suivre, et icônes contacts (site/tél/email) élargies à 44px + focus.
+- Aucun changement de logique, données, backend ou « Explorer par catégorie ».
+
+### Vérifications
+- Tailles : Artist 15914 → ~16597 o (+4 %) ; Organizer 16029 → ~17220 o (+7 %). Augmentation voulue.
+- Relecture distante : contenu complet avec min-h-[44px] et focus-visible présent. Commit 809865fae49ee8f96bb2e8449df7dd14b551f87c sur FRONTEND-iA.
+- Incident : premier essai via connecteur a écrit des placeholders. Restauration immédiate via clone local + git push. Consigné.
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, test focus clavier, rendu 320px.
+
+### Prochaine étape
+- Continuer polish a11y sur d'autres écrans (ex. EventDetailScreen si besoin, ou wizard).
+- Ou états empty/loading supplémentaires.
+
+## Incidents
+- 2026-12-06 : placeholders via connecteur sur ArtistDetailScreen.tsx et OrganizerDetailScreen.tsx. Restauré immédiatement via git local. Préférer clone + git push ou gh api pour éviter.
