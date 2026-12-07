@@ -10,53 +10,59 @@ Mémoire de travail de GBAIGBANCE-BOLD.
 
 | ID | Sujet | État | Prochaine action |
 |----|--------|------|------------------|
-| **A** | États vides / loading + CTA | **Avancé** | Favorites + Tickets + Subscriptions CTA faits. Autres empty si besoin |
-| **B** | `followers_count` live | Déjà affiché (cards, detail, Favorites) | Vérifier update après toggle RPC |
-| **C** | Wizard création | Validations OK | Feedback succès + polish étapes |
+| **A** | États vides / loading + CTA | **Fait** (principaux) | Favorites + Tickets + Subscriptions CTA → /explore |
+| **B** | `followers_count` live | Affiché (cards + detail) | Cards : delta optimiste OK. Vérifier RPC count si besoin |
+| **C** | Wizard création | **Avancé** | Validations + confirmation i18n (readyTitle/stats) |
 | **D** | Paiement billets | Code présent | [Propriétaire] secret + test staging |
-| **E** | Préférences AI → appels | Branché (stream + generate + location) | i18n AISettings **avancée** (domaine aiSettings) |
+| **E** | Préférences AI → appels | **Fait** i18n | Domaine aiSettings complet, screen 100 % t() |
 | **F+** | Suite | — | claim tickets, présence |
 
-## Objectif session
+## Objectif session (2026-12-07 PM)
 
-1. CTA empty Subscriptions (artistes / organisateurs / particuliers) → /explore.
-2. Mettre à jour la mémoire.
+1. Restaurer les clés FR manquantes `events.organizer.*` et `events.artist.*` (présentes en EN).
+2. Localiser ArtistCard (follow / following / followers / share) comme OrganizerCard.
+3. Mettre à jour la mémoire.
 
 ## Progression
 
-- **A** Favorites empty events → /explore (75429c4).
-- **A** Tickets empty my_tickets → /explore (925fbcde).
-- **A** Subscriptions : EmptyState partagé + CTA discoverArtists / discoverOrganizers / discoverPeople → /explore (commit aef26ba4). Abonnés sans CTA (logique différente).
+- **A** Favorites / Tickets / Subscriptions empty CTA → /explore.
+- **E** AISettingsScreen entièrement sur `t('aiSettings', …)`.
+- **C** Confirmation wizard (readyTitle, readySubtitle, stats, publish) i18n FR.
+- **i18n cartes** : FR `organizer` + `artist` restaurés ; ArtistCard utilise les clés (commit 4b77d68f).
 
-## Fichiers concernés
+## Fichiers concernés (cette session)
 
-- `src/screens/SubscriptionsScreen.tsx`
-- `src/locales/fr/settings.json`
-- `src/locales/en/settings.json`
+- `src/locales/fr/events.json` (ajout blocs organizer + artist)
+- `src/components/ArtistCard.tsx`
 - `PROJECT_MEMORY.md`
 
 ## Dernière action
 
-2026-12-07 — CTA empty Subscriptions (artistes, organisateurs, particuliers) → /explore. EmptyState local remplacé par le composant partagé. Explorer par catégories non touché.
+2026-12-07 — Restauration des objets `organizer` et `artist` dans fr/events.json (alignés sur EN) + localisation complète de ArtistCard. OrganizerCard était déjà correct ; sans les clés FR il affichait les paths bruts. Explorer par catégories non touché.
 
 ## Prochaine étape
 
-Passer à **E** (finaliser i18n AISettings + test switch langue) ou **C** (polish wizard succès), selon priorité.
+- Compléter les clés `creation.wizard.confirmation.*` manquantes côté EN si besoin.
+- Ou audit B (detail screens + RPC followers_count).
+- Ou F+ claim tickets.
 
 ## Vérifications
 
-- SubscriptionsScreen distant : taille ~22.4 ko, useNavigate + 3 CTA present, pas de fonction EmptyState locale. Commit aef26ba4 OK.
-- Clés discoverArtists / discoverOrganizers / discoverPeople FR/EN présentes.
+- fr/events.json : size ~22 ko, clés `organizer.follow` / `artist.followers` présentes.
+- ArtistCard : `t('events', 'artist.follow|following|followers|shareTitle|shareDescription|shareProfile')`.
+- Pas de hardcode « Suivre / Suivi / followers » restant dans ArtistCard.
 
 ## Backlog fonctionnel (ordre)
 
-1. E — finaliser i18n AISettings + test switch langue
-2. C — polish wizard succès
-3. B — audit followers après toggle
-4. D — doc test paiement (propriétaire)
+1. EN confirmation wizard keys (alignement FR)
+2. B — audit followers après toggle (detail screens)
+3. D — doc test paiement (propriétaire)
+4. F+ claim / présence
 
 ## Historique
 
+- 2026-12-07 (PM) : FR organizer + artist keys + ArtistCard i18n (0cc89927, 4b77d68f).
+- 2026-12-07 : Wizard confirmation FR keys + restore events.json.
 - 2026-12-07 : CTA empty Subscriptions → /explore (aef26ba4).
 - 2026-12-07 : CTA empty Tickets my_tickets → /explore (925fbcde).
 - 2026-12-06 : CTA empty Favorites events → /explore (75429c4).
