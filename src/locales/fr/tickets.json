@@ -13,6 +13,7 @@
   "tabHistory": "Historique ({count})",
   "emptyMyTitle": "Aucun billet actif",
   "emptyMyDescription": "Vous n’avez aucun billet pour vous pour le moment. Explorez les événements pour réserver votre place !",
+  "emptyMyAction": "Découvrir des événements",
   "emptyGiftedTitle": "Aucun billet offert",
   "emptyGiftedDescription": "Vous n’avez pas encore acheté de billet pour un ami. Lorsque vous choisissez « Offrir à un ami », vos billets achetés et leurs liens apparaîtront ici.",
   "emptyHistoryTitle": "Aucun historique",
