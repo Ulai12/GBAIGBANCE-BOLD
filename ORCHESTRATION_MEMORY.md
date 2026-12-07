@@ -5,7 +5,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 
 **Dernière mise à jour** : 2026-12-07
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence** : `117d08322bc7d0bfe10667336fa2e9f8cc2ba9d4`
+**Commit de référence (HEAD)** : `2b9b7dc51601ff0ebfd6e8f7b5614fa1c8959b1d`
 
 ---
 
@@ -15,8 +15,8 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 |---------|--------|
 | Dépôt | Ulai12/GBAIGBANCE-BOLD |
 | Branche active | FRONTEND-iA |
-| SHA HEAD | 117d08322bc7d0bfe10667336fa2e9f8cc2ba9d4 |
-| Dernier commit | docs: PROJECT_MEMORY — claim UX normalize token + login guard |
+| SHA HEAD | 2b9b7dc51601ff0ebfd6e8f7b5614fa1c8959b1d |
+| Dernier commit | docs: create ORCHESTRATION_MEMORY.md — baseline audit 2026-12-07 |
 | main (non touchée) | 833a5bbc0dea53ff6e48f2de904ce9edc5fb646d |
 | Supabase | lwwiolbofrqakvrdvbbj |
 | Stack | React 18, TypeScript, Vite 8, Tailwind 3, Supabase JS, Motion, Express (server.ts) |
@@ -94,7 +94,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 
 | Mission | Objectif | Statut |
 |---------|----------|--------|
-| Baseline orchestration | Créer ce fichier + état réel | **En cours → fait ce commit** |
+| Baseline orchestration | Créer ce fichier + état réel | **Fait** (commit 2b9b7dc) |
 | Aucune autre mission concurrente | — | — |
 
 ---
@@ -122,4 +122,4 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 
 ## 9. Historique orchestration
 
-- **2026-12-07** : Création initiale ORCHESTRATION_MEMORY.md. Branche FRONTEND-iA @ 117d083. Audit structure + mémoires + package.json. Aucune modification code applicatif.
+- **2026-12-07** : Création initiale ORCHESTRATION_MEMORY.md (commit 2b9b7dc). Branche FRONTEND-iA. Audit structure + mémoires + package.json. Aucune modification code applicatif.
