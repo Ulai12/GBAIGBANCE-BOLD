@@ -27,6 +27,7 @@
   "toastInvalidToken": "Invalid or already used token.",
   "toastClaimSuccess": "Ticket claimed successfully!",
   "toastClaimError": "Error claiming the ticket",
+  "toastClaimLoginRequired": "Sign in to claim this ticket.",
   "toastLinkCopied": "New link copied to clipboard!",
   "toastRegenerateError": "Unable to regenerate the link",
   "toastConnectionError": "Connection error",
