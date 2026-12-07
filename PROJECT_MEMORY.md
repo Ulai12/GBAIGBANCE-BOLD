@@ -10,41 +10,30 @@ Mémoire de travail de GBAIGBANCE-BOLD.
 
 | ID | Sujet | État | Prochaine action |
 |----|--------|------|------------------|
-| **A** | États vides / loading + CTA | **Fait** | Favorites + Tickets + Subscriptions → /explore |
-| **B** | `followers_count` live | **Fait** | Cards + Detail : delta baseline (plus de double-count) |
-| **C** | Wizard création | **Avancé** | Confirmation FR+EN OK |
-| **D** | Paiement billets | Code présent | [Propriétaire] secret + test staging |
-| **E** | Préférences AI | **Fait** i18n | — |
-| **F+** | Claim tickets | **Déjà branché** | Modal + `#claim=` + RPC claim/regenerate |
+| **A** | États vides / loading + CTA | **Fait** | → /explore |
+| **B** | `followers_count` live | **Fait** | delta baseline cards + detail |
+| **C** | Wizard création | **Avancé** | Confirmation FR+EN |
+| **D** | Paiement billets | Code présent | [Propriétaire] secret + staging |
+| **E** | Préférences AI | **Fait** | — |
+| **F+** | Claim tickets | **Fait + polish** | normalize URL + login guard |
 
-## Objectif session (2026-12-07 B+F)
+## Dernière action (2026-12-07)
 
-1. **B** — Corriger le double-comptage `followers_count` sur ArtistDetail + OrganizerDetail.
-2. **F+** — Auditer le flux claim (déjà présent).
+Polish claim UX :
+- `normalizeClaimToken()` extrait le token depuis une URL collée (`#claim=`, `claim_token=`).
+- Deep link hash utilise le même helper.
+- Guard login + clé `toastClaimLoginRequired` FR/EN.
 
-## Progression
-
-- **B** : `displayFollowers = count + (following ? 1 : 0)` → **delta** via `useRef(initialFollowing)` (comme ArtistCard/OrganizerCard).
-- **F+** : `claimTicketByToken`, `regenerateClaimLink`, deep link `#claim=`, modal TicketsScreen déjà en place. Aucune UI manquante critique.
-
-## Commits
-
-- `f63d617` ArtistDetailScreen delta baseline
-- `6b233e3` OrganizerDetailScreen delta baseline
+Commits : `b8f90c25` (TicketsScreen), `f725921` / `0af0c9b` (i18n).
 
 ## Prochaine étape
 
-1. D — doc/test paiement (propriétaire)
-2. Polish claim UX si besoin (toasts, empty states claim)
-3. Presence badges / défis présence
-
-## Vérifications
-
-- ArtistDetail + OrganizerDetail : `followDelta` + `initialFollowingRef` présents, plus de `+ (following ? 1 : 0)` naïf.
-- Claim : service + RPC + TicketsScreen modal + hash `#claim=`.
+1. D — test paiement (propriétaire)
+2. Presence badges polish si besoin
+3. Audit ESLint / typecheck léger
 
 ## Historique
 
-- 2026-12-07 : B followers delta detail screens ; F+ claim déjà live.
-- 2026-12-07 : EN stats + confirmation keys.
-- 2026-12-07 : FR organizer/artist + ArtistCard i18n ; empty CTAs.
+- 2026-12-07 : Claim normalize + login guard.
+- 2026-12-07 : B followers delta detail ; F+ claim base.
+- 2026-12-07 : EN stats, confirmation, organizer/artist i18n, empty CTAs.
