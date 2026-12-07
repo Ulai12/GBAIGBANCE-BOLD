@@ -27,6 +27,7 @@
   "toastInvalidToken": "Token invalide ou déjà utilisé.",
   "toastClaimSuccess": "Billet réclamé avec succès !",
   "toastClaimError": "Erreur lors de la réclamation du billet",
+  "toastClaimLoginRequired": "Connectez-vous pour réclamer ce billet.",
   "toastLinkCopied": "Nouveau lien copié dans le presse-papier !",
   "toastRegenerateError": "Impossible de régénérer le lien",
   "toastConnectionError": "Erreur de connexion",
