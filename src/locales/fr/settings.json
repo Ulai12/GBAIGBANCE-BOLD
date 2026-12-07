@@ -138,7 +138,10 @@
     "noFollowersDesc": "Vos amis et d'autres membres apparaîtront ici dès qu'ils s'abonneront à votre profil.",
     "cityUnavailable": "Ville non renseignée",
     "loadError": "Impossible d'actualiser les abonnements. Vérifiez votre connexion puis réessayez.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "discoverArtists": "Découvrir des artistes",
+    "discoverOrganizers": "Découvrir des organisateurs",
+    "discoverPeople": "Découvrir des participants"
   },
   "userProfile": {
     "follow": "Suivre",
