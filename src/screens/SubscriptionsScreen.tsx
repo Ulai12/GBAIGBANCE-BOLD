@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useId, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Music2, Building2, Users, Heart, LogIn, Sparkles, UserCheck } from 'lucide-react';
 import { useApp } from '@/hooks/useApp';
 import { useFavorites } from '@/contexts/FavoritesContext';
@@ -21,6 +21,7 @@ import {
 import { ArtistCard } from '@/components/ArtistCard';
 import { OrganizerCard } from '@/components/OrganizerCard';
 import { SubscriptionsScreenSkeleton } from '@/components/Skeleton';
+import { EmptyState } from '@/components/EmptyState';
 import { UserAvatar } from '@/components/UserAvatar';
 import type { Artist, Organization, Profile } from '@/types';
 
@@ -45,6 +46,7 @@ export function SubscriptionsScreen({
   initialTab,
 }: SubscriptionsScreenProps) {
   const { user, t } = useApp();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
   const validTabs: Tab[] = ['artists', 'organizers', 'users', 'followers'];
@@ -403,6 +405,8 @@ export function SubscriptionsScreen({
               icon={Music2}
               title={t('settings', 'subscriptions.noArtists')}
               description={t('settings', 'subscriptions.noArtistsDesc')}
+              actionLabel={t('settings', 'subscriptions.discoverArtists')}
+              onAction={() => navigate('/explore')}
             />
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -417,6 +421,8 @@ export function SubscriptionsScreen({
               icon={Building2}
               title={t('settings', 'subscriptions.noOrganizers')}
               description={t('settings', 'subscriptions.noOrganizersDesc')}
+              actionLabel={t('settings', 'subscriptions.discoverOrganizers')}
+              onAction={() => navigate('/explore')}
             />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -466,6 +472,8 @@ export function SubscriptionsScreen({
             icon={Users}
             title={t('settings', 'subscriptions.noUsers')}
             description={t('settings', 'subscriptions.noUsersDesc')}
+            actionLabel={t('settings', 'subscriptions.discoverPeople')}
+            onAction={() => navigate('/explore')}
           />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -499,18 +507,6 @@ export function SubscriptionsScreen({
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function EmptyState({ icon: Icon, title, description }: { icon: typeof Music2; title: string; description: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center px-4 py-16 text-center sm:py-20">
-      <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-sm dark:bg-white/10 dark:shadow-none">
-        <Icon className="h-10 w-10 text-gray-300 dark:text-gray-500" aria-hidden="true" />
-      </div>
-      <p className="mb-1 text-base font-bold text-[#1A1A2E] dark:text-white">{title}</p>
-      <p className="max-w-xs text-sm text-gray-500 dark:text-gray-400">{description}</p>
     </div>
   );
 }
