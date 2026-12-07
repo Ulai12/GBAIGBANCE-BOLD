@@ -167,3 +167,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Incident placeholder temporaire via connecteur sur FavoritesScreen.tsx — restauré immédiatement via git local. Continuer à préférer clone + push ou gh api pour fichiers moyens/gros.
 - [Automatisation frontend] Explorer par catégories non modifié (déjà parfait).
 - [Backend] CHECK currency = 'XOF' sur events/tickets/payments/ticket_refunds (migration 20261206120000, commit 3a0b463). Le front doit envoyer currency = 'XOF' ou omettre le champ (default). Aucune action frontend urgente.
+
+## 2026-12-07 — Note pour automatisations
+- [Automatisation frontend] Localisation + polish a11y UserProfileScreen (commits cd97326, f5e94d1) : hardcodes remplacés par t(), cibles ≥44px + focus-visible. Aucune action backend.
+- [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin.

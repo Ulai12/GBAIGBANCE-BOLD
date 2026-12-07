@@ -782,3 +782,30 @@ Amélioration significative et visible de l'accessibilité et de l'ergonomie mob
 
 ## Incidents
 - 2026-12-06 : placeholders via connecteur sur ArtistDetailScreen.tsx et OrganizerDetailScreen.tsx. Restauré immédiatement via git local. Préférer clone + git push ou gh api pour éviter.
+
+## 2026-12-07 — Localisation complète + polish a11y UserProfileScreen (P2)
+
+### Objectif
+Amélioration significative de l'écran profil utilisateur public : suppression des derniers hardcodes FR, cohérence i18n FR/EN, et cibles tactiles ≥44px + focus-visible sur tous les boutons d'action (retour, édition photo, follow, cartes événements). Visible pour les utilisateurs sur mobile d'entrée de gamme et navigation clavier.
+
+### Changements
+- `src/locales/fr/settings.json` et `en/settings.json` : ajout de 11 clés dans `userProfile` (back, coverAlt, editPhotoTitle, publicProfileBadge, updatePhoto, unfollowLabel, followParticipant, recentEvents, syncError, followConfirmed, loginToFollow étendu).
+- `src/screens/UserProfileScreen.tsx` : remplacement des chaînes en dur par `t('settings', 'userProfile.*')` ; ajout constante `USER_PROFILE_FOCUS_RING` ; boutons retour/photo/follow/cartes passés en `min-h-[44px]` + ring focus-visible ; alt image localisé.
+- Restauration de l'import `ToastData` (accidentellement retiré).
+- Aucun changement de logique métier, backend, Explorer par catégorie, ou dépendances.
+
+### Vérifications
+- Tailles : UserProfileScreen 16258 → 16755 o puis +2 lignes (~+3 %, OK) ; FR settings +~500 o ; EN similaire. Augmentation voulue.
+- Relecture distante : contenu complet, import présent, clés t() utilisées, min-h et focus ring présents. Commits cd97326 + f5e94d1 sur FRONTEND-iA.
+- Édition via clone local + git push (évite connecteur).
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, test changement de langue, rendu 320px, navigation clavier.
+
+### Prochaine étape
+- Continuer polish a11y/i18n sur AuthScreen ou OnboardingScreen si hardcodes restants.
+- Ou empty states supplémentaires sur d'autres écrans.
+- QA manuelle du profil public en FR/EN, dark mode, 320–414px.
+
+## Incidents
+- 2026-12-07 : import ToastData accidentellement retiré lors de l'ajout de constante. Corrigé immédiatement dans le commit suivant. Aucune troncature.
