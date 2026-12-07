@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité monétaire — CHECK currency = 'XOF' sur events, tickets, payments, ticket_refunds.
+Intégrité billets — unique claim_token + CHECK free ⇒ price_paid=0.
 
 ## Objectif
-Forcer la devise à XOF partout (zone Togo/Bénin/Afrique de l'Ouest francophone). Defaults déjà XOF, mais plus de garantie en base.
+Empêcher les collisions de jetons de réclamation (cadeaux) et garantir que les billets gratuits ont price_paid = 0.
 
 ## Progression
-- Vérification : 0 ligne avec currency != 'XOF' (tables vides).
-- Migration 20261206120000_enforce_currency_xof créée, appliquée et versionnée.
-- 4 contraintes confirmées en base.
+- Vérification : 0 ligne dans tickets (tables vides).
+- Migration 20261207120000_enforce_claim_token_and_free_ticket_integrity créée, appliquée et versionnée.
+- Index unique partiel + 2 CHECK confirmés en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261206120000_enforce_currency_xof.sql
+- supabase/migrations/20261207120000_enforce_claim_token_and_free_ticket_integrity.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-06 — CHECK currency = 'XOF' sur events, tickets, payments, ticket_refunds.
+2026-12-07 — Unique claim_token + CHECK non-vide + CHECK free price_paid=0 sur tickets.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,8 +29,8 @@ Forcer la devise à XOF partout (zone Togo/Bénin/Afrique de l'Ouest francophone
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes présentes : events_currency_xof, tickets_currency_xof, payments_currency_xof, ticket_refunds_currency_xof. OK.
-- Fichier migration distant vérifié (contenu complet, taille 859 o, pas de troncature). OK.
+- Index tickets_claim_token_uidx + contraintes tickets_claim_token_not_empty, tickets_free_price_zero présentes. OK.
+- Fichier migration distant vérifié (contenu complet, pas de troncature). OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -42,7 +42,7 @@ Forcer la devise à XOF partout (zone Togo/Bénin/Afrique de l'Ouest francophone
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -53,6 +53,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261207120000_enforce_claim_token_and_free_ticket_integrity (appliquée 2026-12-07)
 - 20261206120000_enforce_currency_xof (appliquée 2026-12-06)
 - 20261205120000_enforce_non_empty_key_text_fields (appliquée 2026-12-05)
 - 20261204120000_enforce_event_report_integrity (appliquée 2026-12-04)
@@ -88,6 +89,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-07 : Unique claim_token (index partiel) + CHECK non-vide + CHECK free tickets price_paid=0.
 - 2026-12-06 : CHECK currency = 'XOF' sur events, tickets, payments, ticket_refunds.
 - 2026-12-05 : CHECK non-vide (trim) sur events.title, event_questions.question/answer, notifications.title, artists/organizations/profiles.name.
 - 2026-12-04 : CHECK reason signalement non vide + UNIQUE (event_id, reporter_id) sur event_reports.
@@ -120,6 +122,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Questions : question non vide (trim) ; answer non vide si renseignée.
 - Notifications : title non vide (trim).
 - Artistes / Organisations / Profils : name non vide (trim).
+- Billets : claim_token unique (index partiel) et non vide si présent ; type free ⇒ price_paid = 0. Le front doit générer des tokens uniques non vides et respecter le prix 0 pour free.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -138,6 +141,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Questions : question non vide (trim) ; answer non vide si fournie.
 - [Automatisation frontend] Notifications : title non vide.
 - [Automatisation frontend] Noms d'artistes, organisations et profils : non vides (trim).
+- [Automatisation frontend] claim_token : unique et non vide ; billets free : price_paid = 0.
 
 ## 2026-12-03 — Note pour automatisations
 - [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f320d09e) : feedback live E.164 sur WhatsApp + filtre entier sur prix. Aucune action backend.
@@ -172,3 +176,4 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Localisation + polish a11y UserProfileScreen (commits cd97326, f5e94d1) : hardcodes remplacés par t(), cibles ≥44px + focus-visible. Aucune action backend.
 - [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin.
 - [Automatisation frontend] CTA empty state Tickets my_tickets : bouton « Découvrir des événements » (t('tickets','emptyMyAction')) → navigate('/explore') (commit 925fbcde). Incident placeholder temporaire restauré immédiatement via API. Aucune action backend. Explorer par catégories non touché.
+- [Backend] Unique claim_token + CHECK non-vide + CHECK free price_paid=0 (migration 20261207120000). Le front doit générer des claim_token uniques non vides et respecter price_paid=0 pour les billets free. Aucune action frontend urgente.
