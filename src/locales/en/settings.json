@@ -149,8 +149,18 @@
     "bio": "Bio",
     "memberSince": "Member since",
     "notFound": "Profile not found",
-    "loginToFollow": "Log in to follow",
-    "message": "Message"
+    "loginToFollow": "Log in to follow this profile",
+    "message": "Message",
+    "back": "Back",
+    "coverAlt": "Cover of {name}",
+    "editPhotoTitle": "Edit my photo",
+    "publicProfileBadge": "Your public profile (visible to others)",
+    "updatePhoto": "Update my profile photo",
+    "unfollowLabel": "Following · Unfollow",
+    "followParticipant": "Follow this participant",
+    "recentEvents": "Recent events",
+    "syncError": "An error occurred during synchronization",
+    "followConfirmed": "Following confirmed"
   },
   "views": {
     "views": "views",

@@ -14,7 +14,7 @@ import { SmartImage } from '@/components/SmartImage';
 import { ProfilePictureModal } from '@/components/ProfilePictureModal';
 import { getDefaultUserCover } from '@/utils/defaultImages';
 import type { Profile, Event } from '@/types';
-import type { ToastData } from '@/components/Toast';
+const USER_PROFILE_FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#14121E]';
 
 interface UserProfileScreenProps {
   userId: string;
@@ -120,7 +120,7 @@ export function UserProfileScreen({ userId, onBack, onEventClick, onToast }: Use
 
   const handleFollowToggle = async () => {
     if (!currentUser) {
-      onToast({ message: t('settings', 'userProfile.loginToFollow') || 'Connectez-vous pour suivre ce profil', type: 'info' });
+      onToast({ message: t('settings', 'userProfile.loginToFollow'), type: 'info' });
       return;
     }
     if (isSelf) return;
@@ -131,12 +131,12 @@ export function UserProfileScreen({ userId, onBack, onEventClick, onToast }: Use
       await toggleFollowUser(userId);
       onToast({
         message: willFollow
-          ? (t('settings', 'userProfile.following') || 'Abonnement confirmé')
-          : (t('settings', 'userProfile.unfollowed') || 'Désabonné'),
+          ? t('settings', 'userProfile.followConfirmed')
+          : t('settings', 'userProfile.unfollowed'),
         type: willFollow ? 'success' : 'info',
       });
     } catch {
-      onToast({ message: 'Une erreur est survenue lors de la synchronisation', type: 'error' });
+      onToast({ message: t('settings', 'userProfile.syncError'), type: 'error' });
     } finally {
       setToggling(false);
     }
@@ -150,13 +150,13 @@ export function UserProfileScreen({ userId, onBack, onEventClick, onToast }: Use
     return (
       <div className="min-h-screen bg-transparent flex flex-col items-center justify-center px-6">
         <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-          {t('settings', 'userProfile.notFound') || 'Profil introuvable'}
+          {t('settings', 'userProfile.notFound')}
         </p>
         <button
           onClick={onBack}
-          className="mt-4 px-6 py-2.5 rounded-full text-xs font-bold text-[#6600FF] bg-[#6600FF]/10 hover:bg-[#6600FF]/20 active:scale-95 transition-all"
+          className={`mt-4 min-h-[44px] px-6 py-2.5 rounded-full text-xs font-bold text-[#6600FF] bg-[#6600FF]/10 hover:bg-[#6600FF]/20 active:scale-95 transition-all ${USER_PROFILE_FOCUS_RING}`}
         >
-          Retour
+          {t('settings', 'userProfile.back')}
         </button>
       </div>
     );
@@ -171,7 +171,7 @@ export function UserProfileScreen({ userId, onBack, onEventClick, onToast }: Use
       <div className="relative h-56 sm:h-64 lg:h-72 overflow-hidden bg-zinc-900">
         <img
           src={coverSrc || getDefaultUserCover(profile.id, profile.name)}
-          alt={`Couverture de ${profile.name}`}
+          alt={t('settings', 'userProfile.coverAlt').replace('{name}', profile.name)}
           onError={() => setCoverSrc(getDefaultUserCover(profile.id, profile.name))}
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -182,8 +182,8 @@ export function UserProfileScreen({ userId, onBack, onEventClick, onToast }: Use
         <div className="absolute top-0 inset-x-4 max-w-4xl mx-auto pt-safe-header flex items-center justify-between z-10 pointer-events-auto">
           <button
             onClick={onBack}
-            aria-label="Retour"
-            className="w-10 h-10 rounded-full bg-white/80 dark:bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-lg active:scale-90 transition-transform text-[#17131D] dark:text-white cursor-pointer"
+            aria-label={t('settings', 'userProfile.back')}
+            className={`w-11 h-11 min-h-[44px] min-w-[44px] rounded-full bg-white/80 dark:bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-lg active:scale-90 transition-transform text-[#17131D] dark:text-white cursor-pointer ${USER_PROFILE_FOCUS_RING}`}
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -206,8 +206,9 @@ export function UserProfileScreen({ userId, onBack, onEventClick, onToast }: Use
               <button
                 type="button"
                 onClick={() => setPictureModalOpen(true)}
-                className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#6600FF] text-white flex items-center justify-center shadow-md ring-2 ring-white dark:ring-[#14121E] active:scale-90 transition-transform cursor-pointer"
-                title="Modifier ma photo"
+                className={`absolute bottom-0 right-0 w-11 h-11 min-h-[44px] min-w-[44px] rounded-full bg-[#6600FF] text-white flex items-center justify-center shadow-md ring-2 ring-white dark:ring-[#14121E] active:scale-90 transition-transform cursor-pointer ${USER_PROFILE_FOCUS_RING}`}
+                title={t('settings', 'userProfile.editPhotoTitle')}
+                aria-label={t('settings', 'userProfile.editPhotoTitle')}
               >
                 <Camera className="w-4 h-4" />
               </button>
@@ -247,7 +248,7 @@ export function UserProfileScreen({ userId, onBack, onEventClick, onToast }: Use
           {isSelf && (
             <div className="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1 rounded-full bg-[#6600FF]/10 dark:bg-[#6600FF]/20 text-[#6600FF] dark:text-[#A78BFA] text-xs font-bold border border-[#6600FF]/20">
               <Sparkles className="w-3 h-3" />
-              <span>Votre profil public (visible par les autres)</span>
+              <span>{t('settings', 'userProfile.publicProfileBadge')}</span>
             </div>
           )}
         </div>
@@ -270,10 +271,10 @@ export function UserProfileScreen({ userId, onBack, onEventClick, onToast }: Use
             <button
               type="button"
               onClick={() => setPictureModalOpen(true)}
-              className="w-full py-3.5 rounded-full font-bold text-sm bg-white dark:bg-white/10 text-[#6600FF] dark:text-white border border-[#6600FF]/30 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-white/15 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+              className={`w-full min-h-[44px] py-3.5 rounded-full font-bold text-sm bg-white dark:bg-white/10 text-[#6600FF] dark:text-white border border-[#6600FF]/30 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-white/15 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm ${USER_PROFILE_FOCUS_RING}`}
             >
               <Camera className="w-4 h-4" />
-              <span>Mettre à jour ma photo de profil</span>
+              <span>{t('settings', 'userProfile.updatePhoto')}</span>
             </button>
           ) : (
             <div className="flex gap-3">
@@ -281,14 +282,14 @@ export function UserProfileScreen({ userId, onBack, onEventClick, onToast }: Use
                 type="button"
                 onClick={handleFollowToggle}
                 disabled={toggling}
-                className={`flex-1 py-3.5 rounded-full font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer shadow-md disabled:opacity-50 ${
+                className={`flex-1 min-h-[44px] py-3.5 rounded-full font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer shadow-md disabled:opacity-50 ${USER_PROFILE_FOCUS_RING} ${
                   following
                     ? 'bg-white dark:bg-white/10 text-[#6600FF] dark:text-white border-2 border-[#6600FF]'
                     : 'bg-[#6600FF] hover:bg-[#5200cc] text-white'
                 }`}
               >
                 {following ? <UserCheck className="w-4 h-4 text-[#6600FF] dark:text-white" /> : <Heart className="w-4 h-4" />}
-                <span>{following ? 'Abonné(e) · Ne plus suivre' : 'Suivre ce participant'}</span>
+                <span>{following ? t('settings', 'userProfile.unfollowLabel') : t('settings', 'userProfile.followParticipant')}</span>
               </button>
             </div>
           )}
@@ -316,14 +317,14 @@ export function UserProfileScreen({ userId, onBack, onEventClick, onToast }: Use
           <div className="mt-7">
             <h2 className="text-sm font-black text-[#1A1A2E] dark:text-white mb-3.5 flex items-center gap-2">
               <Ticket className="w-4 h-4 text-[#6600FF] dark:text-[#A78BFA]" />
-              <span>{language === 'fr' ? 'Sorties & événements récents' : 'Recent events'}</span>
+              <span>{t('settings', 'userProfile.recentEvents')}</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {recentEvents.map((ev) => (
                 <button
                   key={ev.id}
                   onClick={() => onEventClick(ev)}
-                  className="w-full card p-3 flex items-center gap-3 hover:shadow-card-hover transition-all text-left cursor-pointer"
+                  className={`w-full min-h-[44px] card p-3 flex items-center gap-3 hover:shadow-card-hover transition-all text-left cursor-pointer ${USER_PROFILE_FOCUS_RING}`}
                 >
                   <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-gray-100 dark:bg-white/5">
                     <SmartImage src={ev.cover_url} alt={ev.title} className="w-full h-full object-cover" sizes="56px" />

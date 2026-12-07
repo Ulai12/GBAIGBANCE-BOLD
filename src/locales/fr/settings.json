@@ -149,8 +149,18 @@
     "bio": "Bio",
     "memberSince": "Membre depuis",
     "notFound": "Profil introuvable",
-    "loginToFollow": "Connectez-vous pour suivre",
-    "message": "Message"
+    "loginToFollow": "Connectez-vous pour suivre ce profil",
+    "message": "Message",
+    "back": "Retour",
+    "coverAlt": "Couverture de {name}",
+    "editPhotoTitle": "Modifier ma photo",
+    "publicProfileBadge": "Votre profil public (visible par les autres)",
+    "updatePhoto": "Mettre à jour ma photo de profil",
+    "unfollowLabel": "Abonné(e) · Ne plus suivre",
+    "followParticipant": "Suivre ce participant",
+    "recentEvents": "Sorties & événements récents",
+    "syncError": "Une erreur est survenue lors de la synchronisation",
+    "followConfirmed": "Abonnement confirmé"
   },
   "views": {
     "views": "vues",
