@@ -11,25 +11,24 @@ Mémoire de travail de GBAIGBANCE-BOLD.
 | ID | Sujet | État | Prochaine action |
 |----|--------|------|------------------|
 | **A** | États vides / loading + CTA | **Fait** (principaux) | Favorites + Tickets + Subscriptions CTA → /explore |
-| **B** | `followers_count` live | Affiché (cards + detail) | Cards : delta optimiste OK. Vérifier RPC count si besoin |
-| **C** | Wizard création | **Avancé** | Confirmation FR+EN (readyTitle/stats/publish) |
+| **B** | `followers_count` live | Affiché (cards + detail) | Cards : delta optimiste OK |
+| **C** | Wizard création | **Avancé** | Confirmation FR+EN OK |
 | **D** | Paiement billets | Code présent | [Propriétaire] secret + test staging |
 | **E** | Préférences AI → appels | **Fait** i18n | Domaine aiSettings complet |
 | **F+** | Suite | — | claim tickets, présence |
 
-## Objectif session (2026-12-07 soir)
+## Objectif session (2026-12-07 soir 2)
 
-1. Compléter `creation.wizard.confirmation.*` côté EN (readyTitle, readySubtitle, stats, publish).
-2. Ajouter `continue` / `cancelQuit` sous wizard EN.
-3. Restaurer en/events.json après incident de troncature.
+1. Restaurer la section `stats` manquante dans `en/events.json`.
+2. Mettre à jour la mémoire.
 
 ## Progression
 
-- **A** Favorites / Tickets / Subscriptions empty CTA → /explore.
+- **A** empty CTAs → /explore.
 - **E** AISettings 100 % t().
-- **C** Confirmation wizard i18n FR + EN.
-- **i18n cartes** : FR organizer + artist + ArtistCard (commits 0cc89927, 4b77d68f).
-- **EN events.json** : confirmation + organizer + artist + continue/cancelQuit (commit feef1ba). Section `stats` encore absente (à compléter si écran metrics EN).
+- **C** Confirmation wizard FR + EN.
+- **i18n** FR organizer/artist + ArtistCard ; EN confirmation + stats (c7f5bd42).
+- **en/events.json** ~19.3 ko : confirmation, organizer, artist, stats présents.
 
 ## Fichiers concernés (cette session)
 
@@ -38,30 +37,29 @@ Mémoire de travail de GBAIGBANCE-BOLD.
 
 ## Dernière action
 
-2026-12-07 — Clés EN `creation.wizard.confirmation.*` + `continue`/`cancelQuit` ajoutées. Incident de troncature (fichier réduit à ~37 o puis ~11 ko) restauré vers version fonctionnelle (~17.6 ko) contenant confirmation, organizer, artist, explore, favorites. Explorer par catégories non touché.
+2026-12-07 — Section `stats` (métriques plateforme) restaurée en EN. Taille ~19.3 ko, pas de troncature. Explorer par catégories non touché.
 
 ## Prochaine étape
 
-1. Restaurer la section `stats` manquante dans en/events.json (si l'écran metrics est utilisé en EN).
-2. B — audit detail screens + RPC followers_count.
-3. F+ claim tickets.
+1. B — audit detail screens + RPC followers_count.
+2. F+ claim tickets.
+3. D — doc test paiement (propriétaire).
 
 ## Vérifications
 
-- en/events.json : confirmation.readyTitle / publish / organizer.follow / artist.followers présents.
-- Taille ~17.6 ko (stats absente par rapport à la version ~39 ko historique).
-- ArtistCard + OrganizerCard OK FR/EN.
+- en/events.json size 19339 o, clés `stats.title`, `stats.totalViews`, `confirmation.readyTitle`, `organizer.follow`, `artist.followers` présentes.
+- Commit c7f5bd42.
 
 ## Backlog fonctionnel (ordre)
 
-1. Compléter section stats EN events.json
-2. B — audit followers après toggle (detail screens)
+1. B — audit followers après toggle (detail screens)
+2. F+ claim / présence
 3. D — doc test paiement (propriétaire)
-4. F+ claim / présence
 
 ## Historique
 
-- 2026-12-07 (soir) : EN confirmation keys + restore après troncature (feef1ba).
-- 2026-12-07 (PM) : FR organizer + artist keys + ArtistCard i18n (0cc89927, 4b77d68f).
-- 2026-12-07 : Wizard confirmation FR + CTA Subscriptions/Tickets/Favorites.
+- 2026-12-07 (soir 2) : EN stats section (c7f5bd42).
+- 2026-12-07 (soir) : EN confirmation keys + restore after truncation.
+- 2026-12-07 (PM) : FR organizer + artist + ArtistCard i18n.
+- 2026-12-07 : Wizard confirmation FR + empty CTAs Subscriptions/Tickets/Favorites.
 - 2026-12-05 : Programme fonctionnel A→E.
