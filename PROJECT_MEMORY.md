@@ -10,56 +10,41 @@ Mémoire de travail de GBAIGBANCE-BOLD.
 
 | ID | Sujet | État | Prochaine action |
 |----|--------|------|------------------|
-| **A** | États vides / loading + CTA | **Fait** (principaux) | Favorites + Tickets + Subscriptions CTA → /explore |
-| **B** | `followers_count` live | Affiché (cards + detail) | Cards : delta optimiste OK |
+| **A** | États vides / loading + CTA | **Fait** | Favorites + Tickets + Subscriptions → /explore |
+| **B** | `followers_count` live | **Fait** | Cards + Detail : delta baseline (plus de double-count) |
 | **C** | Wizard création | **Avancé** | Confirmation FR+EN OK |
 | **D** | Paiement billets | Code présent | [Propriétaire] secret + test staging |
-| **E** | Préférences AI → appels | **Fait** i18n | Domaine aiSettings complet |
-| **F+** | Suite | — | claim tickets, présence |
+| **E** | Préférences AI | **Fait** i18n | — |
+| **F+** | Claim tickets | **Déjà branché** | Modal + `#claim=` + RPC claim/regenerate |
 
-## Objectif session (2026-12-07 soir 2)
+## Objectif session (2026-12-07 B+F)
 
-1. Restaurer la section `stats` manquante dans `en/events.json`.
-2. Mettre à jour la mémoire.
+1. **B** — Corriger le double-comptage `followers_count` sur ArtistDetail + OrganizerDetail.
+2. **F+** — Auditer le flux claim (déjà présent).
 
 ## Progression
 
-- **A** empty CTAs → /explore.
-- **E** AISettings 100 % t().
-- **C** Confirmation wizard FR + EN.
-- **i18n** FR organizer/artist + ArtistCard ; EN confirmation + stats (c7f5bd42).
-- **en/events.json** ~19.3 ko : confirmation, organizer, artist, stats présents.
+- **B** : `displayFollowers = count + (following ? 1 : 0)` → **delta** via `useRef(initialFollowing)` (comme ArtistCard/OrganizerCard).
+- **F+** : `claimTicketByToken`, `regenerateClaimLink`, deep link `#claim=`, modal TicketsScreen déjà en place. Aucune UI manquante critique.
 
-## Fichiers concernés (cette session)
+## Commits
 
-- `src/locales/en/events.json`
-- `PROJECT_MEMORY.md`
-
-## Dernière action
-
-2026-12-07 — Section `stats` (métriques plateforme) restaurée en EN. Taille ~19.3 ko, pas de troncature. Explorer par catégories non touché.
+- `f63d617` ArtistDetailScreen delta baseline
+- `6b233e3` OrganizerDetailScreen delta baseline
 
 ## Prochaine étape
 
-1. B — audit detail screens + RPC followers_count.
-2. F+ claim tickets.
-3. D — doc test paiement (propriétaire).
+1. D — doc/test paiement (propriétaire)
+2. Polish claim UX si besoin (toasts, empty states claim)
+3. Presence badges / défis présence
 
 ## Vérifications
 
-- en/events.json size 19339 o, clés `stats.title`, `stats.totalViews`, `confirmation.readyTitle`, `organizer.follow`, `artist.followers` présentes.
-- Commit c7f5bd42.
-
-## Backlog fonctionnel (ordre)
-
-1. B — audit followers après toggle (detail screens)
-2. F+ claim / présence
-3. D — doc test paiement (propriétaire)
+- ArtistDetail + OrganizerDetail : `followDelta` + `initialFollowingRef` présents, plus de `+ (following ? 1 : 0)` naïf.
+- Claim : service + RPC + TicketsScreen modal + hash `#claim=`.
 
 ## Historique
 
-- 2026-12-07 (soir 2) : EN stats section (c7f5bd42).
-- 2026-12-07 (soir) : EN confirmation keys + restore after truncation.
-- 2026-12-07 (PM) : FR organizer + artist + ArtistCard i18n.
-- 2026-12-07 : Wizard confirmation FR + empty CTAs Subscriptions/Tickets/Favorites.
-- 2026-12-05 : Programme fonctionnel A→E.
+- 2026-12-07 : B followers delta detail screens ; F+ claim déjà live.
+- 2026-12-07 : EN stats + confirmation keys.
+- 2026-12-07 : FR organizer/artist + ArtistCard i18n ; empty CTAs.
