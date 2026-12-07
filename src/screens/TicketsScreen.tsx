@@ -21,7 +21,6 @@ import {
   getCachedTicketsMemory,
   setCachedTicketsMemory,
   clearCachedTicketsMemory,
-  // Importation de getSyncCachedUserTickets pour l'initialisation synchrone immédiate des billets
   getSyncCachedUserTickets,
 } from '@/services/cache';
 import { claimTicketByToken, regenerateClaimLink } from '@/features/tickets/service';
@@ -35,6 +34,21 @@ import type { Event, Ticket } from '@/types';
 import type { ToastData } from '@/components/Toast';
 
 export { clearCachedTicketsMemory };
+
+/** Extrait un token de claim depuis un code brut ou une URL collée (#claim= / claim_token=). */
+function normalizeClaimToken(raw: string): string {
+  const value = raw.trim();
+  if (!value) return '';
+  const claimHash = value.match(/[#&?]claim=([^&\s#]+)/i);
+  if (claimHash?.[1]) return decodeURIComponent(claimHash[1]).trim();
+  const claimQuery = value.match(/[?&]claim_token=([^&\s#]+)/i);
+  if (claimQuery?.[1]) return decodeURIComponent(claimQuery[1]).trim();
+  if (value.includes('claim=')) {
+    const part = value.split('claim=')[1]?.split(/[&\s#]/)[0];
+    if (part) return decodeURIComponent(part).trim();
+  }
+  return value;
+}
 
 interface TicketsScreenProps {
   onEventClick: (event: Event) => void;
@@ -55,14 +69,12 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
   const [loading, setLoading] = useState(() => !!user && !hasCache);
   const [activeTab, setActiveTab] = useState<'my_tickets' | 'gifted' | 'history'>('my_tickets');
 
-  // Modales d'interaction avancées
   const [selectedRefundTicket, setSelectedRefundTicket] = useState<Ticket | null>(null);
   const [selectedChallengeTicket, setSelectedChallengeTicket] = useState<Ticket | null>(null);
   const [claimTokenInput, setClaimTokenInput] = useState('');
   const [isClaiming, setIsClaiming] = useState(false);
   const [showClaimModal, setShowClaimModal] = useState(false);
 
-  // Clear memory and local state when signing out
   useEffect(() => {
     const handleSignedOut = () => {
       clearCachedTicketsMemory();
@@ -78,13 +90,10 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
   // Détection d'un token de réclamation dans l'URL (#claim=...)
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const hash = window.location.hash;
-    if (hash.includes('claim=')) {
-      const token = hash.split('claim=')[1]?.split('&')[0];
-      if (token) {
-        setClaimTokenInput(token);
-        setShowClaimModal(true);
-      }
+    const token = normalizeClaimToken(window.location.hash || window.location.href);
+    if (token) {
+      setClaimTokenInput(token);
+      setShowClaimModal(true);
     }
   }, []);
 
@@ -172,10 +181,8 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
       if (unsubGlobalEvents) unsubGlobalEvents();
       window.removeEventListener('gba-ticket-booked', handleTicketBooked);
     };
-  }, [user, refreshTickets, onToast]);
+  }, [user, refreshTickets, onToast, t]);
 
-  // Secours si le temps réel est coupé. 3 s sur mobile vidait la batterie et
-  // relançait un fetch complet même hors de l'onglet Billets.
   useEffect(() => {
     if (!user) return;
     const interval = setInterval(() => {
@@ -192,12 +199,17 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
 
   // Réclamation d'un billet offert par un ami
   const handleClaimTicket = async () => {
-    if (!claimTokenInput.trim()) return;
+    const token = normalizeClaimToken(claimTokenInput);
+    if (!token) return;
+    if (!user) {
+      onToast({ message: t('tickets', 'toastClaimLoginRequired'), type: 'info' });
+      return;
+    }
     setIsClaiming(true);
     haptic.selection();
 
     try {
-      const res = await claimTicketByToken(claimTokenInput.trim());
+      const res = await claimTicketByToken(token);
       if (!res.success) {
         onToast({ message: res.error || t('tickets', 'toastInvalidToken'), type: 'error' });
         setIsClaiming(false);
@@ -218,7 +230,6 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
     }
   };
 
-  // Régénération d'un lien d'invitation ami
   const handleRegenerateClaimLink = async (ticket: Ticket) => {
     haptic.selection();
     try {
@@ -236,7 +247,6 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
     }
   };
 
-  // Décision sur événement reporté (Garder son billet)
   const handlePostponedDecision = (ticket: Ticket, decision: 'keep' | 'refund_requested') => {
     haptic.medium();
     if (decision === 'keep') {
@@ -270,8 +280,7 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
       </div>
     );
   }
-  // Filtrage intelligent selon les besoins :
-  // 1. Billet acheté pour un ami
+
   const isGiftedToFriend = (t: Ticket & { event?: Event }) => {
     if (!user?.id) return false;
     const isBuyer = t.buyer_user_id === user.id;
@@ -281,31 +290,27 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
     return isBuyer && (isExplicitlyForFriend || isDifferentUser || hasOtherRecipient);
   };
 
-  // Mes billets personnels actifs
   const myActiveTickets = tickets.filter(
     (t) => (t.status === 'valid' || t.status === 'pending' || t.status === 'frozen') && !isGiftedToFriend(t)
   );
 
-  // Billets offerts à des amis (Section dédiée)
   const giftedTickets = tickets.filter(
     (t) => isGiftedToFriend(t) && t.status !== 'refunded' && t.status !== 'expired'
   );
 
-  // Historique & Clôturés
   const pastTickets = tickets.filter(
     (t) => t.status === 'used' || t.status === 'refunded' || t.status === 'expired'
   );
 
-  const displayedTickets = 
-    activeTab === 'my_tickets' 
-      ? myActiveTickets 
-      : activeTab === 'gifted' 
-      ? giftedTickets 
+  const displayedTickets =
+    activeTab === 'my_tickets'
+      ? myActiveTickets
+      : activeTab === 'gifted'
+      ? giftedTickets
       : pastTickets;
 
   return (
     <div className="w-full max-w-4xl mx-auto gba-screen-optimized">
-      {/* Header compact & élégant */}
       <div className="px-5 pt-safe-header pb-2">
         <div className="flex items-center justify-between">
           <p className="text-[11px] uppercase tracking-wider text-[#6600FF] dark:text-[#A78BFA] font-black">
@@ -333,7 +338,6 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
         </div>
       </div>
 
-      {/* Offline banner */}
       {typeof navigator !== 'undefined' && !navigator.onLine && tickets.length > 0 && (
         <div className="mx-5 mb-3 p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-2.5 text-xs text-emerald-800 dark:text-emerald-300">
           <QrCode className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -341,7 +345,6 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
         </div>
       )}
 
-      {/* Segmented Control à 3 onglets Apple Style */}
       <div className="px-5 mt-2">
         <div className="p-1 bg-gray-200/80 dark:bg-zinc-800/80 rounded-2xl flex items-center gap-0.5 sm:gap-1 min-h-[48px] overflow-x-auto no-scrollbar">
           <button
@@ -393,7 +396,6 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
         </div>
       </div>
 
-      {/* Liste des billets */}
       <div className="px-5 mt-4 gba-tickets-content" key={activeTab}>
         {loading ? (
           <div className="space-y-3">
@@ -419,8 +421,8 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
                   : t('tickets', 'emptyHistoryDescription')
               }
               icon={
-                activeTab === 'gifted' 
-                  ? <Gift className="w-12 h-12 text-[#6600FF]/40" /> 
+                activeTab === 'gifted'
+                  ? <Gift className="w-12 h-12 text-[#6600FF]/40" />
                   : <TicketIcon className="w-12 h-12 text-[#6600FF]/40" />
               }
               actionLabel={activeTab === 'my_tickets' ? t('tickets', 'emptyMyAction') : undefined}
@@ -445,7 +447,6 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
         )}
       </div>
 
-      {/* Modal Réclamation de Billet Ami */}
       <Modal open={showClaimModal} onClose={() => setShowClaimModal(false)} title={t('tickets', 'claimModalTitle')}>
         <div className="space-y-4 text-xs">
           <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
@@ -468,7 +469,7 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
             <button
               type="button"
               onClick={() => setShowClaimModal(false)}
-              className="flex-1 min-h-[44px] py-3 rounded-2xl bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF]/40"
+              className="flex-1 min-h-[44px] py-3 rounded-2xl bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
             >
               {t('tickets', 'cancel')}
             </button>
@@ -484,7 +485,6 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
         </div>
       </Modal>
 
-      {/* Modal Demande de Remboursement */}
       {selectedRefundTicket && (
         <RefundRequestModal
           ticket={selectedRefundTicket}
@@ -497,14 +497,14 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
         />
       )}
 
-      {/* Modal Défi de Présence Fun */}
       {selectedChallengeTicket && (
         <PresenceChallengeModal
           ticket={selectedChallengeTicket}
           isOpen={!!selectedChallengeTicket}
           onClose={() => setSelectedChallengeTicket(null)}
-          onSuccess={() => {
-            onToast({ message: t('tickets', 'toastBadgeUnlocked'), type: 'success' });
+          onSuccess={(msg) => {
+            onToast({ message: msg || t('tickets', 'toastBadgeUnlocked'), type: 'success' });
+            setSelectedChallengeTicket(null);
             refreshTickets();
           }}
         />
