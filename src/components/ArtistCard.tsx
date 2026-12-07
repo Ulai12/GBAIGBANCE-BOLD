@@ -14,19 +14,20 @@ interface ArtistCardProps {
 }
 
 export function ArtistCard({ artist, onClick, variant = 'default' }: ArtistCardProps) {
-  const { language } = useApp();
+  const { language, t } = useApp();
   const { isFollowingArtist, toggleFollowArtist } = useFavorites();
   const following = isFollowingArtist(artist.id);
   const initialFollowingRef = useRef<boolean>(following);
 
   // Compteur d'abonnés dynamique précis : delta calculé par rapport à l'état initial
+  // (évite les sauts quand on suit / se désabonne sans recharger toute la liste)
   const delta = (following ? 1 : 0) - (initialFollowingRef.current ? 1 : 0);
   const liveFollowersCount = Math.max(0, (artist.followers_count || 0) + delta);
 
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const title = `${artist.name} sur Gbaïgbancê`;
-    const text = `Découvrez le profil de ${artist.name} et ses prochains événements !`;
+    const title = t('events', 'artist.shareTitle').replace('{name}', artist.name);
+    const text = t('events', 'artist.shareDescription').replace('{name}', artist.name);
     const url = window.location.href;
 
     if (navigator.share) {
@@ -82,7 +83,8 @@ export function ArtistCard({ artist, onClick, variant = 'default' }: ArtistCardP
           type="button"
           onClick={handleShare}
           className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/60 transition-colors"
-          title="Partager l'artiste"
+          title={t('events', 'artist.shareProfile')}
+          aria-label={t('events', 'artist.shareProfile')}
         >
           <Share2 className="w-3.5 h-3.5" />
         </button>
@@ -98,7 +100,7 @@ export function ArtistCard({ artist, onClick, variant = 'default' }: ArtistCardP
               <h3 className="text-white font-black text-sm truncate">{artist.name}</h3>
             </div>
             <p className="text-white/80 text-[11px] font-medium">
-              {formatNumber(liveFollowersCount, language)} followers
+              {formatNumber(liveFollowersCount, language)} {t('events', 'artist.followers')}
             </p>
           </div>
         </div>
@@ -132,12 +134,12 @@ export function ArtistCard({ artist, onClick, variant = 'default' }: ArtistCardP
           {following ? (
             <>
               <UserCheck className="w-3.5 h-3.5" />
-              <span>Suivi</span>
+              <span>{t('events', 'artist.following')}</span>
             </>
           ) : (
             <>
               <UserPlus className="w-3.5 h-3.5" />
-              <span>Suivre</span>
+              <span>{t('events', 'artist.follow')}</span>
             </>
           )}
         </button>
