@@ -171,3 +171,4 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 ## 2026-12-07 — Note pour automatisations
 - [Automatisation frontend] Localisation + polish a11y UserProfileScreen (commits cd97326, f5e94d1) : hardcodes remplacés par t(), cibles ≥44px + focus-visible. Aucune action backend.
 - [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin.
+- [Automatisation frontend] CTA empty state Tickets my_tickets : bouton « Découvrir des événements » (t('tickets','emptyMyAction')) → navigate('/explore') (commit 925fbcde). Incident placeholder temporaire restauré immédiatement via API. Aucune action backend. Explorer par catégories non touché.
