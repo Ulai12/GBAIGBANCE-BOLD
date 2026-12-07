@@ -13,6 +13,7 @@
   "tabHistory": "History ({count})",
   "emptyMyTitle": "No active tickets",
   "emptyMyDescription": "You don't have any tickets for yourself at the moment. Explore events to book your spot!",
+  "emptyMyAction": "Discover events",
   "emptyGiftedTitle": "No gifted tickets",
   "emptyGiftedDescription": "You haven't bought a ticket for a friend yet. When you choose \"Gift to a friend\", your purchased tickets and their links will appear here.",
   "emptyHistoryTitle": "No history",
