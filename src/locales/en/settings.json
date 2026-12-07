@@ -138,7 +138,10 @@
     "noFollowersDesc": "Friends and other members will appear here when they follow your profile.",
     "cityUnavailable": "City not provided",
     "loadError": "Unable to refresh subscriptions. Check your connection and try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "discoverArtists": "Discover artists",
+    "discoverOrganizers": "Discover organizers",
+    "discoverPeople": "Discover people"
   },
   "userProfile": {
     "follow": "Follow",
