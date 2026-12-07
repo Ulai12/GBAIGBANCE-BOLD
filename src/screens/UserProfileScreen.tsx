@@ -14,6 +14,8 @@ import { SmartImage } from '@/components/SmartImage';
 import { ProfilePictureModal } from '@/components/ProfilePictureModal';
 import { getDefaultUserCover } from '@/utils/defaultImages';
 import type { Profile, Event } from '@/types';
+import type { ToastData } from '@/components/Toast';
+
 const USER_PROFILE_FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#14121E]';
 
 interface UserProfileScreenProps {
