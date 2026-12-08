@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité billets — unique claim_token + CHECK free ⇒ price_paid=0.
+Intégrité paiements — CHECK cohérence frais (fee_payer vs amounts).
 
 ## Objectif
-Empêcher les collisions de jetons de réclamation (cadeaux) et garantir que les billets gratuits ont price_paid = 0.
+Empêcher des montants de paiement incohérents : amount_charged et organizer_payout doivent respecter la règle fee_payer (buyer ou organizer).
 
 ## Progression
-- Vérification : 0 ligne dans tickets (tables vides).
-- Migration 20261207120000_enforce_claim_token_and_free_ticket_integrity créée, appliquée et versionnée.
-- Index unique partiel + 2 CHECK confirmés en base.
+- Vérification : 0 ligne dans payments (table vide).
+- Migration 20261208120000_enforce_payment_fee_consistency créée, appliquée et versionnée.
+- Contrainte payments_fee_consistency_check confirmée en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261207120000_enforce_claim_token_and_free_ticket_integrity.sql
+- supabase/migrations/20261208120000_enforce_payment_fee_consistency.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-07 — Unique claim_token + CHECK non-vide + CHECK free price_paid=0 sur tickets.
+2026-12-08 — CHECK payments_fee_consistency_check (buyer: charged = face + platform ; organizer: charged = face, payout = max(face - platform, 0)).
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,8 +29,8 @@ Empêcher les collisions de jetons de réclamation (cadeaux) et garantir que les
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Index tickets_claim_token_uidx + contraintes tickets_claim_token_not_empty, tickets_free_price_zero présentes. OK.
-- Fichier migration distant vérifié (contenu complet, pas de troncature). OK.
+- Contrainte payments_fee_consistency_check présente. OK.
+- Fichier migration distant vérifié (contenu complet, taille 931 o, pas de troncature). OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -42,7 +42,7 @@ Empêcher les collisions de jetons de réclamation (cadeaux) et garantir que les
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -53,6 +53,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261208120000_enforce_payment_fee_consistency (appliquée 2026-12-08)
 - 20261207120000_enforce_claim_token_and_free_ticket_integrity (appliquée 2026-12-07)
 - 20261206120000_enforce_currency_xof (appliquée 2026-12-06)
 - 20261205120000_enforce_non_empty_key_text_fields (appliquée 2026-12-05)
@@ -89,6 +90,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-08 : CHECK cohérence frais paiements (fee_payer vs amount_charged / organizer_payout).
 - 2026-12-07 : Unique claim_token (index partiel) + CHECK non-vide + CHECK free tickets price_paid=0.
 - 2026-12-06 : CHECK currency = 'XOF' sur events, tickets, payments, ticket_refunds.
 - 2026-12-05 : CHECK non-vide (trim) sur events.title, event_questions.question/answer, notifications.title, artists/organizations/profiles.name.
@@ -123,6 +125,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Notifications : title non vide (trim).
 - Artistes / Organisations / Profils : name non vide (trim).
 - Billets : claim_token unique (index partiel) et non vide si présent ; type free ⇒ price_paid = 0. Le front doit générer des tokens uniques non vides et respecter le prix 0 pour free.
+- Paiements : cohérence frais enforced (fee_payer buyer ⇒ charged = face + platform_fee ; organizer ⇒ charged = face et payout = max(face - platform_fee, 0)). Le front / RPC doit envoyer des montants cohérents.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -142,6 +145,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Notifications : title non vide.
 - [Automatisation frontend] Noms d'artistes, organisations et profils : non vides (trim).
 - [Automatisation frontend] claim_token : unique et non vide ; billets free : price_paid = 0.
+- [Automatisation frontend / RPC] Paiements : respecter la cohérence fee_payer (buyer paie face+platform, organizer reçoit face-platform).
 
 ## 2026-12-03 — Note pour automatisations
 - [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f320d09e) : feedback live E.164 sur WhatsApp + filtre entier sur prix. Aucune action backend.
@@ -181,3 +185,4 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 ## 2026-12-08 — Note pour automatisations
 - [Automatisation frontend] OnboardingScreen localisé + polish a11y (cibles ≥44px + focus-visible) sur FRONTEND-iA. Clés demo* ajoutées dans onboarding.json FR/EN. Aucune action backend.
 - [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin. Explorer par catégories non touché.
+- [Backend] CHECK cohérence frais paiements (migration 20261208120000). Le front/RPC doit envoyer des montants cohérents avec fee_payer. Aucune action frontend urgente.
