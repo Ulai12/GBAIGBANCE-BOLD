@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2026-12-07
+**Dernière mise à jour** : 2026-12-08
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : à jour après docs architecture (voir historique)
+**Commit de référence (HEAD)** : `b27266cfc46cd7c5ef93940e41050add6efa87d9` (feat(onboarding): i18n demo content + a11y polish)
 
 ---
 
@@ -39,7 +39,8 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | C | Wizard création | **Avancé** |
 | D | Paiement billets | Code présent — **[Propriétaire]** |
 | E | Préférences AI | **Fait** |
-| F+ | Claim tickets | **Fait + polish** |
+| F+ | Claim tickets | **Fait + polish** (normalizeClaimToken) |
+| G | Onboarding i18n + a11y | **Fait** (b27266c) |
 
 ---
 
@@ -89,6 +90,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 |---------|--------|
 | Baseline orchestration | **Fait** |
 | Audit architecture + ADR | **Fait** (2026-12-07) |
+| Onboarding i18n + a11y | **Fait** (b27266c, 2026-12-08) |
 
 ---
 
@@ -103,9 +105,11 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 1. Propriétaire : P0 paiement.
 2. Si demande : vérifier alignement prompts AI (lecture seule) ou typecheck.
 3. Ne pas refactorer les gros écrans sans besoin mesurable.
+4. Continuer polish a11y/i18n ciblé si besoin (AuthScreen, etc.).
 
 ---
 
 ## 9. Historique
 
+- **2026-12-08** : HEAD = b27266c (onboarding i18n + a11y). Mémoire orchestration mise à jour. Aucun refactor applicatif.
 - **2026-12-07** : ORCHESTRATION créée ; audit architecture ; ARCHITECTURE_DECISIONS.md ajouté. Aucun refactor applicatif.
