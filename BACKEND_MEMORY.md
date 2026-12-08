@@ -177,3 +177,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin.
 - [Automatisation frontend] CTA empty state Tickets my_tickets : bouton « Découvrir des événements » (t('tickets','emptyMyAction')) → navigate('/explore') (commit 925fbcde). Incident placeholder temporaire restauré immédiatement via API. Aucune action backend. Explorer par catégories non touché.
 - [Backend] Unique claim_token + CHECK non-vide + CHECK free price_paid=0 (migration 20261207120000). Le front doit générer des claim_token uniques non vides et respecter price_paid=0 pour les billets free. Aucune action frontend urgente.
+
+## 2026-12-08 — Note pour automatisations
+- [Automatisation frontend] OnboardingScreen localisé + polish a11y (cibles ≥44px + focus-visible) sur FRONTEND-iA. Clés demo* ajoutées dans onboarding.json FR/EN. Aucune action backend.
+- [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin. Explorer par catégories non touché.

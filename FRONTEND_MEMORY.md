@@ -809,3 +809,29 @@ Amélioration significative de l'écran profil utilisateur public : suppression 
 
 ## Incidents
 - 2026-12-07 : import ToastData accidentellement retiré lors de l'ajout de constante. Corrigé immédiatement dans le commit suivant. Aucune troncature.
+
+## 2026-12-08 — Localisation complète + polish a11y OnboardingScreen (P2)
+
+### Objectif
+Amélioration significative de l'écran d'onboarding : suppression des derniers hardcodes FR dans les slides de démo (titres, prix, billet, paiements), cohérence i18n FR/EN, et cibles tactiles ≥44px + focus-visible sur les contrôles principaux (retour, passer, sélection pays/genres, follow, CTA). Visible pour les nouveaux utilisateurs sur mobile d'entrée de gamme et navigation clavier.
+
+### Changements
+- `src/locales/fr/onboarding.json` et `en/onboarding.json` : ajout de clés demo* (concert alt/type/title/venue/price, ticket label, payments T-Money/Moov/Wave/Orange).
+- `src/screens/OnboardingScreen.tsx` : remplacement des chaînes en dur par `t('onboarding', ...)` ; boutons retour/skip/pays/genres/follow/CTA passés en `min-h-[44px]` (ou min-w) + ring focus-visible ; focus offset adapté dark mode.
+- Aucun changement de logique métier, backend, Explorer par catégorie, ou dépendances. Données artistes démo conservées (noms propres).
+
+### Vérifications
+- Tailles : OnboardingScreen 21562 → 22700 o (~+5 %, voulu) ; FR onboarding ~2017 → 2399 o ; EN similaire. Augmentation voulue.
+- Relecture distante à confirmer après commit.
+- Édition via clone local + git push (évite connecteur).
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, test changement de langue, rendu 320px, navigation clavier complète.
+
+### Prochaine étape
+- Continuer polish a11y/i18n sur ForgotPasswordScreen ou OtpScreen si hardcodes restants.
+- Ou empty states supplémentaires.
+- QA manuelle de l'onboarding en FR/EN, dark mode, 320–414px.
+
+## Incidents
+- Aucun cette session. Édition locale propre.

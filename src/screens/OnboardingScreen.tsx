@@ -133,7 +133,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
           <button
             type="button"
             onClick={handlePrev}
-            className="w-10 h-10 rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-md flex items-center justify-center text-gray-700 dark:text-white shadow-xs active:scale-90 transition-transform"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-white/80 dark:bg-white/10 backdrop-blur-md flex items-center justify-center text-gray-700 dark:text-white shadow-xs active:scale-90 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0E0C17]"
             aria-label={t('onboarding', 'previousStep')}
           >
             <ChevronLeft className="w-5 h-5" />
@@ -150,7 +150,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
         <button
           type="button"
           onClick={onComplete}
-          className="px-4 py-2 rounded-full bg-white/70 dark:bg-white/10 backdrop-blur-md text-xs font-bold text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white active:scale-95 transition-all shadow-xs"
+          className="inline-flex min-h-[44px] items-center px-4 py-2 rounded-full bg-white/70 dark:bg-white/10 backdrop-blur-md text-xs font-bold text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white active:scale-95 transition-all shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0E0C17]"
         >
           {t('onboarding', 'skip')}
         </button>
@@ -163,7 +163,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
               <div className="relative h-44 rounded-[1.6rem] overflow-hidden bg-gradient-to-tr from-[#6600FF] to-[#A855F7] mb-4">
                 <img
                   src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&auto=format&fit=crop&q=80"
-                  alt="Concert Live"
+                  alt={t('onboarding', 'demoConcertAlt')}
                   className="w-full h-full object-cover mix-blend-overlay opacity-85"
                 />
                 <div className="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-extrabold">
@@ -171,14 +171,14 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
                   <span>{t('onboarding', 'live')}</span>
                 </div>
                 <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#17131D] text-[11px] font-black shadow-xs">
-                  5 000 FCFA
+                  {t('onboarding', 'demoPrice')}
                 </div>
                 <div className="absolute bottom-3 left-3 right-3 text-white">
                   <p className="text-xs font-bold text-yellow-300 uppercase tracking-wider">
-                    Concert Géant
+                    {t('onboarding', 'demoConcertType')}
                   </p>
                   <p className="text-lg font-black leading-tight drop-shadow-sm">
-                    Lomé Afro Fusion Festival 2026
+                    {t('onboarding', 'demoConcertTitle')}
                   </p>
                 </div>
               </div>
@@ -186,7 +186,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400">
                   <MapPin className="w-4 h-4 text-[#6600FF]" />
-                  <span>Palais des Congrès · Lomé</span>
+                  <span>{t('onboarding', 'demoVenue')}</span>
                 </div>
                 <div className="flex items-center gap-1 text-[#6600FF] font-bold text-xs">
                   <Volume2 className="w-4 h-4 animate-pulse" />
@@ -211,7 +211,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
                     <span className="text-[10px] uppercase font-black text-[#10B981] tracking-wider block">
                       {t('onboarding', 'verifiedPass')}
                     </span>
-                    <span className="text-sm font-extrabold text-[#17131D] dark:text-white">Billet Standard #TG-942</span>
+                    <span className="text-sm font-extrabold text-[#17131D] dark:text-white">{t('onboarding', 'demoTicketLabel')}</span>
                   </div>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 dark:bg-white/10 text-xs font-bold text-emerald-600 dark:text-green-300">
@@ -237,16 +237,16 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-yellow-300 text-[11px] font-bold">
-                    T-Money
+                    {t('onboarding', 'paymentTmoney')}
                   </span>
                   <span className="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[11px] font-bold">
-                    Moov Money
+                    {t('onboarding', 'paymentMoov')}
                   </span>
                   <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[11px] font-bold">
-                    Wave
+                    {t('onboarding', 'paymentWave')}
                   </span>
                   <span className="px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-700 dark:text-orange-300 text-[11px] font-bold">
-                    Orange Money
+                    {t('onboarding', 'paymentOrange')}
                   </span>
                 </div>
               </div>
@@ -324,7 +324,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
               <button
                 type="button"
                 onClick={() => toggleFollowArtist(activeArtist.id)}
-                className={`w-full py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+                className={`w-full min-h-[44px] py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2 ${
                   isArtistFollowed
                     ? 'bg-gradient-to-r from-[#EC4899] to-[#F43F5E] text-white shadow-md shadow-[#EC4899]/30'
                     : 'bg-[#EC4899]/10 text-[#EC4899] hover:bg-[#EC4899]/20'
@@ -373,7 +373,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
                       key={country.code}
                       type="button"
                       onClick={() => setSelectedCountry(country.code)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-bold border ${
+                      className={`inline-flex min-h-[44px] items-center px-3 py-2 rounded-full text-xs font-bold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829] ${
                         selectedCountry === country.code
                           ? 'bg-[#6600FF] text-white border-[#6600FF]'
                           : 'bg-gray-50 dark:bg-white/5 text-gray-700 dark:text-gray-300 border-black/[0.06]'
@@ -397,7 +397,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
                         key={cat.value}
                         type="button"
                         onClick={() => toggleGenre(cat.value)}
-                        className={`w-full py-2.5 px-2 rounded-2xl text-xs font-extrabold text-center transition-all flex items-center justify-center border ${
+                        className={`w-full min-h-[44px] py-2.5 px-2 rounded-2xl text-xs font-extrabold text-center transition-all flex items-center justify-center border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829] ${
                           isSelected
                             ? 'bg-[#6600FF] border-[#6600FF] text-white shadow-sm ring-1 ring-[#6600FF]/30'
                             : 'bg-gray-50 dark:bg-white/5 border-black/[0.06] dark:border-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10'
@@ -455,7 +455,7 @@ export function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
         <button
           type="button"
           onClick={handleNext}
-          className="w-full py-4 rounded-full bg-[#6600FF] hover:bg-[#5800DC] active:scale-[0.98] text-white font-black text-base flex items-center justify-center gap-2 shadow-[0_12px_30px_rgba(102,0,255,0.35)] transition-all"
+          className="w-full min-h-[48px] py-4 rounded-full bg-[#6600FF] hover:bg-[#5800DC] active:scale-[0.98] text-white font-black text-base flex items-center justify-center gap-2 shadow-[0_12px_30px_rgba(102,0,255,0.35)] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#6600FF]"
         >
           <span>
             {currentStep < ONBOARDING_SLIDES.length - 1

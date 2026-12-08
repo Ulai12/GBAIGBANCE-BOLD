@@ -45,5 +45,15 @@
   "presaleTicket": "Billet prévente · {name}",
   "yourCountry": "Votre pays principal :",
   "yourAmbiances": "Vos ambiances préférées :",
-  "soonNotice": "Bientôt disponible dans votre pays."
+  "soonNotice": "Bientôt disponible dans votre pays.",
+  "demoConcertAlt": "Concert en direct",
+  "demoConcertType": "Concert Géant",
+  "demoConcertTitle": "Lomé Afro Fusion Festival 2026",
+  "demoVenue": "Palais des Congrès · Lomé",
+  "demoTicketLabel": "Billet Standard #TG-942",
+  "demoPrice": "5 000 FCFA",
+  "paymentTmoney": "T-Money",
+  "paymentMoov": "Moov Money",
+  "paymentWave": "Wave",
+  "paymentOrange": "Orange Money"
 }
