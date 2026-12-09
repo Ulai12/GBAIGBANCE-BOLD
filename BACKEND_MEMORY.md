@@ -186,3 +186,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] OnboardingScreen localisé + polish a11y (cibles ≥44px + focus-visible) sur FRONTEND-iA. Clés demo* ajoutées dans onboarding.json FR/EN. Aucune action backend.
 - [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin. Explorer par catégories non touché.
 - [Backend] CHECK cohérence frais paiements (migration 20261208120000). Le front/RPC doit envoyer des montants cohérents avec fee_payer. Aucune action frontend urgente.
+
+## 2026-12-09 — Note pour automatisations
+- [Automatisation frontend] Polish a11y + dark mode sur ForgotPasswordScreen et OtpScreen (cibles ≥44px + focus-visible + dark text). Aucune action backend.
+- [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin. Explorer par catégories non touché.

@@ -835,3 +835,37 @@ Amélioration significative de l'écran d'onboarding : suppression des derniers 
 
 ## Incidents
 - Aucun cette session. Édition locale propre.
+
+## 2026-12-09 — Polish a11y + dark mode sur ForgotPasswordScreen et OtpScreen (P2)
+
+### Objectif
+Amélioration significative de l'accessibilité et de la cohérence visuelle du parcours de récupération de compte (mot de passe oublié + vérification OTP). Cibles tactiles ≥44px, focus-visible clair pour navigation clavier, et support dark mode sur les titres et textes. Visible pour les utilisateurs sur mobile d'entrée de gamme (Android) et en mode sombre.
+
+### Changements
+- `src/screens/ForgotPasswordScreen.tsx` : 
+  - Input email : min-h-[44px], focus-visible ring + offset adapté dark, autoComplete=email, dark:text-white.
+  - Titres h1/h2 : dark:text-white.
+  - Message d'erreur : role="alert".
+  - Structure form reformattée pour lisibilité (pas de changement de logique).
+- `src/screens/OtpScreen.tsx` :
+  - Inputs OTP : min-w/min-h ≥44px, focus-visible ring + offset dark, dark:text-white.
+  - Bouton « Renvoyer le code » : min-h/min-w-[44px], focus-visible, type="button".
+  - Titres et sous-titres : classes dark mode.
+  - Gap responsive (gap-2 sm:gap-3) pour petits écrans.
+- Aucun changement de logique métier, backend, Explorer par catégorie, ou dépendances. i18n déjà en place (t('auth',...)).
+
+### Vérifications
+- Tailles : ForgotPassword 2852 → 3644 o (~+28 %, voulu : formatage + classes) ; Otp 2337 → 3249 o (~+39 %, voulu). Augmentation justifiée par a11y/dark.
+- Édition via clone local + git push (évite connecteur).
+- Relecture distante à confirmer après commit.
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, test changement de langue, rendu 320px, navigation clavier complète, dark mode live.
+
+### Prochaine étape
+- Continuer polish a11y/i18n sur AuthScreen si hardcodes ou cibles manquants.
+- Ou empty states supplémentaires.
+- QA manuelle du flux mot de passe oublié / OTP en FR/EN, dark mode, 320–414px.
+
+## Incidents
+- Aucun cette session. Édition locale propre.
