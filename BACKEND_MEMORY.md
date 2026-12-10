@@ -4,33 +4,34 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité programme / sponsors / liens live — CHECK non-vides + cohérence dates.
+Intégrité notifications — CHECK body non vide si présent.
 
 ## Objectif
-Empêcher des entrées de programme, sponsors ou liens live avec textes vides ou dates incohérentes (end_time < start_time).
+Empêcher des notifications avec un body (corps) vide (chaîne blanche) tout en autorisant NULL (body optionnel).
 
 ## Progression
-- Vérification : 0 ligne dans event_schedule, event_sponsors, event_live_links.
-- Migration 20261209120000_enforce_schedule_sponsors_links_integrity créée, appliquée et versionnée.
-- Contraintes confirmées en base (title/day/stage non vides, end >= start, sponsor name, url/platform non vides).
+- Vérification : 0 ligne avec body non-null et trim vide dans notifications.
+- Migration 20261210120000_enforce_notification_body_not_empty créée, appliquée et versionnée.
+- Contrainte notifications_body_not_empty confirmée en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261209120000_enforce_schedule_sponsors_links_integrity.sql
+- supabase/migrations/20261210120000_enforce_notification_body_not_empty.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-09 — CHECK non-vides + end_after_start sur event_schedule, name sponsors, url/platform live_links.
+2026-12-10 — CHECK body IS NULL OR length(TRIM(body)) > 0 sur notifications.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
 - Confirmer proxy Vercel AI et secret PAYMENT_WEBHOOK_SECRET.
 - Décider si profiles doit avoir des compteurs (A VALIDER).
 - pg_net ne supporte pas SET SCHEMA (warning advisor restant).
+- Continuer audit domaine notifications / questions si besoin.
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes event_schedule_*_not_empty, end_after_start, sponsors_name_not_empty, live_links_*_not_empty présentes. OK.
-- Fichier migration distant vérifié (contenu complet, taille 1422 o, pas de troncature). OK.
+- Contrainte notifications_body_not_empty présente. OK.
+- Fichier migration distant vérifié (contenu complet, taille 390 o, pas de troncature). OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -42,7 +43,7 @@ Empêcher des entrées de programme, sponsors ou liens live avec textes vides ou
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -53,6 +54,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261210120000_enforce_notification_body_not_empty (appliquée 2026-12-10)
 - 20261209120000_enforce_schedule_sponsors_links_integrity (appliquée 2026-12-09)
 - 20261208120000_enforce_payment_fee_consistency (appliquée 2026-12-08)
 - 20261207120000_enforce_claim_token_and_free_ticket_integrity (appliquée 2026-12-07)
@@ -91,6 +93,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-10 : CHECK body non vide si présent sur notifications.
 - 2026-12-09 : CHECK non-vides + end_time >= start_time sur event_schedule, name sponsors, url/platform live_links.
 - 2026-12-08 : CHECK cohérence frais paiements (fee_payer vs amount_charged / organizer_payout).
 - 2026-12-07 : Unique claim_token (index partiel) + CHECK non-vide + CHECK free tickets price_paid=0.
@@ -124,7 +127,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Commentaires : body non vide (trim).
 - Signalements : reason non vide (trim) ; un seul signalement par utilisateur et par événement (UNIQUE). Le front doit gérer l'erreur de doublon.
 - Questions : question non vide (trim) ; answer non vide si renseignée.
-- Notifications : title non vide (trim).
+- Notifications : title non vide (trim) ; body non vide si présent (ou NULL).
 - Artistes / Organisations / Profils : name non vide (trim).
 - Billets : claim_token unique (index partiel) et non vide si présent ; type free ⇒ price_paid = 0. Le front doit générer des tokens uniques non vides et respecter le prix 0 pour free.
 - Paiements : cohérence frais enforced (fee_payer buyer ⇒ charged = face + platform_fee ; organizer ⇒ charged = face et payout = max(face - platform_fee, 0)). Le front / RPC doit envoyer des montants cohérents.
@@ -147,7 +150,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Commentaires : body non vide.
 - [Automatisation frontend] Signalements : reason non vide ; gérer l'erreur si l'utilisateur a déjà signalé l'événement.
 - [Automatisation frontend] Questions : question non vide (trim) ; answer non vide si fournie.
-- [Automatisation frontend] Notifications : title non vide.
+- [Automatisation frontend] Notifications : title non vide ; body non vide si fourni (ou omettre pour NULL).
 - [Automatisation frontend] Noms d'artistes, organisations et profils : non vides (trim).
 - [Automatisation frontend] claim_token : unique et non vide ; billets free : price_paid = 0.
 - [Automatisation frontend / RPC] Paiements : respecter la cohérence fee_payer (buyer paie face+platform, organizer reçoit face-platform).
@@ -155,51 +158,6 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Sponsors : name non vide.
 - [Automatisation frontend] Liens live : url et platform non vides.
 
-## 2026-12-03 — Note pour automatisations
-- [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f320d09e) : feedback live E.164 sur WhatsApp + filtre entier sur prix. Aucune action backend.
-- [Automatisation frontend] Incident placeholder temporaire sur le wizard — restauré via gh api. Continuer à préférer gh api pour fichiers >25ko.
-- [Backend] CHECK quantités billets/inventaire appliquées (matin).
-- [Backend] CHECK fenêtre vente options + free price = 0 + refund amount ≥ 0 appliquées (après-midi).
-- [Backend] CHECK price_min ≤ price_max + label option non vide + body commentaire non vide (soir).
-
-## 2026-12-04 — Note pour automatisations
-- [Automatisation frontend] CreateEventWizardScreen mis à jour (commit f97a034d) : messages de validation localisés (E.164, dates, billets, URLs, capacité) + feedback live sur dateOrder et E.164. Aucune action backend.
-- [Automatisation frontend] Incident placeholder temporaire sur events.json — restauré via gh api. Continuer à préférer gh api pour fichiers >25ko.
-- [Backend] CHECK reason signalement non vide + UNIQUE (event_id, reporter_id) sur event_reports (commit migration fb1a8e3). Le front doit gérer le cas doublon.
-- [Automatisation frontend] Polish a11y AISettingsScreen finalisé (commit b4f647f9) : cibles ≥44px + focus-visible sur input clé API, lien externe et range température. Aucune action backend.
-- [Automatisation frontend] Prochaine étape côté front : localisation des hardcodes de AISettingsScreen.
-
-## 2026-12-05 — Note pour automatisations
-- [Automatisation frontend] CreateEventWizardScreen i18n finalisé (commit 9eb76ec) : tous les toasts/erreurs de validation (géoloc, galerie, titres, dates, programme, succès partiel) utilisent désormais t(). Aucune action backend.
-- [Automatisation frontend] Continuer polish a11y wizard si besoin.
-- [Backend] CHECK non-vide (trim) sur champs texte clés (events.title, questions, notifications.title, noms artistes/orgs/profils). Le front doit envoyer des valeurs non vides après trim.
-- [Automatisation frontend] Localisation AISettingsScreen complétée (domaine aiSettings, commits 882943a/e13faa6/1f03c34/569ef9c). Aucune action backend.
-- [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin.
-
-## 2026-12-06 — Note pour automatisations
-- [Automatisation frontend] Polish a11y cibles ≥44px + focus-visible sur ArtistDetailScreen et OrganizerDetailScreen (commit 809865f). Aucune action backend.
-- [Automatisation frontend] Incident placeholder temporaire via connecteur — restauré via git local. Continuer à préférer clone + push ou gh api pour fichiers moyens/gros.
-- [Automatisation frontend] CTA empty state Favorites events (hors recherche) : bouton « Découvrir des événements » (t('events','favorites.explore')) → navigate('/explore') (commit 75429c4). Aucune action backend.
-- [Automatisation frontend] Incident placeholder temporaire via connecteur sur FavoritesScreen.tsx — restauré immédiatement via git local. Continuer à préférer clone + push ou gh api pour fichiers moyens/gros.
-- [Automatisation frontend] Explorer par catégories non modifié (déjà parfait).
-- [Backend] CHECK currency = 'XOF' sur events/tickets/payments/ticket_refunds (migration 20261206120000, commit 3a0b463). Le front doit envoyer currency = 'XOF' ou omettre le champ (default). Aucune action frontend urgente.
-
-## 2026-12-07 — Note pour automatisations
-- [Automatisation frontend] Localisation + polish a11y UserProfileScreen (commits cd97326, f5e94d1) : hardcodes remplacés par t(), cibles ≥44px + focus-visible. Aucune action backend.
-- [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin.
-- [Automatisation frontend] CTA empty state Tickets my_tickets : bouton « Découvrir des événements » (t('tickets','emptyMyAction')) → navigate('/explore') (commit 925fbcde). Incident placeholder temporaire restauré immédiatement via API. Aucune action backend. Explorer par catégories non touché.
-- [Backend] Unique claim_token + CHECK non-vide + CHECK free price_paid=0 (migration 20261207120000). Le front doit générer des claim_token uniques non vides et respecter price_paid=0 pour les billets free. Aucune action frontend urgente.
-
-## 2026-12-08 — Note pour automatisations
-- [Automatisation frontend] OnboardingScreen localisé + polish a11y (cibles ≥44px + focus-visible) sur FRONTEND-iA. Clés demo* ajoutées dans onboarding.json FR/EN. Aucune action backend.
-- [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin. Explorer par catégories non touché.
-- [Backend] CHECK cohérence frais paiements (migration 20261208120000). Le front/RPC doit envoyer des montants cohérents avec fee_payer. Aucune action frontend urgente.
-
-## 2026-12-09 — Note pour automatisations
-- [Automatisation frontend] Polish a11y + dark mode sur ForgotPasswordScreen et OtpScreen (cibles ≥44px + focus-visible + dark text). Aucune action backend.
-- [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin. Explorer par catégories non touché.
-- [Backend] CHECK non-vides + dates cohérentes sur programme (event_schedule), name sponsors, url/platform live_links (migration 20261209120000). Le front doit envoyer des valeurs non vides et end_time >= start_time. Aucune action frontend urgente.
-
 ## 2026-12-10 — Note pour automatisations
-- [Automatisation frontend] Localisation + polish a11y partielle du formulaire EditEventScreen (labels titre/lieu/adresse/catégorie + min-h44/focus-visible sur inputs principaux). Commit 899509f sur FRONTEND-iA. Aucune action backend.
-- [Automatisation frontend] Continuer localisation des hardcodes restants dans EditEventScreen si besoin. Explorer par catégories non touché.
+- [Backend] CHECK body non vide si présent sur notifications (migration 20261210120000). Le front doit envoyer un body non vide ou NULL. Aucune action frontend urgente.
+- [Automatisation frontend] Continuer localisation EditEventScreen si besoin. Explorer par catégories non touché.
