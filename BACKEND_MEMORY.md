@@ -4,34 +4,33 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité notifications — CHECK body non vide si présent.
+Intégrité réactions (emoji) + badges de présence — CHECK non-vides.
 
 ## Objectif
-Empêcher des notifications avec un body (corps) vide (chaîne blanche) tout en autorisant NULL (body optionnel).
+Empêcher des réactions avec emoji vide et des badges de présence avec nom/icône/type de challenge vides.
 
 ## Progression
-- Vérification : 0 ligne avec body non-null et trim vide dans notifications.
-- Migration 20261210120000_enforce_notification_body_not_empty créée, appliquée et versionnée.
-- Contrainte notifications_body_not_empty confirmée en base.
+- Vérification : 0 ligne dans event_reactions, comment_reactions, event_presence_badges.
+- Migration 20261210130000_enforce_reactions_and_badges_integrity créée, appliquée et versionnée.
+- Contraintes confirmées en base (emoji non vide, badge_name/icon/challenge_type non vides).
 
 ## Fichiers concernés
-- supabase/migrations/20261210120000_enforce_notification_body_not_empty.sql
+- supabase/migrations/20261210130000_enforce_reactions_and_badges_integrity.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-10 — CHECK body IS NULL OR length(TRIM(body)) > 0 sur notifications.
+2026-12-10 (PM) — CHECK non-vides sur emoji (event_reactions, comment_reactions) et badge_name / badge_icon / challenge_type (event_presence_badges).
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
 - Confirmer proxy Vercel AI et secret PAYMENT_WEBHOOK_SECRET.
 - Décider si profiles doit avoir des compteurs (A VALIDER).
 - pg_net ne supporte pas SET SCHEMA (warning advisor restant).
-- Continuer audit domaine notifications / questions si besoin.
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contrainte notifications_body_not_empty présente. OK.
-- Fichier migration distant vérifié (contenu complet, taille 390 o, pas de troncature). OK.
+- Contraintes event_reactions_emoji_not_empty, comment_reactions_emoji_not_empty, event_presence_badges_*_not_empty présentes. OK.
+- Fichier migration distant vérifié (contenu complet, taille 1477 o, pas de troncature). OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -43,7 +42,7 @@ Empêcher des notifications avec un body (corps) vide (chaîne blanche) tout en 
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, réactions emoji non vide, badges présence name/icon/challenge_type non vides, RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -54,6 +53,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261210130000_enforce_reactions_and_badges_integrity (appliquée 2026-12-10)
 - 20261210120000_enforce_notification_body_not_empty (appliquée 2026-12-10)
 - 20261209120000_enforce_schedule_sponsors_links_integrity (appliquée 2026-12-09)
 - 20261208120000_enforce_payment_fee_consistency (appliquée 2026-12-08)
@@ -93,7 +93,8 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
-- 2026-12-10 : CHECK body non vide si présent sur notifications.
+- 2026-12-10 (PM) : CHECK emoji non vide sur event_reactions + comment_reactions ; badge_name / badge_icon / challenge_type non vides sur event_presence_badges.
+- 2026-12-10 (AM) : CHECK body non vide si présent sur notifications.
 - 2026-12-09 : CHECK non-vides + end_time >= start_time sur event_schedule, name sponsors, url/platform live_links.
 - 2026-12-08 : CHECK cohérence frais paiements (fee_payer vs amount_charged / organizer_payout).
 - 2026-12-07 : Unique claim_token (index partiel) + CHECK non-vide + CHECK free tickets price_paid=0.
@@ -134,6 +135,8 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Programme : title, day_label, stage_name non vides (trim) ; end_time >= start_time si renseigné.
 - Sponsors : name non vide (trim).
 - Liens live : url et platform non vides (trim).
+- Réactions (event + comment) : emoji non vide (trim).
+- Badges de présence : badge_name, badge_icon, challenge_type non vides (trim).
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -157,7 +160,10 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Programme : title/day_label/stage_name non vides ; end_time >= start_time.
 - [Automatisation frontend] Sponsors : name non vide.
 - [Automatisation frontend] Liens live : url et platform non vides.
+- [Automatisation frontend] Réactions : emoji non vide.
+- [Automatisation frontend] Badges de présence : badge_name, badge_icon et challenge_type non vides.
 
 ## 2026-12-10 — Note pour automatisations
 - [Backend] CHECK body non vide si présent sur notifications (migration 20261210120000). Le front doit envoyer un body non vide ou NULL. Aucune action frontend urgente.
+- [Backend] CHECK emoji non vide sur event_reactions et comment_reactions + badge_name/icon/challenge_type non vides sur event_presence_badges (migration 20261210130000). Le front doit envoyer des valeurs non vides pour ces champs.
 - [Automatisation frontend] Continuer localisation EditEventScreen si besoin. Explorer par catégories non touché.
