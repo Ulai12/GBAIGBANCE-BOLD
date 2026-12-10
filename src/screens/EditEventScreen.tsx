@@ -177,7 +177,7 @@ function getYouTubeId(url: string): string | null {
 }
 
 export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEventScreenProps) {
-  const { user } = useApp();
+  const { user, t } = useApp();
   const [activeTab, setActiveTab] = useState<Tab>('infos');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -857,14 +857,14 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             {/* Title */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
-                Titre de l'événement *
+                {t('events', 'edit.titleLabel')}
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ex: Lomé Afro-Beats Fest 2026"
-                className="w-full px-4 py-3.5 bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl text-sm font-bold text-[#17131D] dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6600FF]/40 shadow-xs"
+                placeholder={t('events', 'edit.titlePlaceholder')}
+                className="min-h-[44px] w-full px-4 py-3.5 bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl text-sm font-bold text-[#17131D] dark:text-white placeholder-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829] shadow-xs"
               />
             </div>
 
@@ -872,7 +872,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             <div className="space-y-3">
               <div>
                 <p id="edit-main-category" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  Catégorie principale *
+                  {t('events', 'edit.mainCategoryLabel')}
                 </p>
                 <div
                   role="radiogroup"
@@ -994,7 +994,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Décrivez le déroulement, les têtes d'affiche, le dress code, les commodités..."
+                placeholder="{t('events', 'edit.descriptionPlaceholder')}"
                 rows={5}
                 className="w-full px-4 py-3.5 bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl text-sm text-[#17131D] dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6600FF]/40 shadow-xs leading-relaxed"
               />
@@ -1008,7 +1008,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             {/* Location Name */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
-                Nom du lieu *
+                {t('events', 'edit.locationNameLabel')}
               </label>
               <div className="relative">
                 <MapPin className="w-4 h-4 text-[#6600FF] absolute left-4 top-1/2 -translate-y-1/2" />
@@ -1016,8 +1016,8 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                   type="text"
                   value={locationName}
                   onChange={(e) => setLocationName(e.target.value)}
-                  placeholder="Ex: Palais des Congrès de Lomé"
-                  className="w-full pl-11 pr-4 py-3.5 bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl text-sm font-semibold text-[#17131D] dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6600FF]/40 shadow-xs"
+                  placeholder={t('events', 'edit.locationNamePlaceholder')}
+                  className="min-h-[44px] w-full pl-11 pr-4 py-3.5 bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl text-sm font-semibold text-[#17131D] dark:text-white placeholder-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829] shadow-xs"
                 />
               </div>
             </div>
@@ -1025,13 +1025,13 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             {/* Location Address */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
-                Adresse précise & repère
+                {t('events', 'edit.locationAddressLabel')}
               </label>
               <input
                 type="text"
                 value={locationAddress}
                 onChange={(e) => setLocationAddress(e.target.value)}
-                placeholder="Ex: Boulevard de la Marina, en face du Ministère"
+                placeholder={t('events', 'edit.locationAddressPlaceholder')}
                 className="w-full px-4 py-3.5 bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl text-sm text-[#17131D] dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6600FF]/40 shadow-xs"
               />
             </div>
@@ -1040,7 +1040,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
-                  Ville
+                  {t('events', 'edit.cityLabel')}
                 </label>
                 <select
                   value={city}
