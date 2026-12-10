@@ -869,3 +869,31 @@ Amélioration significative de l'accessibilité et de la cohérence visuelle du 
 
 ## Incidents
 - Aucun cette session. Édition locale propre.
+
+## 2026-12-10 — Localisation + polish a11y du formulaire d'édition (EditEventScreen) (P1)
+
+### Objectif
+Amélioration significative de la cohérence i18n et de l'accessibilité du parcours d'édition d'événement pour les organisateurs. Les labels et placeholders principaux (titre, lieu, adresse, catégorie, ville) sont désormais localisés (FR/EN), et les inputs clés ont des cibles ≥44px + focus-visible clair. Visible lors du switch de langue et pour la navigation clavier/mobile.
+
+### Changements
+- `src/screens/EditEventScreen.tsx` : 
+  - Destructuring `t` depuis useApp.
+  - Remplacement des hardcodes par t('events', 'edit.*') pour titleLabel, placeholders titre/lieu/adresse, mainCategory, city.
+  - Inputs titre et nom du lieu : min-h-[44px] + focus-visible:ring-2 + ring-offset dark.
+- `src/locales/fr/events.json` et `en/events.json` : ajout de la section "edit" avec les clés correspondantes (compact JSON).
+
+### Vérifications
+- Tailles : EditEventScreen 76519 → 76780 o (+0,3 %, voulu). FR events.json augmenté de ~500 o par les clés (compact, pas de reformat total).
+- Relecture distante : commit 899509f sur FRONTEND-iA, clés présentes (edit.titleLabel), fichier complet, pas de troncature.
+- Édition via clone local + git push (évite connecteur).
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, test switch FR/EN sur le formulaire d'édition, rendu 320px, navigation clavier complète.
+
+### Prochaine étape
+- Continuer localisation progressive des autres labels/placeholders dans EditEventScreen (description, billets, etc.).
+- Ou polish a11y sur d'autres formulaires restants.
+- QA manuelle du flux édition en FR/EN, dark mode, 320–414px.
+
+## Incidents
+- Aucun cette session. Édition locale propre.

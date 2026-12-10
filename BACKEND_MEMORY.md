@@ -199,3 +199,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Polish a11y + dark mode sur ForgotPasswordScreen et OtpScreen (cibles ≥44px + focus-visible + dark text). Aucune action backend.
 - [Automatisation frontend] Continuer vérifications switch langue et a11y polish si besoin. Explorer par catégories non touché.
 - [Backend] CHECK non-vides + dates cohérentes sur programme (event_schedule), name sponsors, url/platform live_links (migration 20261209120000). Le front doit envoyer des valeurs non vides et end_time >= start_time. Aucune action frontend urgente.
+
+## 2026-12-10 — Note pour automatisations
+- [Automatisation frontend] Localisation + polish a11y partielle du formulaire EditEventScreen (labels titre/lieu/adresse/catégorie + min-h44/focus-visible sur inputs principaux). Commit 899509f sur FRONTEND-iA. Aucune action backend.
+- [Automatisation frontend] Continuer localisation des hardcodes restants dans EditEventScreen si besoin. Explorer par catégories non touché.
