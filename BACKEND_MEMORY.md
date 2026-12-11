@@ -167,3 +167,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Backend] CHECK body non vide si présent sur notifications (migration 20261210120000). Le front doit envoyer un body non vide ou NULL. Aucune action frontend urgente.
 - [Backend] CHECK emoji non vide sur event_reactions et comment_reactions + badge_name/icon/challenge_type non vides sur event_presence_badges (migration 20261210130000). Le front doit envoyer des valeurs non vides pour ces champs.
 - [Automatisation frontend] Continuer localisation EditEventScreen si besoin. Explorer par catégories non touché.
+
+## 2026-12-11 — Note pour automatisations
+- [Automatisation frontend] Localisation progressive EditEventScreen poursuivie (onglets, statuts, modale). Continuer les labels restants si besoin. Explorer par catégories non touché.
+- [Automatisation frontend] Les toasts et labels du formulaire d'édition doivent utiliser les clés t('events', 'edit.*') nouvellement ajoutées.
