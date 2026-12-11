@@ -418,7 +418,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
 
   const handleAddArtistCollab = (artist: Artist) => {
     if (existingCollabs.some((c) => c.user_id === artist.id) || newCollabs.some((c) => c.user_id === artist.id)) {
-      onToast({ message: 'Artiste déjà associé', type: 'info' });
+      onToast({ message: t('events', 'edit.toasts.artistAlreadyAdded'), type: 'info' });
       return;
     }
     setNewCollabs((prev) => [
@@ -434,9 +434,9 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
     try {
       await removeCollaborator(collabId);
       setExistingCollabs((prev) => prev.filter((c) => c.id !== collabId));
-      onToast({ message: 'Collaborateur retiré', type: 'info' });
+      onToast({ message: t('events', 'edit.toasts.collabRemoved'), type: 'info' });
     } catch {
-      onToast({ message: 'Impossible de retirer le collaborateur', type: 'error' });
+      onToast({ message: t('events', 'edit.toasts.collabRemoveFailed'), type: 'error' });
     }
   };
 
@@ -464,7 +464,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
       return;
     }
     if (tickets.length <= 1) {
-      onToast({ message: 'Il faut au moins un pass pour l’événement', type: 'error' });
+      onToast({ message: t('events', 'edit.toasts.atLeastOneTicket'), type: 'error' });
       return;
     }
     setTickets((prev) => prev.filter((_, i) => i !== index));
@@ -823,17 +823,17 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
         {/* Segmented iOS Tabs */}
         <div className="flex gap-1 p-1 bg-black/[0.04] dark:bg-white/[0.06] rounded-2xl overflow-x-auto no-scrollbar border border-black/[0.04] dark:border-white/[0.06]">
           {[
-            { id: 'infos' as Tab, label: 'Infos générales' },
-            { id: 'location_dates' as Tab, label: 'Lieu & Dates' },
-            { id: 'media' as Tab, label: 'Médias & Teaser' },
-            { id: 'tickets' as Tab, label: 'Pass & Billets' },
-            { id: 'collabs' as Tab, label: 'Artistes invités' },
+            { id: 'infos' as Tab, label: t('events', 'edit.tabs.infos') },
+            { id: 'location_dates' as Tab, label: t('events', 'edit.tabs.locationDates') },
+            { id: 'media' as Tab, label: t('events', 'edit.tabs.media') },
+            { id: 'tickets' as Tab, label: t('events', 'edit.tabs.tickets') },
+            { id: 'collabs' as Tab, label: t('events', 'edit.tabs.collabs') },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829] ${
                 activeTab === tab.id
                   ? 'bg-white dark:bg-[#6600FF] text-[#17131D] dark:text-white shadow-xs'
                   : 'text-gray-500 dark:text-gray-400 hover:text-gray-900'
@@ -953,10 +953,10 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
-                  { id: 'published', label: 'Publié', desc: 'En ligne & réservable' },
-                  { id: 'paused', label: 'En pause', desc: 'Ventes suspendues' },
-                  { id: 'completed', label: 'Terminé', desc: 'Événement achevé' },
-                  { id: 'cancelled', label: 'Annulé', desc: 'Signalé annulé' },
+                  { id: 'published', label: t('events', 'edit.status.published'), desc: t('events', 'edit.status.publishedDesc') },
+                  { id: 'paused', label: t('events', 'edit.status.paused'), desc: t('events', 'edit.status.pausedDesc') },
+                  { id: 'completed', label: t('events', 'edit.status.completed'), desc: t('events', 'edit.status.completedDesc') },
+                  { id: 'cancelled', label: t('events', 'edit.status.cancelled'), desc: t('events', 'edit.status.cancelledDesc') },
                 ].map((st) => {
                   const isSelected = status === st.id;
                   return (
@@ -1694,7 +1694,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                 disabled={deleting}
                 className="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 shadow-sm active:scale-95 cursor-pointer disabled:opacity-50"
               >
-                {deleting ? 'Traitement...' : 'Confirmer'}
+                {deleting ? '{t('events', 'edit.modal.processing')}' : 'Confirmer'}
               </button>
             </div>
           </div>
@@ -1703,3 +1703,4 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
     </div>
   );
 }
+
