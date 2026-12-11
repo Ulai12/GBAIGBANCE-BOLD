@@ -897,3 +897,33 @@ Amélioration significative de la cohérence i18n et de l'accessibilité du parc
 
 ## Incidents
 - Aucun cette session. Édition locale propre.
+
+## 2026-12-11 — Localisation progressive EditEventScreen : onglets, statuts et modale + a11y tabs (P1)
+
+### Objectif
+Amélioration significative de la cohérence i18n sur l'écran d'édition d'événement. Les onglets de navigation et les options de statut (très visibles) sont désormais traduits FR/EN. Les boutons de la modale de suppression le sont aussi. Les tabs ont des cibles ≥44 px + focus-visible.
+
+### Changements
+- `src/screens/EditEventScreen.tsx` : 
+  - Onglets utilisent `t('events', 'edit.tabs.*')`
+  - Statuts utilisent `t('events', 'edit.status.*')` (label + desc)
+  - Modale : Fermer / Confirmer / Traitement via `edit.modal.*`
+  - Quelques toasts fréquents localisés
+  - Boutons d'onglets : `min-h-[44px]` + `focus-visible:ring-2`
+- `src/locales/fr/events.json` et `en/events.json` : ajout de `edit.tabs`, `edit.status`, `edit.modal`, `edit.toasts`
+
+### Vérifications
+- Tailles : EditEventScreen 76780 → 77257 o (+0,6 %, voulu). FR events.json +~800 o, EN +~700 o.
+- Relecture distante : commits 3594a015 (TSX), b4dcd5aa (FR), 06f71f59 (EN) sur FRONTEND-iA. Contenu vérifié (edit.tabs.infos présent, min-h-[44px] présent, pas de placeholder).
+- Édition via gh api (évite connecteur).
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, test switch FR/EN complet, rendu 320px, navigation clavier sur les tabs.
+
+### Prochaine étape
+- Continuer localisation des labels restants dans EditEventScreen (description, billets, médias, toasts restants).
+- Ou polish a11y sur d'autres contrôles du formulaire.
+- QA manuelle du flux édition en FR/EN, dark mode, 320–414px.
+
+## Incidents
+- 2026-12-11 : tentative initiale via connecteur a écrit un placeholder sur EditEventScreen.tsx (taille 31 o). Restauré immédiatement via gh api depuis la version saine précédente (76780 o), puis modifications appliquées proprement. Cause : argument content non injecté correctement dans l'appel outil connecteur. Aucune perte de données.
