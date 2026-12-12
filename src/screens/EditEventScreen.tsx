@@ -1694,7 +1694,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                 disabled={deleting}
                 className="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 shadow-sm active:scale-95 cursor-pointer disabled:opacity-50"
               >
-                {deleting ? '{t('events', 'edit.modal.processing')}' : 'Confirmer'}
+                {deleting ? t('common', 'loading') : 'Confirmer'}
               </button>
             </div>
           </div>
