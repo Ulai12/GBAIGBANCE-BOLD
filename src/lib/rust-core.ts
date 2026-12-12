@@ -353,7 +353,7 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
       distance(input.latitude!,input.longitude!,event.latitude!,event.longitude!) <= (input.radius_km ?? 50))
     : [];
   return {
-    featured: rank(curated, (event) => event.starts_at_ms ?? 0),
+    featured: rank(curated, (event) => -(event.starts_at_ms ?? 0)),
     trending: diversity(rank(trendCandidates, (event) => engagement(event) +
       ((event.starts_at_ms ?? 0) >= now && (event.starts_at_ms ?? 0) <= now+7*86400000 ? 8 : 0))),
     upcoming: diversity(rank(upcoming, (event) => 1000/(1+Math.max(0,(event.starts_at_ms ?? now)-now)/3600000))),
@@ -361,7 +361,7 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
       (event.starts_at_ms ?? 0) < weekendEnd && weekendEnd > weekendStart),
       (event) => (event.likes ?? 0) + (event.attendees ?? 0)*2)),
     free: diversity(rank(active.filter((event) => event.is_free || (event.price_min ?? 0) <= 0),
-      (event) => event.starts_at_ms ?? 0)),
+      (event) => -(event.starts_at_ms ?? 0))),
     newest: diversity(rank(active, (event) => event.created_at_ms ?? event.starts_at_ms ?? 0)),
     last_chance: diversity(rank(active.filter((event) => {
       const capacity = event.capacity ?? 0, remaining = capacity - (event.attendees ?? 0);
