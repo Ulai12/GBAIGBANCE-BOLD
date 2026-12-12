@@ -420,7 +420,8 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
       const freshnessDays = event.created_at_ms ? Math.min(365,Math.max(0,now-event.created_at_ms)/86400000) : 180;
       const freshness = 18/(1+freshnessDays/14);
       const soon = (event.starts_at_ms ?? 0) >= now && (event.starts_at_ms ?? 0)>0 ? 12 : 0;
-      return affinity+social+(liked.has(event.id)?25:0)+engagement(event)/6+freshness+soon;
+      const engagement = Math.log1p(Math.max(0,event.likes ?? 0)*3 + Math.max(0,event.attendees ?? 0)*5 + Math.max(0,event.views ?? 0)*0.35);
+      return affinity+social+(liked.has(event.id)?25:0)+engagement*2+freshness+soon;
     })),
     unmissable: diversity(rank(active, (event) =>
       ((event.title ?? "").trim()?2:0)+((event.city ?? "").trim()?1:0)+
