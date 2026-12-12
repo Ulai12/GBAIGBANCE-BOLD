@@ -61,6 +61,7 @@ export {
   getFaviconUrl,
   fetchPlatformStats,
   type PlatformStats,
+  fetchDiscoveryEvents,
   fetchFeaturedEvents,
   fetchEventsByCategory,
   fetchTrendingEvents,
