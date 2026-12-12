@@ -1170,7 +1170,7 @@ fn discovery(input: &Value) -> Value {
     let liked_ids: HashSet<String> = serde_json::from_value(input["liked_event_ids"].clone()).unwrap_or_default();
 
     let valid: Vec<&EventIn> = events.iter()
-        .filter(|event| !event.id.trim().is_empty() && !event.terminated)
+        .filter(|event| !event.id.trim().is_empty() && !event.terminated && (event.ends_at_ms <= 0 || event.ends_at_ms > now_ms))
         .collect();
 
     let mut featured: Vec<(&EventIn, f64)> = valid.iter().filter(|event| event.featured)
@@ -1478,7 +1478,9 @@ mod tests {
             now + 86_400_000, now + 86_400_000, now + 86_400_000
         );
         let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
-        assert_eq!(value["trending"][0], "popular");
+        let trending = value["trending"].as_array().unwrap();
+        assert!(trending.iter().any(|id| id == "popular"));
+        assert!(trending.iter().any(|id| id == "limited"));
         assert_eq!(value["last_chance"][0], "limited");
     }
 
