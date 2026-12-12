@@ -24,15 +24,14 @@ import { MAIN_CATEGORIES, eventMatchesCategoryFilter, hydrateEventCategories } f
 import type { ToastData } from '@/components/Toast';
 import { haptic } from '@/hooks/useHaptics';
 import {
-  fetchFeaturedEvents, fetchTrendingEvents, fetchUpcomingEvents,
-  fetchEventsByCategory, fetchFeaturedArtists, fetchVerifiedOrganizations,
+  fetchDiscoveryEvents, fetchEventsByCategory, fetchFeaturedArtists, fetchVerifiedOrganizations,
   fetchPlatformStats, isEventTerminated, isEventActive, isRealEvent,
   subscribeToGlobalEventsLive, subscribeToPlatformStatsLive,
   type PlatformStats,
 } from '@/services/events';
 import { checkFollowedArtistsNewDates } from '@/services/eventReminderService';
 import { getCachedHomeData, saveCachedHomeData, hydrateHomeFromIndexedDB } from '@/services/cache';
-import { coreTrendIds } from '@/lib/rust-core';
+import { coreDiscoverIds } from '@/lib/rust-core';
 import {
   calculateDistanceKm,
   getCurrentUserLocation,
@@ -98,6 +97,12 @@ export function HomeScreen({
   );
   const [trending, setTrending] = useState<Event[]>(initialCache.data?.trending || []);
   const [nearby, setNearby] = useState<Event[]>(initialCache.data?.nearby || []);
+  const [weekendEvents, setWeekendEvents] = useState<Event[]>([]);
+  const [newestEvents, setNewestEvents] = useState<Event[]>([]);
+  const [lastChanceEvents, setLastChanceEvents] = useState<Event[]>([]);
+  const [recommendedEvents, setRecommendedEvents] = useState<Event[]>([]);
+  const [freeEvents, setFreeEvents] = useState<Event[]>([]);
+  const [unmissableEvents, setUnmissableEvents] = useState<Event[]>([]);
   const [artists, setArtists] = useState<Artist[]>((initialCache.data?.artists || []).filter(isRealArtist));
   const [organizations, setOrganizations] = useState<Organization[]>((initialCache.data?.organizations || []).filter(isRealOrganization));
   const [platformStats, setPlatformStats] = useState<PlatformStats | null>(() =>
@@ -168,83 +173,81 @@ export function HomeScreen({
         setPlatformStats(stats);
         return stats;
       });
-      const [feat, up, trend, art, orgs] = await Promise.all([
-        fetchFeaturedEvents(),
-        fetchUpcomingEvents(),
-        fetchTrendingEvents(),
+      const [publishedEvents, art, orgs] = await Promise.all([
+        fetchDiscoveryEvents(),
         fetchFeaturedArtists(),
         fetchVerifiedOrganizations(),
       ]);
       const stats = await statsPromise;
 
-      // Algorithme de score de tendance basé sur l'engagement réel et la proximité temporelle
-      const calculateTrendingScore = (e: Event): number => {
-        if (isEventTerminated(e) || e.status !== 'published') return -1;
-        const likes = e.likes_count || 0;
-        const attendees = e.attendees_count || 0;
-        const views = e.views_count || 0;
-        let score = likes * 3 + attendees * 4 + views * 0.5;
-        const startsAt = new Date(e.starts_at || 0).getTime();
-        const now = Date.now();
-        const diffDays = (startsAt - now) / (1000 * 60 * 60 * 24);
-        if (diffDays >= 0 && diffDays <= 7) score += 20;
-        if (diffDays >= 0 && diffDays <= 2) score += 15;
-        return score;
-      };
-
-      const sortEventsWithActiveFirst = (list: Event[]) => {
-        return [...list].sort((a, b) => {
-          const endedA = isEventTerminated(a);
-          const endedB = isEventTerminated(b);
-          if (endedA !== endedB) return endedA ? 1 : -1;
-          const timeA = new Date(a.starts_at || 0).getTime();
-          const timeB = new Date(b.starts_at || 0).getTime();
-          return timeA - timeB;
-        });
-      };
-
-      // Master pool of all unique published events from any of the discovery queries
-      const allRaw = [...feat, ...up, ...trend];
+      // Un seul pool de candidats : toutes les rubriques sont calculées depuis la même source.
       const masterMap = new Map<string, Event>();
-      allRaw.forEach((ev) => {
-        if (ev && ev.id && isRealEvent(ev) && ev.status === 'published') {
-          masterMap.set(ev.id, ev);
+      publishedEvents.forEach((event) => {
+        if (event && event.id && isRealEvent(event) && event.status === 'published' && !isEventTerminated(event)) {
+          masterMap.set(event.id, event);
         }
       });
-      const masterEvents = sortEventsWithActiveFirst(Array.from(masterMap.values()));
+      const masterEvents = Array.from(masterMap.values());
       setAllEvents(masterEvents);
 
-      // La section "À la une" doit EXCLUSIVEMENT contenir des événements actifs (non terminés) - plafonné à 5 max
-      const activeMaster = masterEvents.filter((e) => !isEventTerminated(e));
-      const activeFeat = feat.filter((e) => isRealEvent(e) && e.status === 'published' && !isEventTerminated(e));
+      const now = Date.now();
+      const today = new Date(now);
+      const day = today.getDay();
+      const daysToFriday = day === 0 ? -2 : day === 6 ? -1 : 5 - day;
+      const weekendStart = new Date(today);
+      weekendStart.setDate(today.getDate() + daysToFriday);
+      weekendStart.setHours(0, 0, 0, 0);
+      const weekendEnd = new Date(weekendStart);
+      weekendEnd.setDate(weekendStart.getDate() + 3);
 
-      const newFeat = (activeFeat.length > 0
-        ? activeFeat
-        : activeMaster.filter((e) => e.is_featured).length > 0
-          ? activeMaster.filter((e) => e.is_featured)
-          : activeMaster
-      ).slice(0, 5);
-
-      // Algorithme tendances : tri par score pondéré et plafonnement strict à 5 pour éviter tout flux infini
-      const poolForTrending = masterEvents.filter((e) => !isEventTerminated(e));
-      const rankedIds = await coreTrendIds(
-        poolForTrending.map((event) => ({
+      const discovery = await coreDiscoverIds({
+        now_ms: now,
+        weekend_start_ms: weekendStart.getTime(),
+        weekend_end_ms: weekendEnd.getTime(),
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+        radius_km: 50,
+        preferred_categories: user?.preferred_genres || [],
+        followed_organizer_ids: Array.from(followedOrgIds),
+        followed_artist_ids: Array.from(followedArtistIds),
+        liked_event_ids: Array.from(likedEventIds),
+        events: masterEvents.map((event) => ({
           id: event.id,
-          likes: event.likes_count || 0,
+          category: String(event.category || ''),
+          title: event.title || '',
+          description: event.description || '',
+          city: event.city || '',
           attendees: event.attendees_count || 0,
           views: event.views_count || 0,
+          likes: event.likes_count || 0,
+          featured: !!event.is_featured,
           starts_at_ms: event.starts_at ? Date.parse(event.starts_at) : 0,
-        }))
-      );
-      const trendById = new Map(poolForTrending.map((event) => [event.id, event]));
-      const sortedTrending = rankedIds && rankedIds.length > 0
-        ? rankedIds.map((id) => trendById.get(id)).filter((event): event is Event => !!event)
-        : [...poolForTrending].sort((a, b) => calculateTrendingScore(b) - calculateTrendingScore(a));
-      const newTrend = sortedTrending.slice(0, 5);
+          created_at_ms: event.created_at ? Date.parse(event.created_at) : 0,
+          ends_at_ms: event.ends_at ? Date.parse(event.ends_at) : 0,
+          sales_end_at_ms: event.sales_end_at ? Date.parse(event.sales_end_at) : 0,
+          active: event.status === 'published',
+          terminated: isEventTerminated(event),
+          price_min: Number(event.price_min ?? 0),
+          is_free: !!event.is_free,
+          capacity: Number(event.capacity ?? 0),
+          latitude: event.latitude,
+          longitude: event.longitude,
+          organizer_id: event.organizer_id || '',
+          artist_id: event.artist_id || '',
+        })),
+      });
+      const byId = new Map(masterEvents.map((event) => [event.id, event]));
+      const resolve = (ids: string[]) => ids.map((id) => byId.get(id)).filter((event): event is Event => !!event);
 
-      // Proximité / sorties : plafonnement à 6 cartes maximum
-      const validUp = sortEventsWithActiveFirst(up.filter((e) => e.status === 'published' && !isEventTerminated(e)));
-      const newNearby = (validUp.length > 0 ? validUp : masterEvents).slice(0, 6);
+      const newFeat = resolve(discovery.featured).slice(0, 5);
+      const newTrend = resolve(discovery.trending).slice(0, 5);
+      const newNearby = resolve(discovery.nearby).slice(0, 6);
+      const newWeekend = resolve(discovery.weekend).slice(0, 4);
+      const newNewest = resolve(discovery.newest).slice(0, 4);
+      const newLastChance = resolve(discovery.last_chance).slice(0, 4);
+      const newRecommended = resolve(discovery.recommended).slice(0, 4);
+      const newFree = resolve(discovery.free).slice(0, 4);
+      const newUnmissable = resolve(discovery.unmissable).slice(0, 4);
 
       const cappedArtists = art.filter(isRealArtist).slice(0, 8);
       const cappedOrgs = orgs.filter(isRealOrganization).slice(0, 6);
@@ -252,6 +255,12 @@ export function HomeScreen({
       setFeatured(newFeat);
       setTrending(newTrend);
       setNearby(newNearby);
+      setWeekendEvents(newWeekend);
+      setNewestEvents(newNewest);
+      setLastChanceEvents(newLastChance);
+      setRecommendedEvents(newRecommended);
+      setFreeEvents(newFree);
+      setUnmissableEvents(newUnmissable);
       setArtists(cappedArtists);
       setOrganizations(cappedOrgs);
       setPlatformStats(stats);
@@ -278,7 +287,7 @@ export function HomeScreen({
     } finally {
       setLoading(false);
     }
-  }, [initialCache.hasCache, followedArtistIds, t]);
+  }, [initialCache.hasCache, followedArtistIds, followedOrgIds, likedEventIds, user, userLocation, t]);
 
   // Initial load
   useEffect(() => {
@@ -485,71 +494,6 @@ export function HomeScreen({
       isActual: true,
     };
   }, [allEventsWithDistance, userLocation, t]);
-
-  // Section: Recommandations personnalisées (Algorithme fondé sur les préférences, abonnements, favoris et popularité)
-  const recommendedEvents = useMemo(() => {
-    const userPrefs = (user?.preferred_genres || [])
-      .map((g) => g.toLowerCase().trim())
-      .filter(Boolean);
-    const excludedIds = new Set([...featured.map((e) => e.id), ...trending.map((e) => e.id)]);
-
-    const candidates = allEventsWithDistance.filter((e) => !excludedIds.has(e.id));
-
-    const scored = candidates.map((event) => {
-      let score = 0;
-      const cat = (event.category || '').toLowerCase();
-      const title = (event.title || '').toLowerCase();
-
-      // 1. Préférences déclarées de genres musicaux
-      if (userPrefs.some((pref) => cat.includes(pref) || title.includes(pref))) {
-        score += 35;
-      }
-
-      // 2. Organisation ou artiste suivi
-      if (
-        (event.organizer_id && followedOrgIds.has(event.organizer_id)) ||
-        (event.artist_id && followedArtistIds.has(event.artist_id))
-      ) {
-        score += 40;
-      }
-
-      // 3. Événement liké / mis en favoris
-      if (likedEventIds.has(event.id)) {
-        score += 25;
-      }
-
-      // 4. Popularité réelle de la communauté (engagement vérifié)
-      score += Math.min(25, (event.attendees_count || 0) * 3 + (event.views_count || 0) * 0.4);
-
-      // 5. Événement à venir dans les 14 jours
-      const startsAt = new Date(event.starts_at || 0).getTime();
-      const diffDays = (startsAt - Date.now()) / (1000 * 60 * 60 * 24);
-      if (diffDays >= 0 && diffDays <= 14) score += 15;
-
-      return { event, score };
-    });
-
-    // Tri par score décroissant et plafonnement strict à 12 événements max (flux fini)
-    return scored
-      .filter((s) => s.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 12)
-      .map((s) => s.event);
-  }, [allEventsWithDistance, featured, trending, user, followedOrgIds, followedArtistIds, likedEventIds]);
-
-  // Section: Événements 100% Gratuits (plafonné à 4 max)
-  const freeEvents = useMemo(() => {
-    return allEventsWithDistance.filter((event) => event.price_min === 0 || event.is_free).slice(0, 4);
-  }, [allEventsWithDistance]);
-
-  // Section: À ne pas manquer (fort engagement, exclus ceux déjà en vedette ou en tendance - max 4)
-  const unmissableEvents = useMemo(() => {
-    const excludedIds = new Set([...featured.map((e) => e.id), ...trending.map((e) => e.id)]);
-    return [...allEventsWithDistance]
-      .filter((e) => !excludedIds.has(e.id) && ((e.attendees_count || 0) > 0 || (e.views_count || 0) >= 10))
-      .sort((a, b) => ((b.attendees_count || 0) * 2 + (b.views_count || 0)) - ((a.attendees_count || 0) * 2 + (a.views_count || 0)))
-      .slice(0, 4);
-  }, [allEventsWithDistance, featured, trending]);
 
   const getDynamicGreeting = () => {
     const hour = new Date().getHours();
