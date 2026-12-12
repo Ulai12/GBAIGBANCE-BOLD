@@ -356,7 +356,7 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
       ? Math.min(365,Math.max(1,(now-event.created_at_ms)/86400000)) : 180;
     const daysToStart = event.starts_at_ms && now > 0
       ? (event.starts_at_ms-now)/86400000 : 30;
-    return recentLikes*14 + Math.log1p(lifetime/Math.sqrt(ageDays))*10 +
+    return Math.log1p(recentLikes/7)*18 + Math.log1p(lifetime/Math.sqrt(ageDays))*10 +
       Math.log1p(attendees)*4 + (daysToStart >= 0 && daysToStart <= 7 ? 8 : 0);
   };
   const trendCandidates = active.filter((event) =>
@@ -393,7 +393,7 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
       return weekendStart > 0 && weekendEnd > weekendStart && starts > 0 && starts < weekendEnd &&
         (starts >= weekendStart || (ends > 0 && ends >= weekendStart));
     }), (event) => (event.likes ?? 0)*2 + (event.attendees ?? 0)*3 +
-      Math.log1p(Math.max(0,event.recent_likes_count ?? 0))*2 +
+      Math.log1p(Math.max(0,event.recent_likes_count ?? 0)/7)*2 +
       ((event.starts_at_ms ?? 0) >= weekendStart ? 5 : 0))),
     free: diversity(rank(active.filter((event) => event.is_free || (event.price_min ?? 0) <= 0),
       (event) => -(event.starts_at_ms ?? 0))),
