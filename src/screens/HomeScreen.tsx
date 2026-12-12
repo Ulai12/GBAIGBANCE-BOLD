@@ -230,6 +230,7 @@ export function HomeScreen({
           price_min: Number(event.price_min ?? 0),
           is_free: !!event.is_free,
           capacity: Number(event.capacity ?? 0),
+          unlimited_capacity: !!event.unlimited_capacity,
           latitude: event.latitude,
           longitude: event.longitude,
           organizer_id: event.organizer_id || '',
