@@ -35,6 +35,36 @@ async function selectPages<T>(
   return results;
 }
 
+const DISCOVERY_ENGAGEMENT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Compte les favoris réellement créés sur les 7 derniers jours.
+ * event_likes possède une lecture publique limitée aux interactions agrégées par event_id ;
+ * aucune identité d'utilisateur n'est chargée ni transmise au moteur.
+ */
+async function fetchRecentEventLikes(eventIds: string[], nowMs = Date.now()): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  const uniqueIds = Array.from(new Set(eventIds.filter(Boolean)));
+  if (uniqueIds.length === 0) return counts;
+
+  const since = new Date(nowMs - DISCOVERY_ENGAGEMENT_WINDOW_MS).toISOString();
+  for (let index = 0; index < uniqueIds.length; index += 100) {
+    const batch = uniqueIds.slice(index, index + 100);
+    const rows = await selectPages<{ event_id: string }>((from, to) =>
+      supabase
+        .from('event_likes')
+        .select('event_id')
+        .in('event_id', batch)
+        .gte('created_at', since)
+        .range(from, to)
+    );
+    for (const row of rows) {
+      counts.set(row.event_id, (counts.get(row.event_id) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
 // ==================== STATS ====================
 
 export async function fetchPlatformStats(): Promise<PlatformStats> {
@@ -99,9 +129,14 @@ export async function fetchDiscoveryEvents(): Promise<Event[]> {
         .order('created_at', { ascending: false })
         .range(from, to)
     );
-    return data
+    const candidates = data
       .map(hydrateEventCategories)
       .filter((event) => isRealEvent(event) && isEventActive(event) && !isEventTerminated(event));
+    const recentLikes = await fetchRecentEventLikes(candidates.map((event) => event.id));
+    return candidates.map((event) => ({
+      ...event,
+      recent_likes_count: recentLikes.get(event.id) ?? 0,
+    }));
   } catch (error) {
     console.error('[discovery] Unable to load the published event pool:', error);
     return [];
@@ -182,12 +217,15 @@ export async function fetchTrendingEvents(): Promise<Event[]> {
     );
     if (data.length > 0) {
       const published = data.filter((e) => isRealEvent(e) && e.status === 'published' && !isEventTerminated(e));
+      const recentLikes = await fetchRecentEventLikes(published.map((event) => event.id));
       const rankedIds = await coreTrendIds(
         published.map((event) => ({
           id: event.id,
           likes: event.likes_count || 0,
+          recent_likes_count: recentLikes.get(event.id) ?? 0,
           attendees: event.attendees_count || 0,
           views: event.views_count || 0,
+          created_at_ms: event.created_at ? Date.parse(event.created_at) : 0,
           starts_at_ms: event.starts_at ? Date.parse(event.starts_at) : 0,
           terminated: false,
         }))
