@@ -4,6 +4,7 @@ import {
   Music, PartyPopper, Mic, GraduationCap, Palette, Theater,
   Landmark, Lock, Sparkles, ChevronRight,
   Settings, Gift, Navigation, Flame, Building2, Briefcase, Trophy, Heart,
+  CalendarDays, Sparkles as SparklesIcon, Timer,
 } from 'lucide-react';
 import { EventCard } from '@/components/EventCard';
 import { NearbyEventTile } from '@/components/NearbyEventTile';
@@ -748,9 +749,14 @@ export function HomeScreen({
 
       {/* Rubriques temporelles alimentées par le même moteur de découverte */}
       <section className="mt-9 px-5" aria-label={t('events', 'home.weekendEvents')}>
-        <div className="mb-3.5">
-          <h2 className="text-xl sm:text-2xl font-black tracking-[-0.04em] text-[#17131d] dark:text-white">{t('events', 'home.weekendEvents')}</h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('events', 'home.weekendSubtitle')}</p>
+        <div className="flex items-center gap-2.5 mb-3.5">
+          <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 shadow-2xs">
+            <CalendarDays className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="text-xl sm:text-2xl font-black tracking-[-0.04em] text-[#17131d] dark:text-white">{t('events', 'home.weekendEvents')}</h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('events', 'home.weekendSubtitle')}</p>
+          </div>
         </div>
         {weekendEvents.length > 0 ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {weekendEvents.map((event) => <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />)}
@@ -758,9 +764,14 @@ export function HomeScreen({
       </section>
 
       <section className="mt-9 px-5" aria-label={t('events', 'home.newestEvents')}>
-        <div className="mb-3.5">
-          <h2 className="text-xl sm:text-2xl font-black tracking-[-0.04em] text-[#17131d] dark:text-white">{t('events', 'home.newestEvents')}</h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('events', 'home.newestSubtitle')}</p>
+        <div className="flex items-center gap-2.5 mb-3.5">
+          <div className="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0 shadow-2xs">
+            <SparklesIcon className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="text-xl sm:text-2xl font-black tracking-[-0.04em] text-[#17131d] dark:text-white">{t('events', 'home.newestEvents')}</h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('events', 'home.newestSubtitle')}</p>
+          </div>
         </div>
         {newestEvents.length > 0 ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {newestEvents.map((event) => <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />)}
@@ -768,9 +779,14 @@ export function HomeScreen({
       </section>
 
       <section className="mt-9 px-5" aria-label={t('events', 'home.lastChanceEvents')}>
-        <div className="mb-3.5">
-          <h2 className="text-xl sm:text-2xl font-black tracking-[-0.04em] text-[#17131d] dark:text-white">{t('events', 'home.lastChanceEvents')}</h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('events', 'home.lastChanceSubtitle')}</p>
+        <div className="flex items-center gap-2.5 mb-3.5">
+          <div className="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 shadow-2xs">
+            <Timer className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="text-xl sm:text-2xl font-black tracking-[-0.04em] text-[#17131d] dark:text-white">{t('events', 'home.lastChanceEvents')}</h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('events', 'home.lastChanceSubtitle')}</p>
+          </div>
         </div>
         {lastChanceEvents.length > 0 ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {lastChanceEvents.map((event) => <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />)}
@@ -787,7 +803,7 @@ export function HomeScreen({
                 <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 shadow-2xs">
                   <Navigation className="w-4 h-4" />
                 </div>
-                <h2 className="text-lg sm:text-xl font-black tracking-[-0.03em] text-[#17131d] dark:text-white leading-tight">
+                <h2 className="text-xl sm:text-2xl font-black tracking-[-0.04em] text-[#17131d] dark:text-white leading-tight">
                   {nearbySectionData.title}
                 </h2>
               </div>
