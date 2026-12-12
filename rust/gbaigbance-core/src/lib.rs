@@ -1267,7 +1267,9 @@ fn discovery(input: &Value) -> Value {
             && (event.starts_at_ms >= weekend_start_ms
                 || (event.ends_at_ms > 0 && event.ends_at_ms >= weekend_start_ms)))
         .map(|event| {
-            let relevance = event.likes.max(0) as f64 * 2.0 + event.attendees.max(0) as f64 * 3.0;
+            let relevance = event.likes.max(0) as f64 * 2.0
+                + event.attendees.max(0) as f64 * 3.0
+                + (event.recent_likes_count.max(0) as f64).ln_1p() * 2.0;
             (*event, relevance + if event.starts_at_ms >= weekend_start_ms { 5.0 } else { 0.0 })
         })
         .collect();
@@ -1317,14 +1319,17 @@ fn discovery(input: &Value) -> Value {
                 || main_category.contains(&needle) || subcategory.contains(&needle))
         }) { 35.0 } else { 0.0 };
         let social_score = if followed_orgs.contains(&event.organizer_id) || followed_artists.contains(&event.artist_id) { 40.0 } else { 0.0 };
-        let liked_score = if liked_ids.contains(&event.id) { 25.0 } else { 0.0 };
+        // Un favori explicite affine le profil, mais ne doit pas monopoliser le flux
+        // en replaçant systématiquement le même événement déjà aimé.
+        let liked_score = if liked_ids.contains(&event.id) { 8.0 } else { 0.0 };
+        let recent_momentum = (event.recent_likes_count.max(0) as f64).ln_1p() * 4.0;
         let engagement = (event.likes.max(0) as f64 * 3.0 + event.attendees.max(0) as f64 * 4.0 + event.views.max(0) as f64 * 0.5).ln_1p();
         let freshness_days = if now_ms > 0 && event.created_at_ms > 0 {
             ((now_ms - event.created_at_ms).max(0) as f64 / 86_400_000.0).min(365.0)
         } else { 180.0 };
         let freshness_score = 18.0 / (1.0 + freshness_days / 14.0);
         let upcoming_score = if event.starts_at_ms >= now_ms && event.starts_at_ms > 0 { 12.0 } else { 0.0 };
-        (*event, preference_score + social_score + liked_score + engagement * 2.0 + freshness_score + upcoming_score)
+        (*event, preference_score + social_score + liked_score + recent_momentum + engagement * 2.0 + freshness_score + upcoming_score)
     }).collect();
     let recommended_ids = diversify_discovery(recommended_ranked, 8);
 
@@ -1541,6 +1546,23 @@ mod tests {
         assert!(value["recommended"].as_array().unwrap().iter().any(|id| id == "new-free"));
         assert_eq!(value["free"][0], "new-free");
         assert_eq!(value["weekend"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn discovery_recommendations_learn_category_preferences_and_recent_momentum() {
+        let now = 1_700_000_000_000i64;
+        let raw = format!(
+            r#"{{"op":"discover","now_ms":{now},"preferred_categories":["music"],"events":[
+              {{"id":"music-match","category":"music","active":true,"created_at_ms":{now},"starts_at_ms":{}}},
+              {{"id":"generic-high-views","category":"sports","active":true,"views":1000,"created_at_ms":{now},"starts_at_ms":{}}},
+              {{"id":"recent-buzz","category":"culture","active":true,"recent_likes_count":30,"created_at_ms":{now},"starts_at_ms":{}}}
+            ]}}"#,
+            now + 86_400_000, now + 86_400_000, now + 86_400_000
+        );
+        let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
+        let recommended = value["recommended"].as_array().unwrap();
+        assert_eq!(recommended[0], "music-match");
+        assert!(recommended.iter().any(|id| id == "recent-buzz"));
     }
 
     #[test]
