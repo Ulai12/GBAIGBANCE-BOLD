@@ -31,6 +31,47 @@ export interface RustEvent {
   location?: string;
 }
 
+export interface DiscoveryEvent extends RustEvent {
+  created_at_ms?: number;
+  ends_at_ms?: number;
+  sales_end_at_ms?: number;
+  price_min?: number;
+  is_free?: boolean;
+  capacity?: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  organizer_id?: string | null;
+  artist_id?: string | null;
+}
+
+export interface DiscoveryInput {
+  events: DiscoveryEvent[];
+  now_ms?: number;
+  weekend_start_ms?: number;
+  weekend_end_ms?: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  radius_km?: number;
+  preferred_categories?: string[];
+  followed_organizer_ids?: string[];
+  followed_artist_ids?: string[];
+  liked_event_ids?: string[];
+}
+
+export interface DiscoveryResult {
+  featured: string[];
+  trending: string[];
+  upcoming: string[];
+  weekend: string[];
+  free: string[];
+  newest: string[];
+  last_chance: string[];
+  nearby: string[];
+  recommended: string[];
+  unmissable: string[];
+  candidate_count: number;
+}
+
 export interface CategoryShare {
   id: string;
   count: number;
@@ -263,6 +304,96 @@ export async function coreTrendIds(events: RustEvent[], nowMs = Date.now()): Pro
   if (events.length === 0) return null;
   const result = await exec<{ ids: string[] }>({ op: 'trend', now_ms: nowMs, events });
   return result?.ids ?? null;
+}
+
+
+function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
+  const now = input.now_ms ?? Date.now();
+  const unique = new Map(input.events.filter((event) => !!event.id && !event.terminated).map((event) => [event.id, event]));
+  const candidates = [...unique.values()];
+  const weekendStart = input.weekend_start_ms ?? 0;
+  const weekendEnd = input.weekend_end_ms ?? 0;
+  const distance = (a: number, b: number, c: number, d: number) => {
+    const rad = (v: number) => v * Math.PI / 180;
+    const x = Math.sin(rad(c-a)/2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(rad(d-b)/2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
+  };
+  const rank = (list: DiscoveryEvent[], score: (event: DiscoveryEvent) => number, limit = 8) =>
+    list.map((event) => ({ event, score: score(event) }))
+      .sort((a,b) => b.score-a.score || a.event.id.localeCompare(b.event.id))
+      .map(({event}) => event.id).slice(0,limit);
+  const active = candidates;
+  const curated = active.filter((event) => event.featured);
+  const upcoming = active.filter((event) => (event.starts_at_ms ?? 0) >= now && (event.starts_at_ms ?? 0) > 0);
+  const engagement = (event: DiscoveryEvent) => Math.log1p(
+    Math.max(0,event.likes ?? 0)*3 + Math.max(0,event.attendees ?? 0)*4 + Math.max(0,event.views ?? 0)*0.5
+  ) * 12;
+  const trendCandidates = active.filter((event) =>
+    (event.likes ?? 0) > 0 || (event.attendees ?? 0) > 0 || (event.views ?? 0) > 0
+  );
+  const diversity = (ids: string[]) => {
+    const selected: string[] = [], orgCount = new Map<string,number>(), catCount = new Map<string,number>();
+    const deferred: string[] = [];
+    for (const id of ids) {
+      const event = candidates.find((candidate) => candidate.id === id);
+      if (!event) continue;
+      const org = event.organizer_id || ("event:" + event.id), cat = event.category || "other";
+      if ((orgCount.get(org) ?? 0) >= 2 || (catCount.get(cat) ?? 0) >= 3) { deferred.push(id); continue; }
+      selected.push(id); orgCount.set(org,(orgCount.get(org) ?? 0)+1); catCount.set(cat,(catCount.get(cat) ?? 0)+1);
+      if (selected.length >= 8) return selected;
+    }
+    return [...selected,...deferred].slice(0,8);
+  };
+  const pref = (input.preferred_categories ?? []).map((value) => value.toLowerCase());
+  const followedOrgs = new Set(input.followed_organizer_ids ?? []);
+  const followedArtists = new Set(input.followed_artist_ids ?? []);
+  const liked = new Set(input.liked_event_ids ?? []);
+  const distanceEvents = input.latitude != null && input.longitude != null
+    ? active.filter((event) => event.latitude != null && event.longitude != null &&
+      distance(input.latitude!,input.longitude!,event.latitude!,event.longitude!) <= (input.radius_km ?? 50))
+    : [];
+  return {
+    featured: rank(curated, (event) => event.starts_at_ms ?? 0),
+    trending: diversity(rank(trendCandidates, (event) => engagement(event) +
+      ((event.starts_at_ms ?? 0) >= now && (event.starts_at_ms ?? 0) <= now+7*86400000 ? 8 : 0))),
+    upcoming: diversity(rank(upcoming, (event) => 1000/(1+Math.max(0,(event.starts_at_ms ?? now)-now)/3600000))),
+    weekend: diversity(rank(active.filter((event) => (event.starts_at_ms ?? 0) >= weekendStart &&
+      (event.starts_at_ms ?? 0) < weekendEnd && weekendEnd > weekendStart),
+      (event) => (event.likes ?? 0) + (event.attendees ?? 0)*2)),
+    free: diversity(rank(active.filter((event) => event.is_free || (event.price_min ?? 0) <= 0),
+      (event) => event.starts_at_ms ?? 0)),
+    newest: diversity(rank(active, (event) => event.created_at_ms ?? event.starts_at_ms ?? 0)),
+    last_chance: diversity(rank(active.filter((event) => {
+      const capacity = event.capacity ?? 0, remaining = capacity - (event.attendees ?? 0);
+      const low = capacity > 0 && remaining > 0 && remaining/capacity <= 0.15;
+      const closing = (event.sales_end_at_ms ?? 0) > now && (event.sales_end_at_ms ?? 0)-now <= 48*3600000;
+      return low || closing;
+    }), (event) => (event.sales_end_at_ms ?? 0) > now ? 100 : 50)),
+    nearby: diversity(rank(distanceEvents, (event) => 1000-distance(
+      input.latitude!,input.longitude!,event.latitude!,event.longitude!))),
+    recommended: diversity(rank(active, (event) => {
+      const category = (event.category ?? "").toLowerCase();
+      const affinity = pref.some((value) => value && category.includes(value)) ? 35 : 0;
+      const social = (event.organizer_id && followedOrgs.has(event.organizer_id)) ||
+        (event.artist_id && followedArtists.has(event.artist_id)) ? 40 : 0;
+      const freshnessDays = event.created_at_ms ? Math.min(365,Math.max(0,now-event.created_at_ms)/86400000) : 180;
+      const freshness = 18/(1+freshnessDays/14);
+      const soon = (event.starts_at_ms ?? 0) >= now && (event.starts_at_ms ?? 0)>0 ? 12 : 0;
+      return affinity+social+(liked.has(event.id)?25:0)+engagement(event)/6+freshness+soon;
+    })),
+    unmissable: diversity(rank(active, (event) =>
+      ((event.title ?? "").trim()?2:0)+((event.city ?? "").trim()?1:0)+
+      ((event.description ?? "").trim()?1:0)+
+      ((event.starts_at_ms ?? 0)>=now && (event.starts_at_ms ?? 0)>0?10:0)+
+      Math.log1p(Math.max(0,event.likes ?? 0)+Math.max(0,event.attendees ?? 0)*2))),
+    candidate_count: candidates.length,
+  };
+}
+
+export async function coreDiscoverIds(input: DiscoveryInput): Promise<DiscoveryResult> {
+  const result = await exec<DiscoveryResult & { error?: string }>({ op: "discover", ...input });
+  if (result && !result.error && Array.isArray(result.recommended)) return result;
+  return discoveryFallback(input);
 }
 
 export async function coreOrganizerSeries(days: number, tickets: RustTicket[]): Promise<{
