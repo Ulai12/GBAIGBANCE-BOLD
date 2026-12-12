@@ -1447,6 +1447,42 @@ mod tests {
     }
 
     #[test]
+    fn discovery_keeps_cold_start_feeds_without_fabricating_trends() {
+        let now = 1_700_000_000_000i64;
+        let weekend_start = now + 2 * 86_400_000;
+        let weekend_end = weekend_start + 3 * 86_400_000;
+        let raw = format!(
+            r#"{{"op":"discover","now_ms":{now},"weekend_start_ms":{weekend_start},"weekend_end_ms":{weekend_end},
+            "events":[
+              {{"id":"new-free","title":"Festival","category":"culture","city":"Lome","active":true,"price_min":0,"is_free":true,"created_at_ms":{now},"starts_at_ms":{weekend_start}}},
+              {{"id":"new-paid","title":"Concert","category":"music","city":"Lome","active":true,"price_min":5000,"created_at_ms":{now},"starts_at_ms":{weekend_start}}}
+            ]}}"#
+        );
+        let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
+        assert_eq!(value["candidate_count"], 2);
+        assert_eq!(value["trending"].as_array().unwrap().len(), 0);
+        assert!(value["recommended"].as_array().unwrap().iter().any(|id| id == "new-free"));
+        assert_eq!(value["free"][0], "new-free");
+        assert_eq!(value["weekend"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn discovery_requires_real_engagement_for_trending_and_real_stock_for_last_chance() {
+        let now = 1_700_000_000_000i64;
+        let raw = format!(
+            r#"{{"op":"discover","now_ms":{now},"events":[
+              {{"id":"cold","title":"New event","active":true,"starts_at_ms":{},"created_at_ms":{now}}},
+              {{"id":"popular","title":"Popular event","active":true,"starts_at_ms":{},"views":20}},
+              {{"id":"limited","title":"Limited event","active":true,"starts_at_ms":{},"capacity":100,"attendees":90}}
+            ]}}"#,
+            now + 86_400_000, now + 86_400_000, now + 86_400_000
+        );
+        let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
+        assert_eq!(value["trending"][0], "popular");
+        assert_eq!(value["last_chance"][0], "limited");
+    }
+
+    #[test]
     fn merge_prefers_server_and_drops_cancelled() {
         let raw = r#"{"op":"merge","server_ids":["a","c"],"local_ids":["b","a"],"drop_ids":["c"]}"#;
         let value: Value = serde_json::from_str(&dispatch_json(raw)).unwrap();
