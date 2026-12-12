@@ -1,0 +1,72 @@
+name: Discovery Core Validation
+
+on:
+  push:
+    branches:
+      - FRONTEND-iA
+    paths:
+      - "rust/gbaigbance-core/**"
+      - "src/lib/rust-core.ts"
+      - "src/features/events/queries.ts"
+      - "src/screens/HomeScreen.tsx"
+      - "src/services/events.ts"
+      - "src/locales/**/events.json"
+      - ".github/workflows/discovery-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discovery-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-build-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout FRONTEND-iA
+        uses: actions/checkout@v4
+        with:
+          ref: FRONTEND-iA
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Rust and WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Run Rust tests
+        run: cargo test --manifest-path rust/gbaigbance-core/Cargo.toml
+
+      - name: Build optimized WebAssembly core
+        run: |
+          cargo build --manifest-path rust/gbaigbance-core/Cargo.toml --release --target wasm32-unknown-unknown
+          mkdir -p public/wasm
+          cp rust/gbaigbance-core/target/wasm32-unknown-unknown/release/gbaigbance_core.wasm public/wasm/gbaigbance-core.wasm
+
+      - name: Install Node dependencies
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Validate TypeScript
+        run: |
+          npm ci
+          npm run typecheck
+
+      - name: Validate production build
+        run: npm run build
+
+      - name: Commit rebuilt WASM binary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/wasm/gbaigbance-core.wasm
+          if git diff --cached --quiet; then
+            echo "WASM binary is already up to date."
+            exit 0
+          fi
+          git commit -m "build(wasm): refresh discovery core binary"
+          git push origin HEAD:FRONTEND-iA
