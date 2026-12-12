@@ -321,6 +321,39 @@ export async function updateEventFull(
   return updated ? hydrateEventCategories(updated as Event) : null;
 }
 
+
+/**
+ * Reprogramme immédiatement un événement terminé.
+ * Seules les dates et le statut changent : les billets, ventes,
+ * participants, médias et collaborateurs sont conservés.
+ */
+export async function rescheduleEvent(eventId: string, startsAt: string, endsAt: string): Promise<Event> {
+  if (!eventId) throw new Error("ID d'événement manquant.");
+  const start = new Date(startsAt);
+  const end = new Date(endsAt);
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) {
+    throw new Error("La nouvelle date est invalide.");
+  }
+  if (start.getTime() <= Date.now()) throw new Error("La nouvelle date doit être dans le futur.");
+  if (end.getTime() <= start.getTime()) throw new Error("La date de fin doit suivre la date de début.");
+
+  const { data, error } = await supabase
+    .from('events')
+    .update({
+      starts_at: start.toISOString(),
+      ends_at: end.toISOString(),
+      status: 'published',
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', eventId)
+    .select('*')
+    .maybeSingle();
+
+  if (error) throw new Error(error.message || "Impossible de reprogrammer l'événement.");
+  if (!data) throw new Error("Événement introuvable ou droits de modification insuffisants.");
+  return hydrateEventCategories(data as Event);
+}
+
 // ==================== DELETE & CANCEL EVENT ====================
 
 export async function fetchEventDeletionInfo(
