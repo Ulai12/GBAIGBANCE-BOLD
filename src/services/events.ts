@@ -28,6 +28,7 @@ export {
   uploadEventImage,
   createEventWithCollaborators,
   updateEventFull,
+  rescheduleEvent,
   type UpdateEventPayload,
   fetchEventDeletionInfo,
   cancelEvent,
