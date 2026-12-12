@@ -25,7 +25,7 @@ import type { ToastData } from '@/components/Toast';
 import { haptic } from '@/hooks/useHaptics';
 import {
   fetchDiscoveryEvents, fetchEventsByCategory, fetchFeaturedArtists, fetchVerifiedOrganizations,
-  fetchPlatformStats, isEventTerminated, isEventActive, isRealEvent,
+  fetchPlatformStats, isEventTerminated, isRealEvent,
   subscribeToGlobalEventsLive, subscribeToPlatformStatsLive,
   type PlatformStats,
 } from '@/services/events';
@@ -478,7 +478,7 @@ export function HomeScreen({
     const cityMatches = allEventsWithDistance.filter((event) =>
       (event.city || '').toLocaleLowerCase().includes(cityName.toLocaleLowerCase())
     );
-    const selected = strictlyUnder10.length > 0 ? strictlyUnder10 : cityMatches.length > 0 ? cityMatches : sorted;
+    const selected = strictlyUnder10.length > 0 ? strictlyUnder10 : cityMatches.length > 0 ? cityMatches : userLocation.isActual ? sorted : nearby;
 
     return {
       title: t('events', 'home.nearbyTitle'),
@@ -488,7 +488,7 @@ export function HomeScreen({
       events: selected.slice(0, 12),
       isActual: userLocation.isActual,
     };
-  }, [allEventsWithDistance, userLocation, t]);
+  }, [allEventsWithDistance, nearby, userLocation, t]);
 
   const getDynamicGreeting = () => {
     const hour = new Date().getHours();
