@@ -204,8 +204,8 @@ export function HomeScreen({
         now_ms: now,
         weekend_start_ms: weekendStart.getTime(),
         weekend_end_ms: weekendEnd.getTime(),
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
+        latitude: userLocation.isActual ? userLocation.latitude : null,
+        longitude: userLocation.isActual ? userLocation.longitude : null,
         radius_km: 50,
         preferred_categories: user?.preferred_genres || [],
         followed_organizer_ids: Array.from(followedOrgIds),
@@ -222,6 +222,7 @@ export function HomeScreen({
           attendees: event.attendees_count || 0,
           views: event.views_count || 0,
           likes: event.likes_count || 0,
+          recent_likes_count: event.recent_likes_count || 0,
           featured: !!event.is_featured,
           starts_at_ms: event.starts_at ? Date.parse(event.starts_at) : 0,
           created_at_ms: event.created_at ? Date.parse(event.created_at) : 0,
@@ -460,6 +461,7 @@ export function HomeScreen({
         return { ...event, distanceKm: undefined };
       }
       const coords = getEventCoordinates(event);
+      if (!coords) return { ...event, distanceKm: undefined };
       const distanceKm = calculateDistanceKm(
         userLocation.latitude,
         userLocation.longitude,
@@ -477,7 +479,7 @@ export function HomeScreen({
       .filter((e) => typeof e.distanceKm === 'number')
       .sort((a, b) => (a.distanceKm || 0) - (b.distanceKm || 0));
     const strictlyUnder10 = sorted.filter((e) => typeof e.distanceKm === 'number' && e.distanceKm <= 10.0);
-    const cityName = userLocation.cityName || 'Lomé';
+    const cityName = userLocation.cityName || user?.city || 'Lomé';
     const cityMatches = allEventsWithDistance.filter((event) =>
       (event.city || '').toLocaleLowerCase().includes(cityName.toLocaleLowerCase())
     );
@@ -491,7 +493,7 @@ export function HomeScreen({
       events: selected.slice(0, 12),
       isActual: userLocation.isActual,
     };
-  }, [allEventsWithDistance, nearby, userLocation, t]);
+  }, [allEventsWithDistance, nearby, userLocation, user, t]);
 
   const getDynamicGreeting = () => {
     const hour = new Date().getHours();
