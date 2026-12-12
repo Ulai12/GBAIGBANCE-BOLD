@@ -469,29 +469,24 @@ export function HomeScreen({
 
   // Section: Proximité / Sorties locales adaptées (uniquement si l'utilisateur a autorisé la localisation)
   const nearbySectionData = useMemo(() => {
-    // Ne pas afficher la section de lieu si l'utilisateur n'a pas autorisé la géolocalisation
-    if (!userLocation.isActual) {
-      return {
-        title: '',
-        subtitle: '',
-        events: [],
-        isActual: false,
-      };
-    }
-
+    // GPS facultatif : si l'utilisateur refuse, utiliser le centre de la ville de référence.
     const sorted = [...allEventsWithDistance]
       .filter((e) => typeof e.distanceKm === 'number')
       .sort((a, b) => (a.distanceKm || 0) - (b.distanceKm || 0));
-
     const strictlyUnder10 = sorted.filter((e) => typeof e.distanceKm === 'number' && e.distanceKm <= 10.0);
-    const selected = strictlyUnder10.length > 0 ? strictlyUnder10 : sorted;
+    const cityName = userLocation.cityName || 'Lomé';
+    const cityMatches = allEventsWithDistance.filter((event) =>
+      (event.city || '').toLocaleLowerCase().includes(cityName.toLocaleLowerCase())
+    );
+    const selected = strictlyUnder10.length > 0 ? strictlyUnder10 : cityMatches.length > 0 ? cityMatches : sorted;
 
-    // Plafonnement strict à 12 événements max pour garder le flux fini et performant
     return {
       title: t('events', 'home.nearbyTitle'),
-      subtitle: t('events', 'home.nearbyAround').replace('{city}', userLocation.cityName || 'GPS'),
+      subtitle: userLocation.isActual
+        ? t('events', 'home.nearbyAround').replace('{city}', cityName)
+        : t('events', 'home.nearbyCityFallback').replace('{city}', cityName),
       events: selected.slice(0, 12),
-      isActual: true,
+      isActual: userLocation.isActual,
     };
   }, [allEventsWithDistance, userLocation, t]);
 
@@ -610,7 +605,7 @@ export function HomeScreen({
             onEventClick={onEventClick}
             onBookEvent={onBookEvent || onEventClick}
           />
-        ) : null}
+        ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noDiscoveryEvents')} />}
       </section>
 
       {/* SECTION 2: Explorer par catégorie */}
@@ -728,18 +723,45 @@ export function HomeScreen({
       )}
 
       {/* SECTION 3: Tendances de la semaine (placé sous la section catégorie) */}
-      {loading && trending.length === 0 ? (
-        <section className="mt-8 px-5 gba-section-defer" aria-label={t('events', 'trending')}>
-          <TrendingDeckSkeleton />
-        </section>
-      ) : trending.length > 0 ? (
-        <section className="mt-8 px-5 gba-section-defer" aria-label={t('events', 'trending')}>
-          <TrendingDeck events={trending} onEventClick={onEventClick} onBookEvent={onBookEvent || onEventClick} />
-        </section>
-      ) : null}
+      <section className="mt-8 px-5 gba-section-defer" aria-label={t('events', 'trending')}>
+        {loading && trending.length === 0 ? <TrendingDeckSkeleton /> : trending.length > 0
+          ? <TrendingDeck events={trending} onEventClick={onEventClick} onBookEvent={onBookEvent || onEventClick} />
+          : <EmptyState title={t('events', 'home.trendingNotReady')} description={t('events', 'home.noTrendData')} />}
+      </section>
+
+      {/* Rubriques temporelles alimentées par le même moteur de découverte */}
+      <section className="mt-9 px-5" aria-label={t('events', 'home.weekendEvents')}>
+        <div className="mb-3.5">
+          <h2 className="text-xl sm:text-2xl font-black tracking-[-0.04em] text-[#17131d] dark:text-white">{t('events', 'home.weekendEvents')}</h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('events', 'home.weekendSubtitle')}</p>
+        </div>
+        {weekendEvents.length > 0 ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          {weekendEvents.map((event) => <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />)}
+        </div> : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noWeekendEvents')} />}
+      </section>
+
+      <section className="mt-9 px-5" aria-label={t('events', 'home.newestEvents')}>
+        <div className="mb-3.5">
+          <h2 className="text-xl sm:text-2xl font-black tracking-[-0.04em] text-[#17131d] dark:text-white">{t('events', 'home.newestEvents')}</h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('events', 'home.newestSubtitle')}</p>
+        </div>
+        {newestEvents.length > 0 ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          {newestEvents.map((event) => <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />)}
+        </div> : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noNewestEvents')} />}
+      </section>
+
+      <section className="mt-9 px-5" aria-label={t('events', 'home.lastChanceEvents')}>
+        <div className="mb-3.5">
+          <h2 className="text-xl sm:text-2xl font-black tracking-[-0.04em] text-[#17131d] dark:text-white">{t('events', 'home.lastChanceEvents')}</h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('events', 'home.lastChanceSubtitle')}</p>
+        </div>
+        {lastChanceEvents.length > 0 ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          {lastChanceEvents.map((event) => <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />)}
+        </div> : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noLastChanceEvents')} />}
+      </section>
 
       {/* SECTION 4: Proximité / Sorties locales (Strictement masqué si la localisation n'est pas autorisée) */}
-      {userLocation.isActual && nearbySectionData.events.length > 0 && (
+      {(
         <section className="mt-8 px-5 gba-section-defer" aria-label={nearbySectionData.title}>
           {/* En-tête aérée et ergonomique (iOS 27 - Zéro troncature) */}
           <div className="flex flex-col gap-1.5 mb-3.5">
@@ -773,7 +795,7 @@ export function HomeScreen({
 
           {/* Tuiles défilables horizontales modernes compactes */}
           <div className="flex gap-3.5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-1.5 gba-scroll-fade">
-            {nearbySectionData.events.map((event) => (
+            {nearbySectionData.events.length > 0 ? nearbySectionData.events.map((event) => (
               <NearbyEventTile
                 key={event.id}
                 event={event}
@@ -781,13 +803,13 @@ export function HomeScreen({
                 onClick={() => onEventClick(event)}
                 onBook={onBookEvent ? () => onBookEvent(event) : undefined}
               />
-            ))}
+            )) : <div className="w-full"><EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noNearbyEvents')} /></div>}
           </div>
         </section>
       )}
 
       {/* SECTION 5: Recommandé pour vous (Algorithme fondé sur les goûts, affinités et tendances) */}
-      {recommendedEvents.length > 0 && (
+      {(
         <section className="mt-9 px-5 gba-section-defer" aria-label={t('events', 'recommended')}>
           <div className="flex items-center justify-between mb-3.5">
             <div className="flex items-center gap-2.5">
@@ -814,16 +836,18 @@ export function HomeScreen({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {recommendedEvents.slice(0, 4).map((event) => (
-              <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />
-            ))}
-          </div>
+          {recommendedEvents.length > 0 ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {recommendedEvents.slice(0, 4).map((event) => (
+                <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />
+              ))}
+            </div>
+          ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noRecommendations')} />}
         </section>
       )}
 
       {/* SECTION 6: Événements 100% Gratuits */}
-      {freeEvents.length > 0 && (
+      {(
         <section className="mt-9 px-5" aria-label={t('events', 'home.freeEvents')}>
           <div className="flex items-center justify-between mb-3.5">
             <div className="flex items-center gap-2.5">
@@ -850,16 +874,18 @@ export function HomeScreen({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {freeEvents.slice(0, 4).map((event) => (
-              <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />
-            ))}
-          </div>
+          {freeEvents.length > 0 ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {freeEvents.slice(0, 4).map((event) => (
+                <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />
+              ))}
+            </div>
+          ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noFreeEvents')} />}
         </section>
       )}
 
       {/* SECTION 7: À ne pas manquer */}
-      {unmissableEvents.length > 0 && (
+      {(
         <section className="mt-9 px-5" aria-label={t('events', 'home.unmissable')}>
           <div className="flex items-center justify-between mb-3.5">
             <div className="flex items-center gap-2.5">
@@ -886,11 +912,13 @@ export function HomeScreen({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {unmissableEvents.slice(0, 4).map((event) => (
-              <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />
-            ))}
-          </div>
+          {unmissableEvents.length > 0 ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {unmissableEvents.slice(0, 4).map((event) => (
+                <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />
+              ))}
+            </div>
+          ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noUnmissableEvents')} />}
         </section>
       )}
 
