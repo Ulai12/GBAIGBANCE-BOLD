@@ -71,6 +71,8 @@ struct EventIn {
     #[serde(default)]
     capacity: i64,
     #[serde(default)]
+    unlimited_capacity: bool,
+    #[serde(default)]
     latitude: Option<f64>,
     #[serde(default)]
     longitude: Option<f64>,
@@ -1170,13 +1172,46 @@ fn discovery(input: &Value) -> Value {
     let followed_artists: HashSet<String> = serde_json::from_value(input["followed_artist_ids"].clone()).unwrap_or_default();
     let liked_ids: HashSet<String> = serde_json::from_value(input["liked_event_ids"].clone()).unwrap_or_default();
 
+    // Le cœur ne distribue jamais un brouillon, un événement inactif ou terminé.
     let valid: Vec<&EventIn> = events.iter()
-        .filter(|event| !event.id.trim().is_empty() && !event.terminated && (event.ends_at_ms <= 0 || event.ends_at_ms > now_ms))
+        .filter(|event| !event.id.trim().is_empty() && event.active && !event.terminated
+            && (event.ends_at_ms <= 0 || event.ends_at_ms > now_ms))
         .collect();
 
+    // Les sélections éditoriales gardent la priorité. La Une se complète avec
+    // des événements réels lorsque le catalogue n'a pas encore de curation manuelle.
     let mut featured: Vec<(&EventIn, f64)> = valid.iter().filter(|event| event.featured)
-        .map(|event| (*event, 1.0)).collect();
-    featured.sort_by(|a, b| a.0.starts_at_ms.cmp(&b.0.starts_at_ms));
+        .map(|event| (*event, 10_000.0)).collect();
+    if featured.len() < 8 {
+        let mut fallback: Vec<(&EventIn, f64)> = valid.iter().filter(|event| !event.featured).map(|event| {
+            let completeness = (!event.title.trim().is_empty()) as u8 as f64 * 3.0
+                + (!event.city.trim().is_empty()) as u8 as f64
+                + (!event.description.trim().is_empty()) as u8 as f64;
+            let upcoming = if event.starts_at_ms >= now_ms && event.starts_at_ms > 0 { 24.0 } else { 0.0 };
+            let engagement = (event.likes.max(0) as f64 * 3.0
+                + event.attendees.max(0) as f64 * 4.0
+                + event.views.max(0) as f64 * 0.5).ln_1p() * 3.0;
+            let age_days = if now_ms > 0 && event.created_at_ms > 0 {
+                ((now_ms - event.created_at_ms).max(0) as f64 / 86_400_000.0).min(365.0)
+            } else { 180.0 };
+            (*event, completeness + upcoming + engagement + 12.0 / (1.0 + age_days / 30.0))
+        }).collect();
+        fallback.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal)
+            .then(a.0.id.cmp(&b.0.id)));
+        let mut seen: HashSet<String> = featured.iter().map(|(event, _)| event.id.clone()).collect();
+        for (event, score) in fallback {
+            if featured.len() >= 8 { break; }
+            if seen.insert(event.id.clone()) { featured.push((event, score)); }
+        }
+    }
+    featured.sort_by(|a, b| {
+        let a_curated = a.1 >= 10_000.0;
+        let b_curated = b.1 >= 10_000.0;
+        b_curated.cmp(&a_curated)
+            .then_with(|| if a_curated { a.0.starts_at_ms.cmp(&b.0.starts_at_ms) }
+                else { b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal) })
+            .then(a.0.id.cmp(&b.0.id))
+    });
     let featured_ids: Vec<String> = featured.into_iter().take(8).map(|(event, _)| event.id.clone()).collect();
 
     let trending_ranked: Vec<(&EventIn, f64)> = valid.iter().filter_map(|event| {
@@ -1200,11 +1235,16 @@ fn discovery(input: &Value) -> Value {
         }).collect();
     let upcoming_ids = diversify_discovery(upcoming_ranked, 8);
 
+    // Inclure les événements commencés avant vendredi s'ils se poursuivent pendant le week-end.
     let weekend_ranked: Vec<(&EventIn, f64)> = valid.iter()
-        .filter(|event| event.starts_at_ms >= weekend_start_ms
-            && event.starts_at_ms < weekend_end_ms
-            && weekend_start_ms > 0 && weekend_end_ms > weekend_start_ms)
-        .map(|event| (*event, event.likes.max(0) as f64 + event.attendees.max(0) as f64 * 2.0))
+        .filter(|event| weekend_start_ms > 0 && weekend_end_ms > weekend_start_ms
+            && event.starts_at_ms > 0 && event.starts_at_ms < weekend_end_ms
+            && (event.starts_at_ms >= weekend_start_ms
+                || (event.ends_at_ms > 0 && event.ends_at_ms >= weekend_start_ms)))
+        .map(|event| {
+            let relevance = event.likes.max(0) as f64 * 2.0 + event.attendees.max(0) as f64 * 3.0;
+            (*event, relevance + if event.starts_at_ms >= weekend_start_ms { 5.0 } else { 0.0 })
+        })
         .collect();
     let weekend_ids = diversify_discovery(weekend_ranked, 8);
 
@@ -1220,13 +1260,16 @@ fn discovery(input: &Value) -> Value {
     let newest_ids = diversify_discovery(newest_ranked, 8);
 
     let last_chance_ranked: Vec<(&EventIn, f64)> = valid.iter().filter_map(|event| {
-        let remaining = event.capacity - event.attendees;
-        let low_stock = event.capacity > 0 && remaining > 0
+        // Une capacité illimitée ou inconnue ne peut pas produire une alerte de stock.
+        let remaining = event.capacity.saturating_sub(event.attendees.max(0));
+        let low_stock = !event.unlimited_capacity && event.capacity > 0 && remaining > 0
             && (remaining as f64 / event.capacity as f64) <= 0.15;
-        let closing_soon = event.sales_end_at_ms > now_ms && event.sales_end_at_ms - now_ms <= 48 * 3_600_000;
-        if !low_stock && !closing_soon { return None; }
-        let urgency = if closing_soon { 100.0 } else { 50.0 };
-        Some((*event, urgency + event.attendees.max(0) as f64))
+        let closes_within_72h = event.sales_end_at_ms > now_ms
+            && event.sales_end_at_ms - now_ms <= 72 * 3_600_000;
+        if !low_stock && !closes_within_72h { return None; }
+        let stock_urgency = if low_stock { 60.0 + (1.0 - remaining as f64 / event.capacity as f64) * 20.0 } else { 0.0 };
+        let closing_urgency = if closes_within_72h { 100.0 } else { 0.0 };
+        Some((*event, closing_urgency + stock_urgency))
     }).collect();
     let last_chance_ids = diversify_discovery(last_chance_ranked, 8);
 
@@ -1468,21 +1511,61 @@ mod tests {
     }
 
     #[test]
-    fn discovery_requires_real_engagement_for_trending_and_real_stock_for_last_chance() {
+    fn discovery_fills_featured_with_real_events_without_faking_editorial_flags() {
+        let now = 1_700_000_000_000i64;
+        let raw = format!(
+            r#"{{"op":"discover","now_ms":{now},"events":[
+              {{"id":"future","title":"Future show","city":"Lome","description":"Real listing","active":true,"starts_at_ms":{},"created_at_ms":{now}}},
+              {{"id":"curated","title":"Curated","active":true,"featured":true,"starts_at_ms":{}}},
+              {{"id":"draft","title":"Draft","active":false,"featured":true,"starts_at_ms":{}}}
+            ]}}"#,
+            now + 86_400_000, now + 172_800_000, now + 86_400_000
+        );
+        let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
+        let featured = value["featured"].as_array().unwrap();
+        assert!(featured.iter().any(|id| id == "curated"));
+        assert!(featured.iter().any(|id| id == "future"));
+        assert!(!featured.iter().any(|id| id == "draft"));
+    }
+
+    #[test]
+    fn discovery_includes_weekend_overlap_and_excludes_unlimited_last_chance() {
+        let now = 1_700_000_000_000i64;
+        let weekend_start = now + 2 * 86_400_000;
+        let weekend_end = weekend_start + 3 * 86_400_000;
+        let close = now + 24 * 3_600_000;
+        let raw = format!(
+            r#"{{"op":"discover","now_ms":{now},"weekend_start_ms":{weekend_start},"weekend_end_ms":{weekend_end},
+            "events":[
+              {{"id":"overlap","title":"Overlapping event","active":true,"starts_at_ms":{},"ends_at_ms":{weekend_start}}},
+              {{"id":"limited","title":"Limited event","active":true,"starts_at_ms":{},"capacity":100,"attendees":90}},
+              {{"id":"unlimited","title":"Unlimited event","active":true,"starts_at_ms":{},"capacity":100,"attendees":99,"unlimited_capacity":true}},
+              {{"id":"closing","title":"Closing soon","active":true,"starts_at_ms":{},"sales_end_at_ms":{close}}}
+            ]}}"#,
+            now + 86_400_000, now + 4 * 86_400_000, now + 4 * 86_400_000, now + 4 * 86_400_000
+        );
+        let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
+        assert!(value["weekend"].as_array().unwrap().iter().any(|id| id == "overlap"));
+        let last = value["last_chance"].as_array().unwrap();
+        assert!(last.iter().any(|id| id == "limited"));
+        assert!(last.iter().any(|id| id == "closing"));
+        assert!(!last.iter().any(|id| id == "unlimited"));
+    }
+
+    #[test]
+    fn discovery_requires_real_engagement_for_trending() {
         let now = 1_700_000_000_000i64;
         let raw = format!(
             r#"{{"op":"discover","now_ms":{now},"events":[
               {{"id":"cold","title":"New event","active":true,"starts_at_ms":{},"created_at_ms":{now}}},
-              {{"id":"popular","title":"Popular event","active":true,"starts_at_ms":{},"views":20}},
-              {{"id":"limited","title":"Limited event","active":true,"starts_at_ms":{},"capacity":100,"attendees":90}}
+              {{"id":"popular","title":"Popular event","active":true,"starts_at_ms":{},"views":20}}
             ]}}"#,
-            now + 86_400_000, now + 86_400_000, now + 86_400_000
+            now + 86_400_000, now + 86_400_000
         );
         let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
         let trending = value["trending"].as_array().unwrap();
-        assert!(trending.iter().any(|id| id == "popular"));
-        assert!(trending.iter().any(|id| id == "limited"));
-        assert_eq!(value["last_chance"][0], "limited");
+        assert_eq!(trending.len(), 1);
+        assert_eq!(trending[0], "popular");
     }
 
     #[test]
