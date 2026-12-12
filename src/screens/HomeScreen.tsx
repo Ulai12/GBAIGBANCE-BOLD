@@ -25,7 +25,7 @@ import type { ToastData } from '@/components/Toast';
 import { haptic } from '@/hooks/useHaptics';
 import {
   fetchDiscoveryEvents, fetchEventsByCategory, fetchFeaturedArtists, fetchVerifiedOrganizations,
-  fetchPlatformStats, isEventTerminated, isRealEvent,
+  fetchPlatformStats, isEventTerminated, isEventActive, isRealEvent,
   subscribeToGlobalEventsLive, subscribeToPlatformStatsLive,
   type PlatformStats,
 } from '@/services/events';
