@@ -1241,7 +1241,9 @@ fn discovery(input: &Value) -> Value {
         let age_days = if now_ms > 0 && event.created_at_ms > 0 {
             ((now_ms - event.created_at_ms).max(0) as f64 / 86_400_000.0).clamp(1.0, 365.0)
         } else { 180.0 };
-        let recent_momentum = recent_likes * 14.0;
+        // event_likes fournit une fenêtre de 7 jours, pas un flux de ventes.
+        // La transformation logarithmique limite les emballements dus à un seul pic.
+        let recent_momentum = (recent_likes / 7.0).ln_1p() * 18.0;
         let sustained_interest = (lifetime_engagement / age_days.sqrt()).ln_1p() * 10.0;
         let booking_interest = attendees.ln_1p() * 4.0;
         let days_to_start = if now_ms > 0 && event.starts_at_ms > 0 {
@@ -1269,7 +1271,7 @@ fn discovery(input: &Value) -> Value {
         .map(|event| {
             let relevance = event.likes.max(0) as f64 * 2.0
                 + event.attendees.max(0) as f64 * 3.0
-                + (event.recent_likes_count.max(0) as f64).ln_1p() * 2.0;
+                + (event.recent_likes_count.max(0) as f64 / 7.0).ln_1p() * 2.0;
             (*event, relevance + if event.starts_at_ms >= weekend_start_ms { 5.0 } else { 0.0 })
         })
         .collect();
@@ -1563,6 +1565,25 @@ mod tests {
         let recommended = value["recommended"].as_array().unwrap();
         assert_eq!(recommended[0], "music-match");
         assert!(recommended.iter().any(|id| id == "recent-buzz"));
+    }
+
+    #[test]
+    fn discovery_trending_uses_bounded_seven_day_momentum() {
+        let now = 1_700_000_000_000i64;
+        let raw = format!(
+            r#"{{"op":"discover","now_ms":{now},"events":[
+              {{"id":"steady","active":true,"likes":100,"views":5000,"created_at_ms":{},"starts_at_ms":{}}},
+              {{"id":"rising","active":true,"recent_likes_count":28,"created_at_ms":{},"starts_at_ms":{}}},
+              {{"id":"quiet","active":true,"created_at_ms":{},"starts_at_ms":{}}}
+            ]}}"#,
+            now - 20 * 86_400_000, now + 2 * 86_400_000,
+            now - 2 * 86_400_000, now + 2 * 86_400_000,
+            now - 2 * 86_400_000, now + 2 * 86_400_000
+        );
+        let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
+        let trending = value["trending"].as_array().unwrap();
+        assert!(trending.iter().any(|id| id == "rising"));
+        assert!(!trending.iter().any(|id| id == "quiet"));
     }
 
     #[test]
