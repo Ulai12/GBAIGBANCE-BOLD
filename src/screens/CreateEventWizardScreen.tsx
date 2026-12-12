@@ -1492,8 +1492,6 @@ export function CreateEventWizardScreen({ onBack, onCreated, onToast }: Props) {
                     type="number"
                     min="0"
                     className={fieldClass}
-                    type="number"
-                    min="0"
                     step="1"
                     inputMode="numeric"
                     value={tickets[0]?.price || '0'}
