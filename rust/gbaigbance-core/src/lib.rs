@@ -58,6 +58,26 @@ struct EventIn {
     location: String,
     #[serde(default)]
     terminated: bool,
+    #[serde(default)]
+    created_at_ms: i64,
+    #[serde(default)]
+    ends_at_ms: i64,
+    #[serde(default)]
+    sales_end_at_ms: i64,
+    #[serde(default)]
+    price_min: f64,
+    #[serde(default)]
+    is_free: bool,
+    #[serde(default)]
+    capacity: i64,
+    #[serde(default)]
+    latitude: Option<f64>,
+    #[serde(default)]
+    longitude: Option<f64>,
+    #[serde(default)]
+    organizer_id: String,
+    #[serde(default)]
+    artist_id: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -1096,6 +1116,168 @@ fn fuzzy_search_op(input: &Value) -> Value {
     json!({ "ids": scored.into_iter().map(|(_, id)| id).collect::<Vec<_>>() })
 }
 
+
+fn discovery_distance_km(lat1: f64, lng1: f64, lat2: f64, lng2: f64) -> f64 {
+    let to_rad = |degrees: f64| degrees * std::f64::consts::PI / 180.0;
+    let dlat = to_rad(lat2 - lat1);
+    let dlng = to_rad(lng2 - lng1);
+    let a = (dlat / 2.0).sin().powi(2)
+        + to_rad(lat1).cos() * to_rad(lat2).cos() * (dlng / 2.0).sin().powi(2);
+    6_371.0 * 2.0 * a.sqrt().atan2((1.0 - a).sqrt())
+}
+
+fn diversify_discovery(mut ranked: Vec<(&EventIn, f64)>, limit: usize) -> Vec<String> {
+    ranked.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal)
+        .then(a.0.id.cmp(&b.0.id)));
+    let mut selected = Vec::new();
+    let mut organizer_counts: HashMap<String, usize> = HashMap::new();
+    let mut category_counts: HashMap<String, usize> = HashMap::new();
+    let mut deferred = Vec::new();
+
+    for (event, _) in ranked {
+        let organizer = if event.organizer_id.trim().is_empty() { format!("event:{}", event.id) } else { event.organizer_id.clone() };
+        let category = if event.category.trim().is_empty() { "other".to_string() } else { event.category.to_lowercase() };
+        let organizer_count = *organizer_counts.get(&organizer).unwrap_or(&0);
+        let category_count = *category_counts.get(&category).unwrap_or(&0);
+        if organizer_count >= 2 || category_count >= 3 {
+            deferred.push((event.id.clone(), organizer, category));
+            continue;
+        }
+        selected.push(event.id.clone());
+        *organizer_counts.entry(organizer).or_insert(0) += 1;
+        *category_counts.entry(category).or_insert(0) += 1;
+        if selected.len() >= limit { return selected; }
+    }
+
+    for (id, _, _) in deferred {
+        if selected.len() >= limit { break; }
+        if !selected.contains(&id) { selected.push(id); }
+    }
+    selected
+}
+
+fn discovery(input: &Value) -> Value {
+    let events: Vec<EventIn> = serde_json::from_value(input["events"].clone()).unwrap_or_default();
+    let now_ms = input["now_ms"].as_i64().unwrap_or(0);
+    let weekend_start_ms = input["weekend_start_ms"].as_i64().unwrap_or(0);
+    let weekend_end_ms = input["weekend_end_ms"].as_i64().unwrap_or(0);
+    let latitude = input["latitude"].as_f64();
+    let longitude = input["longitude"].as_f64();
+    let radius_km = input["radius_km"].as_f64().unwrap_or(50.0).clamp(1.0, 300.0);
+    let preferences: Vec<String> = serde_json::from_value(input["preferred_categories"].clone()).unwrap_or_default();
+    let followed_orgs: HashSet<String> = serde_json::from_value(input["followed_organizer_ids"].clone()).unwrap_or_default();
+    let followed_artists: HashSet<String> = serde_json::from_value(input["followed_artist_ids"].clone()).unwrap_or_default();
+    let liked_ids: HashSet<String> = serde_json::from_value(input["liked_event_ids"].clone()).unwrap_or_default();
+
+    let valid: Vec<&EventIn> = events.iter()
+        .filter(|event| !event.id.trim().is_empty() && !event.terminated)
+        .collect();
+
+    let mut featured: Vec<(&EventIn, f64)> = valid.iter().filter(|event| event.featured)
+        .map(|event| (*event, 1.0)).collect();
+    featured.sort_by(|a, b| a.0.starts_at_ms.cmp(&b.0.starts_at_ms));
+    let featured_ids: Vec<String> = featured.into_iter().take(8).map(|(event, _)| event.id.clone()).collect();
+
+    let trending_ranked: Vec<(&EventIn, f64)> = valid.iter().filter_map(|event| {
+        let engagement = event.likes.max(0) as f64 * 3.0
+            + event.attendees.max(0) as f64 * 4.0
+            + event.views.max(0) as f64 * 0.5;
+        if engagement <= 0.0 { return None; }
+        let days_to_start = if now_ms > 0 && event.starts_at_ms > 0 {
+            (event.starts_at_ms - now_ms) as f64 / 86_400_000.0
+        } else { 30.0 };
+        let temporal = if (0.0..=7.0).contains(&days_to_start) { 8.0 } else { 0.0 };
+        Some((*event, engagement.ln_1p() * 12.0 + temporal))
+    }).collect();
+    let trending_ids = diversify_discovery(trending_ranked, 8);
+
+    let upcoming_ranked: Vec<(&EventIn, f64)> = valid.iter()
+        .filter(|event| event.starts_at_ms >= now_ms && event.starts_at_ms > 0)
+        .map(|event| {
+            let hours = (event.starts_at_ms - now_ms).max(0) as f64 / 3_600_000.0;
+            (*event, 1_000.0 / (1.0 + hours))
+        }).collect();
+    let upcoming_ids = diversify_discovery(upcoming_ranked, 8);
+
+    let weekend_ranked: Vec<(&EventIn, f64)> = valid.iter()
+        .filter(|event| event.starts_at_ms >= weekend_start_ms
+            && event.starts_at_ms < weekend_end_ms
+            && weekend_start_ms > 0 && weekend_end_ms > weekend_start_ms)
+        .map(|event| (*event, event.likes.max(0) as f64 + event.attendees.max(0) as f64 * 2.0))
+        .collect();
+    let weekend_ids = diversify_discovery(weekend_ranked, 8);
+
+    let free_ranked: Vec<(&EventIn, f64)> = valid.iter()
+        .filter(|event| event.is_free || event.price_min <= 0.0)
+        .map(|event| (*event, event.starts_at_ms as f64))
+        .collect();
+    let free_ids = diversify_discovery(free_ranked, 8);
+
+    let newest_ranked: Vec<(&EventIn, f64)> = valid.iter()
+        .map(|event| (*event, if event.created_at_ms > 0 { event.created_at_ms as f64 } else { event.starts_at_ms as f64 }))
+        .collect();
+    let newest_ids = diversify_discovery(newest_ranked, 8);
+
+    let last_chance_ranked: Vec<(&EventIn, f64)> = valid.iter().filter_map(|event| {
+        let remaining = event.capacity - event.attendees;
+        let low_stock = event.capacity > 0 && remaining > 0
+            && (remaining as f64 / event.capacity as f64) <= 0.15;
+        let closing_soon = event.sales_end_at_ms > now_ms && event.sales_end_at_ms - now_ms <= 48 * 3_600_000;
+        if !low_stock && !closing_soon { return None; }
+        let urgency = if closing_soon { 100.0 } else { 50.0 };
+        Some((*event, urgency + event.attendees.max(0) as f64))
+    }).collect();
+    let last_chance_ids = diversify_discovery(last_chance_ranked, 8);
+
+    let nearby_ranked: Vec<(&EventIn, f64)> = valid.iter().filter_map(|event| {
+        let (lat, lng) = (latitude?, longitude?);
+        let (event_lat, event_lng) = (event.latitude?, event.longitude?);
+        let distance = discovery_distance_km(lat, lng, event_lat, event_lng);
+        if distance > radius_km { return None; }
+        Some((*event, 1_000.0 - distance))
+    }).collect();
+    let nearby_ids = diversify_discovery(nearby_ranked, 8);
+
+    let recommended_ranked: Vec<(&EventIn, f64)> = valid.iter().map(|event| {
+        let category = event.category.to_lowercase();
+        let preference_score = if preferences.iter().any(|pref| !pref.trim().is_empty() && category.contains(&pref.to_lowercase())) { 35.0 } else { 0.0 };
+        let social_score = if followed_orgs.contains(&event.organizer_id) || followed_artists.contains(&event.artist_id) { 40.0 } else { 0.0 };
+        let liked_score = if liked_ids.contains(&event.id) { 25.0 } else { 0.0 };
+        let engagement = (event.likes.max(0) as f64 * 3.0 + event.attendees.max(0) as f64 * 4.0 + event.views.max(0) as f64 * 0.5).ln_1p();
+        let freshness_days = if now_ms > 0 && event.created_at_ms > 0 {
+            ((now_ms - event.created_at_ms).max(0) as f64 / 86_400_000.0).min(365.0)
+        } else { 180.0 };
+        let freshness_score = 18.0 / (1.0 + freshness_days / 14.0);
+        let upcoming_score = if event.starts_at_ms >= now_ms && event.starts_at_ms > 0 { 12.0 } else { 0.0 };
+        (*event, preference_score + social_score + liked_score + engagement * 2.0 + freshness_score + upcoming_score)
+    }).collect();
+    let recommended_ids = diversify_discovery(recommended_ranked, 8);
+
+    let unmissable_ranked: Vec<(&EventIn, f64)> = valid.iter().map(|event| {
+        let completeness = (!event.title.trim().is_empty()) as u8 as f64 * 2.0
+            + (!event.city.trim().is_empty()) as u8 as f64
+            + (!event.description.trim().is_empty()) as u8 as f64;
+        let upcoming = if event.starts_at_ms >= now_ms && event.starts_at_ms > 0 { 10.0 } else { 0.0 };
+        let engagement = (event.likes.max(0) as f64 + event.attendees.max(0) as f64 * 2.0).ln_1p();
+        (*event, completeness + upcoming + engagement)
+    }).collect();
+    let unmissable_ids = diversify_discovery(unmissable_ranked, 8);
+
+    json!({
+        "featured": featured_ids,
+        "trending": trending_ids,
+        "upcoming": upcoming_ids,
+        "weekend": weekend_ids,
+        "free": free_ids,
+        "newest": newest_ids,
+        "last_chance": last_chance_ids,
+        "nearby": nearby_ids,
+        "recommended": recommended_ids,
+        "unmissable": unmissable_ids,
+        "candidate_count": valid.len()
+    })
+}
+
 fn dispatch_value(input: &Value) -> Value {
     match input["op"].as_str().unwrap_or("") {
         "platform_stats" => platform_stats(input),
@@ -1106,6 +1288,7 @@ fn dispatch_value(input: &Value) -> Value {
         "organizer_series" => organizer_series(input),
         "stock" => stock(input),
         "trend" => trend(input),
+        "discover" => discovery(input),
         "haversine" => haversine_op(input),
         "nearby_events" => nearby_events_op(input),
         "ticket_signature" => ticket_signature_op(input),
