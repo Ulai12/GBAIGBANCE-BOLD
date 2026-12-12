@@ -927,3 +927,33 @@ Amélioration significative de la cohérence i18n sur l'écran d'édition d'év�
 
 ## Incidents
 - 2026-12-11 : tentative initiale via connecteur a écrit un placeholder sur EditEventScreen.tsx (taille 31 o). Restauré immédiatement via gh api depuis la version saine précédente (76780 o), puis modifications appliquées proprement. Cause : argument content non injecté correctement dans l'appel outil connecteur. Aucune perte de données.
+
+## 2026-12-12 — Localisation progressive EditEventScreen : labels principaux, médias, toasts, a11y save (P1)
+
+### Objectif
+Amélioration significative de la cohérence i18n sur l'écran d'édition. Les labels visibles (en-tête, description, dates, capacité, couverture, vidéo, types de billets, recherche artistes, bannière événement passé, boutons d'action) et de nombreux toasts/erreurs sont désormais traduits FR/EN. Correction d'un placeholder cassé (littéral au lieu d'interpolation). Cible tactile + focus-visible sur le bouton Enregistrer.
+
+### Changements
+- `src/screens/EditEventScreen.tsx` : 
+  - Remplacement de ~40 hardcodes par `t('events', 'edit.*')` et `edit.toasts.*`
+  - Fix `placeholder={t(...)}` (était une chaîne littérale)
+  - Interpolation simple pour toasts avec `{name}` / `{count}`
+  - Bouton Enregistrer : `min-h-[44px]` + `focus-visible:ring-2`
+  - Réutilisation de clés existantes quand pertinent (ex. titleRequired du wizard)
+- `src/locales/fr/events.json` et `en/events.json` : ajout de nombreuses clés sous `edit` (header, terminated, description, dates, media, tickets types, collabs, modal texts) et extension de `edit.toasts`
+
+### Vérifications
+- Édition locale via clone git (évite connecteur). Tailles avant : TSX 77257 o, FR 23366 o, EN 20587 o.
+- Après : TSX ~77606 o (+0,5 %), FR ~30967 o, EN ~27793 o (augmentations voulues par ajout de clés).
+- Contenu vérifié localement (headerTitle présent, placeholder interpolé, min-h-[44px] sur save).
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, test switch FR/EN complet sur tous les nouveaux labels, rendu 320px, navigation clavier.
+
+### Prochaine étape
+- Continuer localisation des labels restants (galerie, types de billets détaillés, modales secondaires, textes de confirmation).
+- Polish a11y sur autres boutons d'action (reprogrammer, aftermovie, etc.).
+- QA manuelle du flux édition en FR/EN, dark mode, 320–414px.
+
+## Incidents
+- Aucun cette session. Édition via clone local + git push (évite connecteur).

@@ -250,7 +250,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
 
         if (isCancelled) return;
         if (!eventData) {
-          setError('Événement introuvable');
+          setError(t('events', 'edit.toasts.eventNotFound'));
           return;
         }
 
@@ -295,10 +295,10 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
           setTickets([
             {
               ticket_type: 'standard',
-              label: 'Billet Standard',
+              label: t('events', 'edit.toasts.defaultTicketLabel'),
               price: String(eventData.price_min || 0),
               quantity_total: '100',
-              description: "Accès standard à l'événement",
+              description: t('events', 'edit.toasts.defaultTicketDesc'),
               quantity_sold: 0,
             },
           ]);
@@ -307,7 +307,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
         setExistingCollabs(collabData || []);
       } catch (err) {
         if (!isCancelled) {
-          setError(err instanceof Error ? err.message : 'Erreur de chargement');
+          setError(err instanceof Error ? err.message : t('events', 'edit.toasts.loadError'));
         }
       } finally {
         if (!isCancelled) setLoading(false);
@@ -427,7 +427,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
     ]);
     setArtistSearch('');
     setArtistResults([]);
-    onToast({ message: `${artist.name} ajouté aux artistes invités`, type: 'success' });
+    onToast({ message: t('events', 'edit.toasts.artistAdded').replace('{name}', artist.name), type: 'success' });
   };
 
   const handleRemoveExistingCollab = async (collabId: string) => {
@@ -458,7 +458,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
     const target = tickets[index];
     if (target && target.quantity_sold && target.quantity_sold > 0) {
       onToast({
-        message: `Impossible de supprimer ce pass : ${target.quantity_sold} billet(s) déjà vendu(s).`,
+        message: t('events', 'edit.toasts.ticketHasSales').replace('{count}', String(target.quantity_sold)),
         type: 'error',
       });
       return;
@@ -473,12 +473,12 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
   // Reschedule Action for Terminated Events
   const handleExecuteReschedule = () => {
     if (!rescheduleDate) {
-      onToast({ message: 'Veuillez choisir une date future', type: 'error' });
+      onToast({ message: t('events', 'edit.toasts.chooseFutureDate'), type: 'error' });
       return;
     }
     const chosenStart = new Date(rescheduleDate);
     if (chosenStart.getTime() <= Date.now()) {
-      onToast({ message: 'La date choisie doit être dans le futur', type: 'error' });
+      onToast({ message: t('events', 'edit.toasts.dateMustBeFuture'), type: 'error' });
       return;
     }
 
@@ -489,7 +489,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
     setStatus('published');
     setShowRescheduleModal(false);
     onToast({
-      message: 'Nouvelle date programmée et statut remis en ligne ! Cliquez sur Enregistrer pour confirmer.',
+      message: t('events', 'edit.toasts.rescheduleSuccess'),
       type: 'success',
     });
   };
@@ -510,10 +510,10 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
       if (deleteMode === 'cancel') {
         await cancelEvent(eventId);
         setStatus('cancelled');
-        onToast({ message: 'Événement marqué comme annulé.', type: 'info' });
+        onToast({ message: t('events', 'edit.toasts.eventCancelled'), type: 'info' });
       } else {
         await deleteEvent(eventId);
-        onToast({ message: 'Événement supprimé définitivement.', type: 'success' });
+        onToast({ message: t('events', 'edit.toasts.eventDeleted'), type: 'success' });
         window.dispatchEvent(new CustomEvent('gba-refresh-events'));
         onBack();
         return;
@@ -521,7 +521,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
       setShowDeleteModal(false);
       window.dispatchEvent(new CustomEvent('gba-refresh-events'));
     } catch {
-      onToast({ message: 'Erreur lors de l’opération', type: 'error' });
+      onToast({ message: t('events', 'edit.toasts.operationError'), type: 'error' });
     } finally {
       setDeleting(false);
     }
@@ -529,19 +529,19 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
 
   const handleSave = async () => {
     if (!title.trim()) {
-      onToast({ message: 'Le titre est obligatoire', type: 'error' });
+      onToast({ message: t('events', 'creation.wizard.errors.titleRequired'), type: 'error' });
       setActiveTab('infos');
       return;
     }
     if (!startsAt) {
-      onToast({ message: 'La date et l’heure de début sont requises', type: 'error' });
+      onToast({ message: t('events', 'edit.toasts.startRequired'), type: 'error' });
       setActiveTab('location_dates');
       return;
     }
 
     // Chronological validation
     if (endsAt && new Date(endsAt).getTime() < new Date(startsAt).getTime()) {
-      onToast({ message: 'La date de fin doit être postérieure à la date de début', type: 'error' });
+      onToast({ message: t('events', 'edit.toasts.endAfterStart'), type: 'error' });
       setActiveTab('location_dates');
       return;
     }
@@ -591,7 +591,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
       const ticketPayload = tickets.map((t) => ({
         id: t.id,
         ticket_type: t.ticket_type,
-        label: t.label.trim() || 'Billet Standard',
+        label: t.label.trim() || t('events', 'edit.toasts.defaultTicketLabel'),
         price: Number(t.price) || 0,
         quantity_total: Number(t.quantity_total) || 100,
         description: t.description.trim() || undefined,
@@ -611,7 +611,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
           category,
           main_category: mainCategory,
           subcategory,
-          location_name: locationName.trim() || 'Lieu à définir',
+          location_name: locationName.trim() || t('events', 'edit.toasts.locationToDefine'),
           location_address: locationAddress.trim() || null,
           city,
           country,
@@ -634,16 +634,16 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
       if (updated) {
         window.dispatchEvent(new CustomEvent('gba-refresh-events'));
         window.dispatchEvent(new CustomEvent('gba-event-updated', { detail: { event: updated } }));
-        onToast({ message: 'Événement mis à jour avec succès !', type: 'success' });
+        onToast({ message: t('events', 'edit.toasts.updateSuccess'), type: 'success' });
         onSaved(updated);
       } else {
         window.dispatchEvent(new CustomEvent('gba-refresh-events'));
-        onToast({ message: 'Événement mis à jour !', type: 'success' });
+        onToast({ message: t('events', 'edit.toasts.updateSuccessShort'), type: 'success' });
         onBack();
       }
     } catch (err) {
       onToast({
-        message: err instanceof Error ? err.message : 'Erreur lors de la sauvegarde',
+        message: err instanceof Error ? err.message : t('events', 'edit.toasts.saveError'),
         type: 'error',
       });
     } finally {
@@ -659,7 +659,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 text-[#6600FF] animate-spin" />
           <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-            Chargement de l'événement en cours...
+            {t('events', 'edit.toasts.loadError')}...
           </p>
         </div>
       </div>
@@ -681,10 +681,10 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
           </button>
           <div className="min-w-0">
             <h1 className="text-sm font-black tracking-tight leading-tight line-clamp-1">
-              Modifier l'événement
+              {t('events', 'edit.headerTitle')}
             </h1>
             <p className="text-[11px] text-gray-400 font-medium line-clamp-1">
-              {title || 'Sans titre'}
+              {title || t('events', 'edit.untitled')}
             </p>
           </div>
         </div>
@@ -694,14 +694,14 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="px-4 py-2 rounded-full bg-[#6600FF] text-white text-xs font-bold hover:bg-[#5200cc] transition-all shadow-sm shadow-[#6600FF]/30 active:scale-95 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-full bg-[#6600FF] text-white text-xs font-bold hover:bg-[#5200cc] transition-all shadow-sm shadow-[#6600FF]/30 active:scale-95 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829]"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Save className="w-4 h-4" />
             )}
-            <span>Enregistrer</span>
+            <span>{t('events', 'edit.save')}</span>
           </button>
         </div>
       </header>
@@ -718,14 +718,14 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                    Événement passé / Archivé
+                    {t('events', 'edit.terminatedTitle')}
                   </h3>
                   <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
-                    Terminé
+                    {t('events', 'edit.terminatedBadge')}
                   </span>
                 </div>
                 <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
-                  Cet événement s'est achevé. La billetterie est automatiquement clôturée. Vous pouvez publier les photos souvenirs & aftermovie, ou le reprogrammer pour une nouvelle date.
+                  {t('events', 'edit.terminatedDesc')}
                 </p>
               </div>
             </div>
@@ -744,7 +744,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                 className="px-3.5 py-2.5 rounded-2xl bg-[#6600FF] hover:bg-[#5200cc] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm shadow-[#6600FF]/25 active:scale-95 transition-all cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>Reprogrammer une édition</span>
+                <span>{t('events', 'edit.reschedule')}</span>
               </button>
 
               <button
@@ -753,7 +753,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                 className="px-3.5 py-2.5 rounded-2xl bg-white dark:bg-white/10 hover:bg-black/5 text-[#17131D] dark:text-white border border-black/10 dark:border-white/10 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
               >
                 <Film className="w-3.5 h-3.5 text-[#6600FF]" />
-                <span>Ajouter l'Aftermovie & Photos</span>
+                <span>{t('events', 'edit.addAftermovie')}</span>
               </button>
             </div>
           </div>
@@ -989,12 +989,12 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             {/* Description */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
-                Description détaillée du programme
+                {t('events', 'edit.descriptionLabel')}
               </label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="{t('events', 'edit.descriptionPlaceholder')}"
+                placeholder={t('events', 'edit.descriptionPlaceholder')}
                 rows={5}
                 className="w-full px-4 py-3.5 bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl text-sm text-[#17131D] dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6600FF]/40 shadow-xs leading-relaxed"
               />
@@ -1057,7 +1057,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
-                  Pays
+                  {t('events', 'edit.countryLabel')}
                 </label>
                 <select
                   value={country}
@@ -1077,7 +1077,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
-                  Date & Heure de début *
+                  {t('events', 'edit.startDateLabel')}
                 </label>
                 <div className="relative">
                   <Calendar className="w-4 h-4 text-[#6600FF] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -1092,7 +1092,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
-                  Date & Heure de fin
+                  {t('events', 'edit.endDateLabel')}
                 </label>
                 <div className="relative">
                   <Clock className="w-4 h-4 text-purple-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -1109,13 +1109,13 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             {/* Capacity */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
-                Capacité totale du lieu (nombre de places)
+                {t('events', 'edit.capacityLabel')}
               </label>
               <input
                 type="number"
                 value={capacity}
                 onChange={(e) => setCapacity(e.target.value)}
-                placeholder="Ex: 1000"
+                placeholder={t('events', 'edit.capacityPlaceholder')}
                 className="w-full px-4 py-3.5 bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl text-sm font-semibold text-[#17131D] dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6600FF]/40 shadow-xs"
               />
             </div>
@@ -1128,17 +1128,17 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             {/* Cover Image */}
             <div className="p-4 rounded-3xl bg-white dark:bg-[#1A1829] border border-black/[0.07] dark:border-white/[0.08] shadow-xs space-y-3">
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                Affiche / Couverture principale
+                {t('events', 'edit.coverLabel')}
               </label>
               {coverUrl ? (
                 <div className="relative h-48 rounded-2xl overflow-hidden border border-black/[0.08]">
-                  <img src={coverUrl} alt="Couverture" className="w-full h-full object-cover" />
+                  <img src={coverUrl} alt={t('events', 'edit.coverAlt')} className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => coverInputRef.current?.click()}
                     className="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-md text-white text-xs font-bold hover:bg-black/90 flex items-center gap-1.5 transition-colors cursor-pointer shadow-md"
                   >
-                    <Upload className="w-3.5 h-3.5" /> Changer l'affiche
+                    <Upload className="w-3.5 h-3.5" /> {t('events', 'edit.changeCover')}
                   </button>
                 </div>
               ) : (
@@ -1148,7 +1148,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                   className="w-full h-36 border-2 border-dashed border-gray-300 dark:border-white/20 rounded-2xl flex flex-col items-center justify-center gap-2 hover:border-[#6600FF] transition-colors cursor-pointer"
                 >
                   <ImagePlus className="w-8 h-8 text-gray-400" />
-                  <span className="text-xs font-bold text-gray-500">Sélectionner une affiche</span>
+                  <span className="text-xs font-bold text-gray-500">{t('events', 'edit.selectCover')}</span>
                 </button>
               )}
               <input
@@ -1165,17 +1165,17 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
               <div className="flex items-center gap-2 text-[#6600FF] dark:text-purple-300">
                 <Video className="w-4 h-4" />
                 <h3 className="text-sm font-bold text-[#17131D] dark:text-white">
-                  Vidéo Teaser ou Aftermovie rétrospectif
+                  {t('events', 'edit.videoTitle')}
                 </h3>
               </div>
               <p className="text-xs text-gray-400">
-                Collez un lien YouTube ou un fichier MP4 pour intégrer la bande-annonce ou les meilleurs moments de la soirée.
+                {t('events', 'edit.videoDesc')}
               </p>
               <input
                 type="url"
                 value={videoUrl}
                 onChange={(e) => setVideoUrl(e.target.value)}
-                placeholder="https://www.youtube.com/watch?v=... ou https://youtu.be/..."
+                placeholder={t('events', 'edit.videoPlaceholder')}
                 className="w-full px-4 py-3 bg-gray-50 dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/[0.08] rounded-xl text-sm text-[#17131D] dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6600FF]/40 shadow-xs"
               />
 
@@ -1242,7 +1242,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                       type="button"
                       onClick={() => removeGalleryUrl(i)}
                       className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700 shadow-md cursor-pointer transition-transform active:scale-90"
-                      aria-label="Supprimer"
+                      aria-label={t('events', 'edit.deleteAria')}
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
@@ -1259,7 +1259,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                       type="button"
                       onClick={() => removeNewGalleryFile(i)}
                       className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700 shadow-md cursor-pointer"
-                      aria-label="Supprimer"
+                      aria-label={t('events', 'edit.deleteAria')}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -1303,7 +1303,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             {isTerminated && (
               <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 font-medium flex items-center gap-2">
                 <Info className="w-4 h-4 shrink-0" />
-                <span>Billetterie clôturée : cet événement est passé. Reprogrammez une nouvelle date pour rouvrir les ventes.</span>
+                <span>{t('events', 'edit.ticketsClosed')}</span>
               </div>
             )}
 
@@ -1333,10 +1333,10 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                           }}
                           className="px-3 py-1.5 bg-gray-100 dark:bg-white/[0.08] rounded-xl text-xs font-bold focus:outline-none cursor-pointer"
                         >
-                          <option value="free">Gratuit</option>
-                          <option value="standard">Standard</option>
-                          <option value="vip">VIP</option>
-                          <option value="vvip">VVIP / Table</option>
+                          <option value="free">{t('events', 'edit.ticketTypeFree')}</option>
+                          <option value="standard">{t('events', 'edit.ticketTypeStandard')}</option>
+                          <option value="vip">{t('events', 'edit.ticketTypeVip')}</option>
+                          <option value="vvip">{t('events', 'edit.ticketTypeVvip')}</option>
                         </select>
                       </div>
 
@@ -1350,7 +1350,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                           type="button"
                           onClick={() => handleRemoveTicket(idx)}
                           className="w-8 h-8 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 flex items-center justify-center transition-colors cursor-pointer"
-                          aria-label="Supprimer ce pass"
+                          aria-label={t('events', 'edit.deletePassAria')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1455,7 +1455,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                   type="text"
                   value={artistSearch}
                   onChange={(e) => setArtistSearch(e.target.value)}
-                  placeholder="Rechercher un artiste par son nom..."
+                  placeholder={t('events', 'edit.searchArtistPlaceholder')}
                   className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-white/[0.05] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6600FF]/40"
                 />
               </div>
@@ -1475,7 +1475,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                         />
                         <div>
                           <p className="text-xs font-bold text-[#17131D] dark:text-white">{art.name}</p>
-                          <p className="text-[10px] text-gray-400">{art.genres?.join(', ') || 'Artiste'}</p>
+                          <p className="text-[10px] text-gray-400">{art.genres?.join(', ') || t('events', 'edit.artistFallback')}</p>
                         </div>
                       </div>
                       <button
@@ -1507,10 +1507,10 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                         </div>
                         <div>
                           <p className="text-xs font-bold text-[#17131D] dark:text-white">
-                            {c.profile?.name || c.artist?.name || 'Artiste confirmé'}
+                            {c.profile?.name || c.artist?.name || t('events', 'edit.confirmedArtist')}
                           </p>
                           <span className="text-[9.5px] font-bold text-[#6600FF]">
-                            {c.role === 'performer' ? 'Artiste invité' : 'Co-organisateur'}
+                            {c.role === 'performer' ? t('events', 'edit.invitedArtist') : t('events', 'edit.coOrganizer')}
                           </span>
                         </div>
                       </div>
@@ -1518,7 +1518,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                         type="button"
                         onClick={() => handleRemoveExistingCollab(c.id)}
                         className="w-7 h-7 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 flex items-center justify-center transition-colors cursor-pointer"
-                        title="Retirer ce collaborateur"
+                        title={t('events', 'edit.removeCollabTitle')}
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -1539,7 +1539,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                             {c.name}
                           </p>
                           <span className="text-[9.5px] font-bold text-[#6600FF]">
-                            En attente d'enregistrement
+                            {t('events', 'edit.pendingSave')}
                           </span>
                         </div>
                       </div>
@@ -1571,7 +1571,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
               className="text-xs font-bold text-red-500 hover:text-red-600 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Annuler ou supprimer l'événement</span>
+              <span>{t('events', 'edit.cancelOrDelete')}</span>
             </button>
           </div>
         </div>
@@ -1598,7 +1598,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             </div>
 
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Choisissez la nouvelle date de début pour cet événement. Le statut sera automatiquement remis à <strong>"Publié"</strong> et les réservations réactivées.
+              {t('events', 'edit.rescheduleModalDesc')}
             </p>
 
             <div>
