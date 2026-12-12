@@ -602,13 +602,13 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
       const priceMin = numericPrices.length > 0 ? Math.min(...numericPrices) : 0;
 
       // 4. Format tickets payload
-      const ticketPayload = tickets.map((t) => ({
-        id: t.id,
-        ticket_type: t.ticket_type,
-        label: t.label.trim() || t('events', 'edit.toasts.defaultTicketLabel'),
-        price: Number(t.price) || 0,
-        quantity_total: Number(t.quantity_total) || 100,
-        description: t.description.trim() || undefined,
+      const ticketPayload = tickets.map((ticket) => ({
+        id: ticket.id,
+        ticket_type: ticket.ticket_type,
+        label: ticket.label.trim() || t('events', 'edit.toasts.defaultTicketLabel'),
+        price: Number(ticket.price) || 0,
+        quantity_total: Number(ticket.quantity_total) || 100,
+        description: ticket.description.trim() || undefined,
       }));
 
       // 5. Format collaborator payload
