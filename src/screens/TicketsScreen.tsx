@@ -87,13 +87,26 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
     };
   }, []);
 
-  // Détection d'un token de réclamation dans l'URL (#claim=...)
+  // Ouvrir automatiquement uniquement sur un véritable lien cadeau (#claim=TOKEN).
+  // Ne jamais analyser window.location.href : sans paramètre claim, l'URL entière
+  // était prise pour un token, ce qui ouvrait le modal à chaque visite de Mes billets.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const token = normalizeClaimToken(window.location.hash || window.location.href);
-    if (token) {
-      setClaimTokenInput(token);
-      setShowClaimModal(true);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const token = (hashParams.get('claim') || hashParams.get('claim_token') || '').trim();
+    if (!token) return;
+
+    setClaimTokenInput(token);
+    setShowClaimModal(true);
+  }, []);
+
+  // Fermer le modal doit aussi neutraliser le lien cadeau pour éviter sa réouverture
+  // lors d'un remontage de l'écran ou d'un retour dans l'historique.
+  const handleCloseClaimModal = useCallback(() => {
+    setShowClaimModal(false);
+    setClaimTokenInput('');
+    if (typeof window !== 'undefined' && /(?:^#|[&#])claim(?:=|_token=)/i.test(window.location.hash)) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   }, []);
 
@@ -447,7 +460,7 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
         )}
       </div>
 
-      <Modal open={showClaimModal} onClose={() => setShowClaimModal(false)} title={t('tickets', 'claimModalTitle')}>
+      <Modal open={showClaimModal} onClose={handleCloseClaimModal} title={t('tickets', 'claimModalTitle')}>
         <div className="space-y-4 text-xs">
           <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
             {t('tickets', 'claimModalDescription')}
@@ -468,7 +481,7 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
           <div className="flex gap-2 pt-2">
             <button
               type="button"
-              onClick={() => setShowClaimModal(false)}
+              onClick={handleCloseClaimModal}
               className="flex-1 min-h-[44px] py-3 rounded-2xl bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
             >
               {t('tickets', 'cancel')}
