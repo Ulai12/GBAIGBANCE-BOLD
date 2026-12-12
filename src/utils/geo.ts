@@ -170,9 +170,14 @@ export function getAccurateTravelEstimate(distanceKm?: number): {
 /**
  * Resolves coordinates for an event, using DB fields or venue name mapping.
  */
-export function getEventCoordinates(event: Partial<Event>): { latitude: number; longitude: number } {
-  if (typeof event.latitude === 'number' && typeof event.longitude === 'number' && !isNaN(event.latitude) && !isNaN(event.longitude)) {
-    return { latitude: event.latitude, longitude: event.longitude };
+export function getEventCoordinates(event: Partial<Event>): { latitude: number; longitude: number } | null {
+  const latitude = event.latitude;
+  const longitude = event.longitude;
+  if (
+    typeof latitude === 'number' && Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
+    typeof longitude === 'number' && Number.isFinite(longitude) && longitude >= -180 && longitude <= 180
+  ) {
+    return { latitude, longitude };
   }
 
   const loc = (event.location_name || '').toLowerCase().trim();
@@ -184,15 +189,8 @@ export function getEventCoordinates(event: Partial<Event>): { latitude: number; 
     }
   }
 
-  // Deterministic slight offset based on event ID or title so events in Lomé aren't stacked on 1 exact point
-  const seed = (event.id || event.title || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  const latOffset = ((seed % 40) - 20) * 0.0012; // ~ +/- 2.5 km
-  const lngOffset = (((seed * 7) % 40) - 20) * 0.0012;
-
-  return {
-    latitude: LOME_CENTER.latitude + latOffset,
-    longitude: LOME_CENTER.longitude + lngOffset,
-  };
+  // Pas de coordonnées vérifiables : ne pas inventer une position pour la proximité.
+  return null;
 }
 
 export interface UserLocationState {
@@ -283,9 +281,10 @@ export async function rankNearbyEventsWithRust(
   radiusKm = 25,
   limit = 12
 ): Promise<Array<Event & { distanceKm: number }>> {
-  const payload = events.map((ev) => {
+  const payload = events.flatMap((ev) => {
     const coords = getEventCoordinates(ev);
-    return {
+    if (!coords) return [];
+    return [{
       id: ev.id,
       latitude: coords.latitude,
       longitude: coords.longitude,
@@ -296,7 +295,7 @@ export async function rankNearbyEventsWithRust(
       location_name: ev.location_name,
       price_min: ev.price_min ?? null,
       currency: ev.currency ?? 'XOF',
-    };
+    }];
   });
 
   const ranked = await coreNearbyEvents(userLat, userLng, radiusKm, limit, payload);
