@@ -1156,6 +1156,7 @@ fn diversify_discovery(mut ranked: Vec<(&EventIn, f64)>, limit: usize) -> Vec<St
     selected
 }
 
+// Moteur déterministe de distribution des événements : aucune popularité n'est inventée.
 fn discovery(input: &Value) -> Value {
     let events: Vec<EventIn> = serde_json::from_value(input["events"].clone()).unwrap_or_default();
     let now_ms = input["now_ms"].as_i64().unwrap_or(0);
