@@ -1209,7 +1209,7 @@ fn discovery(input: &Value) -> Value {
 
     let free_ranked: Vec<(&EventIn, f64)> = valid.iter()
         .filter(|event| event.is_free || event.price_min <= 0.0)
-        .map(|event| (*event, event.starts_at_ms as f64))
+        .map(|event| (*event, -(event.starts_at_ms as f64)))
         .collect();
     let free_ids = diversify_discovery(free_ranked, 8);
 
