@@ -37,6 +37,10 @@ struct EventIn {
     #[serde(default)]
     category: String,
     #[serde(default)]
+    main_category: String,
+    #[serde(default)]
+    subcategory: String,
+    #[serde(default)]
     attendees: i64,
     #[serde(default)]
     views: i64,
@@ -1138,7 +1142,8 @@ fn diversify_discovery(mut ranked: Vec<(&EventIn, f64)>, limit: usize) -> Vec<St
 
     for (event, _) in ranked {
         let organizer = if event.organizer_id.trim().is_empty() { format!("event:{}", event.id) } else { event.organizer_id.clone() };
-        let category = if event.category.trim().is_empty() { "other".to_string() } else { event.category.to_lowercase() };
+        let category_source = if !event.main_category.trim().is_empty() { &event.main_category } else { &event.category };
+        let category = if category_source.trim().is_empty() { "other".to_string() } else { category_source.to_lowercase() };
         let organizer_count = *organizer_counts.get(&organizer).unwrap_or(&0);
         let category_count = *category_counts.get(&category).unwrap_or(&0);
         if organizer_count >= 2 || category_count >= 3 {
@@ -1284,7 +1289,13 @@ fn discovery(input: &Value) -> Value {
 
     let recommended_ranked: Vec<(&EventIn, f64)> = valid.iter().map(|event| {
         let category = event.category.to_lowercase();
-        let preference_score = if preferences.iter().any(|pref| !pref.trim().is_empty() && category.contains(&pref.to_lowercase())) { 35.0 } else { 0.0 };
+        let main_category = event.main_category.to_lowercase();
+        let subcategory = event.subcategory.to_lowercase();
+        let preference_score = if preferences.iter().any(|pref| {
+            let needle = pref.to_lowercase();
+            !needle.trim().is_empty() && (category.contains(&needle)
+                || main_category.contains(&needle) || subcategory.contains(&needle))
+        }) { 35.0 } else { 0.0 };
         let social_score = if followed_orgs.contains(&event.organizer_id) || followed_artists.contains(&event.artist_id) { 40.0 } else { 0.0 };
         let liked_score = if liked_ids.contains(&event.id) { 25.0 } else { 0.0 };
         let engagement = (event.likes.max(0) as f64 * 3.0 + event.attendees.max(0) as f64 * 4.0 + event.views.max(0) as f64 * 0.5).ln_1p();
@@ -1566,6 +1577,20 @@ mod tests {
         let trending = value["trending"].as_array().unwrap();
         assert_eq!(trending.len(), 1);
         assert_eq!(trending[0], "popular");
+    }
+
+    #[test]
+    fn discovery_recommendations_respect_main_category_preferences() {
+        let now = 1_700_000_000_000i64;
+        let raw = format!(
+            r#"{{"op":"discover","now_ms":{now},"preferred_categories":["sports"],"events":[
+              {{"id":"culture","title":"Culture","category":"concert","main_category":"cultural_artistic","active":true,"starts_at_ms":{}}},
+              {{"id":"sport","title":"Sport","category":"conference","main_category":"sports","active":true,"starts_at_ms":{}}}
+            ]}}"#,
+            now + 86_400_000, now + 86_400_000
+        );
+        let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
+        assert_eq!(value["recommended"][0], "sport");
     }
 
     #[test]
