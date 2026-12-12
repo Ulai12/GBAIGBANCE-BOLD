@@ -515,8 +515,8 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
           ticket={selectedChallengeTicket}
           isOpen={!!selectedChallengeTicket}
           onClose={() => setSelectedChallengeTicket(null)}
-          onSuccess={(msg) => {
-            onToast({ message: msg || t('tickets', 'toastBadgeUnlocked'), type: 'success' });
+          onSuccess={() => {
+            onToast({ message: t('tickets', 'toastBadgeUnlocked'), type: 'success' });
             setSelectedChallengeTicket(null);
             refreshTickets();
           }}
