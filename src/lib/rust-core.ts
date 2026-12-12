@@ -23,6 +23,7 @@ export interface RustEvent {
   attendees?: number;
   views?: number;
   likes?: number;
+  recent_likes_count?: number;
   featured?: boolean;
   starts_at_ms?: number;
   active?: boolean;
@@ -344,11 +345,22 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
     ...rank(featuredFallback, featuredScore),
   ].slice(0,8);
   const upcoming = active.filter((event) => (event.starts_at_ms ?? 0) >= now && (event.starts_at_ms ?? 0) > 0);
-  const engagement = (event: DiscoveryEvent) => Math.log1p(
-    Math.max(0,event.likes ?? 0)*3 + Math.max(0,event.attendees ?? 0)*4 + Math.max(0,event.views ?? 0)*0.5
-  ) * 12;
+  const trendScore = (event: DiscoveryEvent) => {
+    const likes = Math.max(0,event.likes ?? 0);
+    const recentLikes = Math.max(0,event.recent_likes_count ?? 0);
+    const attendees = Math.max(0,event.attendees ?? 0);
+    const views = Math.max(0,event.views ?? 0);
+    const lifetime = likes*3 + attendees*5 + views*0.35;
+    const ageDays = event.created_at_ms && now > 0
+      ? Math.min(365,Math.max(1,(now-event.created_at_ms)/86400000)) : 180;
+    const daysToStart = event.starts_at_ms && now > 0
+      ? (event.starts_at_ms-now)/86400000 : 30;
+    return recentLikes*14 + Math.log1p(lifetime/Math.sqrt(ageDays))*10 +
+      Math.log1p(attendees)*4 + (daysToStart >= 0 && daysToStart <= 7 ? 8 : 0);
+  };
   const trendCandidates = active.filter((event) =>
-    (event.likes ?? 0) > 0 || (event.attendees ?? 0) > 0 || (event.views ?? 0) > 0
+    (event.likes ?? 0) > 0 || (event.attendees ?? 0) > 0 ||
+    (event.views ?? 0) > 0 || (event.recent_likes_count ?? 0) > 0
   );
   const diversity = (ids: string[]) => {
     const selected: string[] = [], orgCount = new Map<string,number>(), catCount = new Map<string,number>();
@@ -373,8 +385,7 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
     : [];
   return {
     featured: featuredIds,
-    trending: diversity(rank(trendCandidates, (event) => engagement(event) +
-      ((event.starts_at_ms ?? 0) >= now && (event.starts_at_ms ?? 0) <= now+7*86400000 ? 8 : 0))),
+    trending: diversity(rank(trendCandidates, trendScore)),
     upcoming: diversity(rank(upcoming, (event) => 1000/(1+Math.max(0,(event.starts_at_ms ?? now)-now)/3600000))),
     weekend: diversity(rank(active.filter((event) => {
       const starts = event.starts_at_ms ?? 0, ends = event.ends_at_ms ?? 0;
