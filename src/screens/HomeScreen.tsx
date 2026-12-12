@@ -214,6 +214,8 @@ export function HomeScreen({
         events: masterEvents.map((event) => ({
           id: event.id,
           category: String(event.category || ''),
+          main_category: String(event.main_category || ''),
+          subcategory: String(event.subcategory || ''),
           title: event.title || '',
           description: event.description || '',
           city: event.city || '',
