@@ -596,7 +596,10 @@ fn trend(input: &Value) -> Value {
         let age_days = if now_ms > 0 && event.created_at_ms > 0 {
             ((now_ms - event.created_at_ms).max(0) as f64 / 86_400_000.0).clamp(1.0, 365.0)
         } else { 180.0 };
-        let mut score = recent_likes * 14.0
+        // Les favoris récents couvrent une fenêtre de 7 jours.
+        // Une hausse ponctuelle ne doit pas écraser tout l'engagement historique.
+        let recent_momentum = (recent_likes / 7.0).ln_1p() * 18.0;
+        let mut score = recent_momentum
             + (lifetime_engagement / age_days.sqrt()).ln_1p() * 10.0
             + attendees.ln_1p() * 4.0;
         if event.starts_at_ms > 0 && now_ms > 0 {
@@ -1528,6 +1531,26 @@ mod tests {
         // Un événement sans vues, favoris ni réservations ne devient pas une tendance
         // uniquement parce que sa date est proche.
         assert_eq!(value["ids"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn trend_uses_bounded_seven_day_momentum() {
+        let now = 1_700_000_000_000i64;
+        let raw = format!(
+            r#"{{"op":"trend","now_ms":{now},"events":[
+              {{"id":"steady","likes":100,"views":5000,"created_at_ms":{} }},
+              {{"id":"rising","recent_likes_count":28,"created_at_ms":{} }},
+              {{"id":"quiet","created_at_ms":{} }}
+            ]}}"#,
+            now - 20 * 86_400_000,
+            now - 2 * 86_400_000,
+            now - 2 * 86_400_000
+        );
+        let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
+        let ids = value["ids"].as_array().unwrap();
+        assert_eq!(ids[0], "steady");
+        assert!(ids.iter().any(|id| id == "rising"));
+        assert!(!ids.iter().any(|id| id == "quiet"));
     }
 
     #[test]
