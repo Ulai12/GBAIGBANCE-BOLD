@@ -200,6 +200,18 @@ export function HomeScreen({
       const weekendEnd = new Date(weekendStart);
       weekendEnd.setDate(weekendStart.getDate() + 3);
 
+      // Apprentissage léger et explicable : les catégories des événements déjà
+      // aimés complètent les préférences déclarées, sans transmettre d'identité.
+      const learnedCategories = masterEvents
+        .filter((event) => likedEventIds.has(event.id))
+        .flatMap((event) => [event.category, event.main_category, event.subcategory])
+        .map((value) => String(value || '').trim())
+        .filter(Boolean);
+      const personalizedCategories = Array.from(new Set([
+        ...(user?.preferred_genres || []),
+        ...learnedCategories,
+      ]));
+
       const discovery = await coreDiscoverIds({
         now_ms: now,
         weekend_start_ms: weekendStart.getTime(),
@@ -207,7 +219,7 @@ export function HomeScreen({
         latitude: userLocation.isActual ? userLocation.latitude : null,
         longitude: userLocation.isActual ? userLocation.longitude : null,
         radius_km: 50,
-        preferred_categories: user?.preferred_genres || [],
+        preferred_categories: personalizedCategories,
         followed_organizer_ids: Array.from(followedOrgIds),
         followed_artist_ids: Array.from(followedArtistIds),
         liked_event_ids: Array.from(likedEventIds),
