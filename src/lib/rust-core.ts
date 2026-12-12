@@ -393,6 +393,7 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
       return weekendStart > 0 && weekendEnd > weekendStart && starts > 0 && starts < weekendEnd &&
         (starts >= weekendStart || (ends > 0 && ends >= weekendStart));
     }), (event) => (event.likes ?? 0)*2 + (event.attendees ?? 0)*3 +
+      Math.log1p(Math.max(0,event.recent_likes_count ?? 0))*2 +
       ((event.starts_at_ms ?? 0) >= weekendStart ? 5 : 0))),
     free: diversity(rank(active.filter((event) => event.is_free || (event.price_min ?? 0) <= 0),
       (event) => -(event.starts_at_ms ?? 0))),
@@ -421,7 +422,8 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
       const freshness = 18/(1+freshnessDays/14);
       const soon = (event.starts_at_ms ?? 0) >= now && (event.starts_at_ms ?? 0)>0 ? 12 : 0;
       const engagement = Math.log1p(Math.max(0,event.likes ?? 0)*3 + Math.max(0,event.attendees ?? 0)*5 + Math.max(0,event.views ?? 0)*0.35);
-      return affinity+social+(liked.has(event.id)?25:0)+engagement*2+freshness+soon;
+      const recentMomentum = Math.log1p(Math.max(0,event.recent_likes_count ?? 0))*4;
+      return affinity+social+(liked.has(event.id)?8:0)+recentMomentum+engagement*2+freshness+soon;
     })),
     unmissable: diversity(rank(active, (event) =>
       ((event.title ?? "").trim()?2:0)+((event.city ?? "").trim()?1:0)+
