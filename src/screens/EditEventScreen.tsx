@@ -43,6 +43,7 @@ import {
   fetchTicketOptions,
   fetchCollaborators,
   updateEventFull,
+  rescheduleEvent,
   uploadEventImage,
   searchArtists,
   removeCollaborator,
@@ -181,6 +182,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
   const [activeTab, setActiveTab] = useState<Tab>('infos');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [rescheduling, setRescheduling] = useState(false);
   const [error, setError] = useState('');
   const [rawEvent, setRawEvent] = useState<Event | null>(null);
 
@@ -470,28 +472,40 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
     setTickets((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // Reschedule Action for Terminated Events
-  const handleExecuteReschedule = () => {
+  // Persist the new edition immediately; the general Save button is not required.
+  const handleExecuteReschedule = async () => {
+    if (rescheduling) return;
     if (!rescheduleDate) {
       onToast({ message: t('events', 'edit.toasts.chooseFutureDate'), type: 'error' });
       return;
     }
     const chosenStart = new Date(rescheduleDate);
-    if (chosenStart.getTime() <= Date.now()) {
+    if (!Number.isFinite(chosenStart.getTime()) || chosenStart.getTime() <= Date.now()) {
       onToast({ message: t('events', 'edit.toasts.dateMustBeFuture'), type: 'error' });
       return;
     }
 
-    // Propose 4 hours duration
     const chosenEnd = new Date(chosenStart.getTime() + 4 * 3600 * 1000);
-    setStartsAt(toLocalDateTimeInput(chosenStart.toISOString()));
-    setEndsAt(toLocalDateTimeInput(chosenEnd.toISOString()));
-    setStatus('published');
-    setShowRescheduleModal(false);
-    onToast({
-      message: t('events', 'edit.toasts.rescheduleSuccess'),
-      type: 'success',
-    });
+    setRescheduling(true);
+    try {
+      const updatedEvent = await rescheduleEvent(eventId, chosenStart.toISOString(), chosenEnd.toISOString());
+      setRawEvent(updatedEvent);
+      setStartsAt(toLocalDateTimeInput(updatedEvent.starts_at));
+      setEndsAt(toLocalDateTimeInput(updatedEvent.ends_at));
+      setStatus(updatedEvent.status);
+      setShowRescheduleModal(false);
+      window.dispatchEvent(new CustomEvent('gba-refresh-events'));
+      window.dispatchEvent(new CustomEvent('gba-event-updated', { detail: { event: updatedEvent } }));
+      onToast({ message: t('events', 'edit.toasts.rescheduleSuccess'), type: 'success' });
+      onSaved(updatedEvent);
+    } catch (err) {
+      onToast({
+        message: err instanceof Error ? err.message : t('events', 'edit.toasts.saveError'),
+        type: 'error',
+      });
+    } finally {
+      setRescheduling(false);
+    }
   };
 
   // Quick Action: Switch to Media Tab for Memoires / Aftermovie
@@ -1585,7 +1599,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
               <div className="flex items-center gap-2 text-[#6600FF]">
                 <CalendarClock className="w-5 h-5" />
                 <h3 className="text-base font-black text-[#17131D] dark:text-white">
-                  Reprogrammer l'événement
+                  {t('events', 'edit.rescheduleModalTitle')}
                 </h3>
               </div>
               <button
@@ -1603,7 +1617,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">
-                Nouvelle Date & Heure
+                {t('events', 'edit.rescheduleDateLabel')}
               </label>
               <input
                 type="datetime-local"
@@ -1619,14 +1633,15 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                 onClick={() => setShowRescheduleModal(false)}
                 className="flex-1 py-2.5 rounded-xl border border-black/10 dark:border-white/10 text-xs font-bold hover:bg-black/5 cursor-pointer"
               >
-                Annuler
+                {t('events', 'edit.rescheduleCancel')}
               </button>
               <button
                 type="button"
                 onClick={handleExecuteReschedule}
-                className="flex-1 py-2.5 rounded-xl bg-[#6600FF] text-white text-xs font-bold hover:bg-[#5200cc] shadow-sm shadow-[#6600FF]/30 cursor-pointer"
+                disabled={rescheduling}
+                className="flex-1 py-2.5 rounded-xl bg-[#6600FF] text-white text-xs font-bold hover:bg-[#5200cc] shadow-sm shadow-[#6600FF]/30 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                Appliquer
+                {rescheduling ? t('events', 'edit.rescheduleSaving') : t('events', 'edit.rescheduleApply')}
               </button>
             </div>
           </div>
