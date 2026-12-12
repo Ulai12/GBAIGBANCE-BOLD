@@ -157,6 +157,8 @@ export interface Event {
   is_featured: boolean;
   likes_count: number;
   views_count: number;
+  /** Compteur calculé à la volée : favoris réels sur les 7 derniers jours. */
+  recent_likes_count?: number;
   created_by_role?: 'organizer' | 'artist';
   artist_id?: string | null;
   is_free?: boolean;
