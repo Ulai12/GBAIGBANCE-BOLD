@@ -83,6 +83,31 @@ export async function fetchPlatformStats(): Promise<PlatformStats> {
 
 // ==================== DISCOVERY QUERIES ====================
 
+/**
+ * Pool unique de découverte : une seule source complète pour alimenter les rubriques
+ * de la Home. La visibilité des sections est ensuite décidée par le Discovery Core,
+ * pas par des requêtes concurrentes aux limites différentes.
+ */
+export async function fetchDiscoveryEvents(): Promise<Event[]> {
+  if (!isSupabaseConfigured) return [];
+  try {
+    const data = await selectPages<Event>((from, to) =>
+      supabase
+        .from('events')
+        .select('*')
+        .eq('status', 'published')
+        .order('created_at', { ascending: false })
+        .range(from, to)
+    );
+    return data
+      .map(hydrateEventCategories)
+      .filter((event) => isRealEvent(event) && isEventActive(event) && !isEventTerminated(event));
+  } catch (error) {
+    console.error('[discovery] Unable to load the published event pool:', error);
+    return [];
+  }
+}
+
 export async function fetchFeaturedEvents(): Promise<Event[]> {
   if (!isSupabaseConfigured) return [];
   try {
