@@ -38,6 +38,7 @@ export interface DiscoveryEvent extends RustEvent {
   price_min?: number;
   is_free?: boolean;
   capacity?: number;
+  unlimited_capacity?: boolean;
   latitude?: number | null;
   longitude?: number | null;
   organizer_id?: string | null;
@@ -324,6 +325,21 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
       .map(({event}) => event.id).slice(0,limit);
   const active = candidates;
   const curated = active.filter((event) => event.featured);
+  const featuredFallback = active.filter((event) => !event.featured);
+  const featuredScore = (event: DiscoveryEvent) => {
+    const completeness = ((event.title ?? '').trim() ? 3 : 0) +
+      ((event.city ?? '').trim() ? 1 : 0) + ((event.description ?? '').trim() ? 1 : 0);
+    const starts = event.starts_at_ms ?? 0;
+    const upcomingScore = starts >= now && starts > 0 ? 24 : 0;
+    const engagementScore = Math.log1p(Math.max(0,event.likes ?? 0)*3 +
+      Math.max(0,event.attendees ?? 0)*4 + Math.max(0,event.views ?? 0)*0.5) * 3;
+    const ageDays = event.created_at_ms ? Math.min(365,Math.max(0,now-event.created_at_ms)/86400000) : 180;
+    return completeness + upcomingScore + engagementScore + 12/(1+ageDays/30);
+  };
+  const featuredIds = [
+    ...rank(curated, (event) => -(event.starts_at_ms ?? 0)),
+    ...rank(featuredFallback, featuredScore),
+  ].slice(0,8);
   const upcoming = active.filter((event) => (event.starts_at_ms ?? 0) >= now && (event.starts_at_ms ?? 0) > 0);
   const engagement = (event: DiscoveryEvent) => Math.log1p(
     Math.max(0,event.likes ?? 0)*3 + Math.max(0,event.attendees ?? 0)*4 + Math.max(0,event.views ?? 0)*0.5
@@ -353,22 +369,30 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
       distance(input.latitude!,input.longitude!,event.latitude!,event.longitude!) <= (input.radius_km ?? 50))
     : [];
   return {
-    featured: rank(curated, (event) => -(event.starts_at_ms ?? 0)),
+    featured: featuredIds,
     trending: diversity(rank(trendCandidates, (event) => engagement(event) +
       ((event.starts_at_ms ?? 0) >= now && (event.starts_at_ms ?? 0) <= now+7*86400000 ? 8 : 0))),
     upcoming: diversity(rank(upcoming, (event) => 1000/(1+Math.max(0,(event.starts_at_ms ?? now)-now)/3600000))),
-    weekend: diversity(rank(active.filter((event) => (event.starts_at_ms ?? 0) >= weekendStart &&
-      (event.starts_at_ms ?? 0) < weekendEnd && weekendEnd > weekendStart),
-      (event) => (event.likes ?? 0) + (event.attendees ?? 0)*2)),
+    weekend: diversity(rank(active.filter((event) => {
+      const starts = event.starts_at_ms ?? 0, ends = event.ends_at_ms ?? 0;
+      return weekendStart > 0 && weekendEnd > weekendStart && starts > 0 && starts < weekendEnd &&
+        (starts >= weekendStart || (ends > 0 && ends >= weekendStart));
+    }), (event) => (event.likes ?? 0)*2 + (event.attendees ?? 0)*3 +
+      ((event.starts_at_ms ?? 0) >= weekendStart ? 5 : 0))),
     free: diversity(rank(active.filter((event) => event.is_free || (event.price_min ?? 0) <= 0),
       (event) => -(event.starts_at_ms ?? 0))),
     newest: diversity(rank(active, (event) => event.created_at_ms ?? event.starts_at_ms ?? 0)),
     last_chance: diversity(rank(active.filter((event) => {
-      const capacity = event.capacity ?? 0, remaining = capacity - (event.attendees ?? 0);
-      const low = capacity > 0 && remaining > 0 && remaining/capacity <= 0.15;
-      const closing = (event.sales_end_at_ms ?? 0) > now && (event.sales_end_at_ms ?? 0)-now <= 48*3600000;
+      const capacity = event.capacity ?? 0, remaining = Math.max(0,capacity-Math.max(0,event.attendees ?? 0));
+      const low = !event.unlimited_capacity && capacity > 0 && remaining > 0 && remaining/capacity <= 0.15;
+      const closing = (event.sales_end_at_ms ?? 0) > now && (event.sales_end_at_ms ?? 0)-now <= 72*3600000;
       return low || closing;
-    }), (event) => (event.sales_end_at_ms ?? 0) > now ? 100 : 50)),
+    }), (event) => {
+      const capacity = event.capacity ?? 0, remaining = Math.max(0,capacity-Math.max(0,event.attendees ?? 0));
+      const low = !event.unlimited_capacity && capacity > 0 && remaining > 0 && remaining/capacity <= 0.15;
+      const closing = (event.sales_end_at_ms ?? 0) > now && (event.sales_end_at_ms ?? 0)-now <= 72*3600000;
+      return (closing ? 100 : 0) + (low ? 60+(1-remaining/capacity)*20 : 0);
+    })),
     nearby: diversity(rank(distanceEvents, (event) => 1000-distance(
       input.latitude!,input.longitude!,event.latitude!,event.longitude!))),
     recommended: diversity(rank(active, (event) => {
