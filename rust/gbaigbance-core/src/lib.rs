@@ -1518,7 +1518,9 @@ mod tests {
         );
         let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
         assert_eq!(value["ids"][0], "soon");
-        assert_eq!(value["ids"].as_array().unwrap().len(), 2);
+        // Un événement sans vues, favoris ni réservations ne devient pas une tendance
+        // uniquement parce que sa date est proche.
+        assert_eq!(value["ids"].as_array().unwrap().len(), 1);
     }
 
     #[test]
