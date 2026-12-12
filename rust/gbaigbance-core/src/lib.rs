@@ -47,6 +47,8 @@ struct EventIn {
     #[serde(default)]
     likes: i64,
     #[serde(default)]
+    recent_likes_count: i64,
+    #[serde(default)]
     featured: bool,
     #[serde(default)]
     starts_at_ms: i64,
@@ -577,28 +579,34 @@ fn days_from_civil(year: i32, month: u32, day: u32) -> i64 {
 
 fn trend(input: &Value) -> Value {
     let now_ms = input["now_ms"].as_i64().unwrap_or(0);
-    let mut scored: Vec<(i64, String)> = Vec::new();
+    let mut scored: Vec<(f64, String)> = Vec::new();
     let events: Vec<EventIn> = serde_json::from_value(input["events"].clone()).unwrap_or_default();
     for event in events {
         if event.id.is_empty() || event.terminated {
             continue;
         }
-        // Même pondération que l'accueil : likes×3 + jauge×4 + vues×0,5, bonus de proximité.
-        let mut score = event.likes.max(0) * 3
-            + event.attendees.max(0) * 4
-            + event.views.max(0) / 2;
+        let likes = event.likes.max(0) as f64;
+        let recent_likes = event.recent_likes_count.max(0) as f64;
+        let attendees = event.attendees.max(0) as f64;
+        let views = event.views.max(0) as f64;
+        let lifetime_engagement = likes * 3.0 + attendees * 5.0 + views * 0.35;
+        if lifetime_engagement <= 0.0 && recent_likes <= 0.0 {
+            continue;
+        }
+        let age_days = if now_ms > 0 && event.created_at_ms > 0 {
+            ((now_ms - event.created_at_ms).max(0) as f64 / 86_400_000.0).clamp(1.0, 365.0)
+        } else { 180.0 };
+        let mut score = recent_likes * 14.0
+            + (lifetime_engagement / age_days.sqrt()).ln_1p() * 10.0
+            + attendees.ln_1p() * 4.0;
         if event.starts_at_ms > 0 && now_ms > 0 {
             let days = (event.starts_at_ms - now_ms) as f64 / 86_400_000.0;
-            if (0.0..=7.0).contains(&days) {
-                score += 20;
-            }
-            if (0.0..=2.0).contains(&days) {
-                score += 15;
-            }
+            if (0.0..=7.0).contains(&days) { score += 8.0; }
         }
         scored.push((score, event.id));
     }
-    scored.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+    scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal)
+        .then(a.1.cmp(&b.1)));
     json!({ "ids": scored.into_iter().map(|(_, id)| id).collect::<Vec<_>>() })
 }
 
@@ -1220,15 +1228,27 @@ fn discovery(input: &Value) -> Value {
     let featured_ids: Vec<String> = featured.into_iter().take(8).map(|(event, _)| event.id.clone()).collect();
 
     let trending_ranked: Vec<(&EventIn, f64)> = valid.iter().filter_map(|event| {
-        let engagement = event.likes.max(0) as f64 * 3.0
-            + event.attendees.max(0) as f64 * 4.0
-            + event.views.max(0) as f64 * 0.5;
-        if engagement <= 0.0 { return None; }
+        let likes = event.likes.max(0) as f64;
+        let recent_likes = event.recent_likes_count.max(0) as f64;
+        let attendees = event.attendees.max(0) as f64;
+        let views = event.views.max(0) as f64;
+        let lifetime_engagement = likes * 3.0 + attendees * 5.0 + views * 0.35;
+        if lifetime_engagement <= 0.0 && recent_likes <= 0.0 { return None; }
+
+        // Les signaux récents ont plus de poids ; les compteurs cumulés sont
+        // normalisés par l'âge pour éviter qu'un ancien événement gagne uniquement
+        // parce qu'il a accumulé des vues pendant plusieurs mois.
+        let age_days = if now_ms > 0 && event.created_at_ms > 0 {
+            ((now_ms - event.created_at_ms).max(0) as f64 / 86_400_000.0).clamp(1.0, 365.0)
+        } else { 180.0 };
+        let recent_momentum = recent_likes * 14.0;
+        let sustained_interest = (lifetime_engagement / age_days.sqrt()).ln_1p() * 10.0;
+        let booking_interest = attendees.ln_1p() * 4.0;
         let days_to_start = if now_ms > 0 && event.starts_at_ms > 0 {
             (event.starts_at_ms - now_ms) as f64 / 86_400_000.0
         } else { 30.0 };
         let temporal = if (0.0..=7.0).contains(&days_to_start) { 8.0 } else { 0.0 };
-        Some((*event, engagement.ln_1p() * 12.0 + temporal))
+        Some((*event, recent_momentum + sustained_interest + booking_interest + temporal))
     }).collect();
     let trending_ids = diversify_discovery(trending_ranked, 8);
 
@@ -1577,6 +1597,22 @@ mod tests {
         let trending = value["trending"].as_array().unwrap();
         assert_eq!(trending.len(), 1);
         assert_eq!(trending[0], "popular");
+    }
+
+    #[test]
+    fn discovery_trending_prioritizes_recent_real_likes_over_old_lifetime_views() {
+        let now = 1_700_000_000_000i64;
+        let raw = format!(
+            r#"{{
+              "op":"discover","now_ms":{now},"events":[
+                {{"id":"old","title":"Old popular event","active":true,"views":500,"created_at_ms":{}}},
+                {{"id":"surging","title":"Recently liked event","active":true,"views":20,"likes":2,"recent_likes_count":8,"created_at_ms":{} }}
+              ]
+            }}"#,
+            now - 300 * 86_400_000, now - 2 * 86_400_000
+        );
+        let value: Value = serde_json::from_str(&dispatch_json(&raw)).unwrap();
+        assert_eq!(value["trending"][0], "surging");
     }
 
     #[test]
