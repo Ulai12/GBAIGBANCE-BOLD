@@ -26,6 +26,7 @@ export interface RustEvent {
   recent_likes_count?: number;
   featured?: boolean;
   starts_at_ms?: number;
+  created_at_ms?: number;
   active?: boolean;
   terminated?: boolean;
   title?: string;
