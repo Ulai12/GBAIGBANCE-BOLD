@@ -18,6 +18,8 @@ export interface RustTicket {
 export interface RustEvent {
   id: string;
   category?: string;
+  main_category?: string;
+  subcategory?: string;
   attendees?: number;
   views?: number;
   likes?: number;
@@ -310,7 +312,8 @@ export async function coreTrendIds(events: RustEvent[], nowMs = Date.now()): Pro
 
 function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
   const now = input.now_ms ?? Date.now();
-  const unique = new Map(input.events.filter((event) => !!event.id && !event.terminated).map((event) => [event.id, event]));
+  const unique = new Map(input.events.filter((event) => !!event.id && event.active === true && !event.terminated &&
+    (!(event.ends_at_ms && event.ends_at_ms > 0) || event.ends_at_ms > now)).map((event) => [event.id, event]));
   const candidates = [...unique.values()];
   const weekendStart = input.weekend_start_ms ?? 0;
   const weekendEnd = input.weekend_end_ms ?? 0;
@@ -353,7 +356,7 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
     for (const id of ids) {
       const event = candidates.find((candidate) => candidate.id === id);
       if (!event) continue;
-      const org = event.organizer_id || ("event:" + event.id), cat = event.category || "other";
+      const org = event.organizer_id || ("event:" + event.id), cat = event.main_category || event.category || "other";
       if ((orgCount.get(org) ?? 0) >= 2 || (catCount.get(cat) ?? 0) >= 3) { deferred.push(id); continue; }
       selected.push(id); orgCount.set(org,(orgCount.get(org) ?? 0)+1); catCount.set(cat,(catCount.get(cat) ?? 0)+1);
       if (selected.length >= 8) return selected;
@@ -397,7 +400,9 @@ function discoveryFallback(input: DiscoveryInput): DiscoveryResult {
       input.latitude!,input.longitude!,event.latitude!,event.longitude!))),
     recommended: diversity(rank(active, (event) => {
       const category = (event.category ?? "").toLowerCase();
-      const affinity = pref.some((value) => value && category.includes(value)) ? 35 : 0;
+      const mainCategory = (event.main_category ?? "").toLowerCase();
+      const subcategory = (event.subcategory ?? "").toLowerCase();
+      const affinity = pref.some((value) => value && (category.includes(value) || mainCategory.includes(value) || subcategory.includes(value))) ? 35 : 0;
       const social = (event.organizer_id && followedOrgs.has(event.organizer_id)) ||
         (event.artist_id && followedArtists.has(event.artist_id)) ? 40 : 0;
       const freshnessDays = event.created_at_ms ? Math.min(365,Math.max(0,now-event.created_at_ms)/86400000) : 180;
