@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité raisons de remboursement + identifiant AI rate limits — CHECK non-vides.
+Intégrité compteurs d'engagement — CHECK non-négatifs.
 
 ## Objectif
-Empêcher des raisons de remboursement (details/rejection) vides quand présentes, et des identifiers vides sur ai_rate_limits.
+Empêcher les compteurs (likes, views, attendees, followers, events) et les tentatives de challenge de devenir négatifs.
 
 ## Progression
-- Vérification : 0 ligne dans ticket_refunds et ai_rate_limits.
-- Migration 20261211120000_enforce_refund_reasons_and_ai_identifier_integrity créée, appliquée et versionnée.
+- Vérification : 0 ligne violante (tables vides ou counters >=0).
+- Migration 20261213120000_enforce_non_negative_counters créée, appliquée et versionnée.
 - Contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261211120000_enforce_refund_reasons_and_ai_identifier_integrity.sql
+- supabase/migrations/20261213120000_enforce_non_negative_counters.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-11 — CHECK non-vides sur reason_details / rejection_reason (si présents) de ticket_refunds, et identifier de ai_rate_limits.
+2026-12-13 — CHECK >=0 sur events.likes_count/views_count/attendees_count, artists.followers_count/events_count, organizations.followers_count/events_count, tickets.challenge_attempts.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,8 +29,8 @@ Empêcher des raisons de remboursement (details/rejection) vides quand présente
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes ticket_refunds_reason_details_not_empty, ticket_refunds_rejection_reason_not_empty, ai_rate_limits_identifier_not_empty présentes. OK.
-- Fichier migration distant vérifié (contenu complet, pas de troncature). OK.
+- Contraintes events_likes_count_non_negative, events_views_count_non_negative, events_attendees_count_non_negative, artists_followers_count_non_negative, artists_events_count_non_negative, organizations_followers_count_non_negative, organizations_events_count_non_negative, tickets_challenge_attempts_non_negative présentes. OK.
+- Fichier migration distant vérifié (contenu complet, taille 1796 o, pas de troncature). OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -42,7 +42,7 @@ Empêcher des raisons de remboursement (details/rejection) vides quand présente
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, réactions emoji non vide, badges présence name/icon/challenge_type non vides, raisons remboursement details/rejection non vides si présentes, AI rate limit identifier non vide, RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, réactions emoji non vide, badges présence name/icon/challenge_type non vides, raisons remboursement details/rejection non vides si présentes, AI rate limit identifier non vide, compteurs d'engagement non-négatifs (CHECK), RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -53,6 +53,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261213120000_enforce_non_negative_counters (appliquée 2026-12-13)
 - 20261211120000_enforce_refund_reasons_and_ai_identifier_integrity (appliquée 2026-12-11)
 - 20261210130000_enforce_reactions_and_badges_integrity (appliquée 2026-12-10)
 - 20261210120000_enforce_notification_body_not_empty (appliquée 2026-12-10)
@@ -94,6 +95,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-13 : CHECK >=0 sur compteurs d'engagement (likes/views/attendees/followers/events) + challenge_attempts.
 - 2026-12-11 : CHECK non-vides sur reason_details / rejection_reason (si présents) de ticket_refunds + identifier non vide sur ai_rate_limits.
 - 2026-12-10 (PM) : CHECK emoji non vide sur event_reactions + comment_reactions ; badge_name / badge_icon / challenge_type non vides sur event_presence_badges.
 - 2026-12-10 (AM) : CHECK body non vide si présent sur notifications.
@@ -140,6 +142,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Réactions (event + comment) : emoji non vide (trim).
 - Badges de présence : badge_name, badge_icon, challenge_type non vides (trim).
 - AI rate limits : identifier non vide (trim).
+- Compteurs d'engagement : likes_count, views_count, attendees_count, followers_count, events_count >= 0 (CHECK). challenge_attempts >= 0.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -167,6 +170,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Badges de présence : badge_name, badge_icon et challenge_type non vides.
 - [Automatisation frontend] Remboursements : reason_details et rejection_reason non vides si fournis (ou omettre/NULL).
 - [Automatisation frontend / backend] AI rate limits : identifier non vide.
+- [Automatisation frontend / backend] Compteurs : ne jamais envoyer de valeurs négatives (déjà empêché côté base).
 
 ## 2026-12-10 — Note pour automatisations
 - [Backend] CHECK body non vide si présent sur notifications (migration 20261210120000). Le front doit envoyer un body non vide ou NULL. Aucune action frontend urgente.
@@ -181,4 +185,4 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 ## 2026-12-13 — Note pour automatisations
 - [Automatisation frontend] Localisation de EditEventScreen quasiment complète (media, tickets, modale suppression, toasts souvenirs). Clés `edit.loading`, `edit.memoriesToast`, `edit.deleteModal*`, `edit.video*`, `edit.addPhotos`, etc. disponibles en FR/EN. Explorer par catégories non touché.
 - [Automatisation frontend] Les boutons de la modale de suppression et le bouton retour de EditEventScreen ont désormais des cibles ≥44px + focus-visible.
-- Aucune action backend requise cette session.
+- [Backend] CHECK >=0 sur compteurs d'engagement (likes_count, views_count, attendees_count, followers_count, events_count) et challenge_attempts (migration 20261213120000). Le front / RPCs ne doivent jamais produire de valeurs négatives (déjà protégé).
