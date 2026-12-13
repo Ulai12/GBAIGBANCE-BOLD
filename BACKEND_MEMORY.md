@@ -177,3 +177,8 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Localisation progressive EditEventScreen poursuivie (onglets, statuts, modale). Continuer les labels restants si besoin. Explorer par catégories non touché.
 - [Automatisation frontend] Les toasts et labels du formulaire d'édition doivent utiliser les clés t('events', 'edit.*') nouvellement ajoutées.
 - [Backend] CHECK reason_details et rejection_reason non vides si présents sur ticket_refunds + identifier non vide sur ai_rate_limits (migration 20261211120000). Le front doit envoyer des textes non vides ou omettre/NULL pour les raisons optionnelles.
+
+## 2026-12-13 — Note pour automatisations
+- [Automatisation frontend] Localisation de EditEventScreen quasiment complète (media, tickets, modale suppression, toasts souvenirs). Clés `edit.loading`, `edit.memoriesToast`, `edit.deleteModal*`, `edit.video*`, `edit.addPhotos`, etc. disponibles en FR/EN. Explorer par catégories non touché.
+- [Automatisation frontend] Les boutons de la modale de suppression et le bouton retour de EditEventScreen ont désormais des cibles ≥44px + focus-visible.
+- Aucune action backend requise cette session.

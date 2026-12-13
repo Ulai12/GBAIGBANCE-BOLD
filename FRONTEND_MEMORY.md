@@ -957,3 +957,34 @@ Amélioration significative de la cohérence i18n sur l'écran d'édition. Les l
 
 ## Incidents
 - Aucun cette session. Édition via clone local + git push (évite connecteur).
+
+## 2026-12-13 — Localisation finale media / tickets / modale suppression sur EditEventScreen (P1)
+
+### Objectif
+Amélioration significative de la cohérence i18n sur l'écran d'édition. Les derniers hardcodes visibles (toast souvenirs, aperçu vidéo, galerie, labels billets, modale complète annuler/supprimer) sont désormais traduits FR/EN. Correction du texte de chargement (utilisait loadError). Polish a11y sur le bouton retour (≥44px + focus-visible) et les boutons de la modale de suppression.
+
+### Changements
+- `src/screens/EditEventScreen.tsx` : 
+  - Remplacement des hardcodes restants par `t('events', 'edit.*')` et `t('common', ...)`
+  - Texte de chargement corrigé → `edit.loading`
+  - Bouton retour : `min-w/min-h-[44px]` + focus-visible + `aria-label={t('common','back')}`
+  - Boutons modale suppression : `min-h-[44px]` + focus-visible
+- `src/locales/fr/events.json` + `en/events.json` : ajout de loading, videoPreviewTitle, videoValidated, addPhotos, galleryAlt, add, ticketLabelPlaceholder, priceLabel, memoriesToast, deleteModalQuestion, markCancelled, markCancelledDesc, deletePermanent, deletePermanentDesc, confirmAction
+
+### Vérifications
+- Édition locale via clone git (évite connecteur). 
+- Tailles avant : TSX 78611 o, FR 47780 o, EN 42938 o.
+- Après : TSX 79195 o (+0,7 %), FR 48580 o, EN 43638 o (augmentations voulues).
+- Commit `c4a3a65` poussé sur FRONTEND-iA. Relecture distante : tailles identiques, clés présentes, HEAD confirmé. Aucune troncature.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, test switch FR/EN complet, rendu 320px, navigation clavier sur la modale.
+
+### Prochaine étape
+- Polish a11y sur les autres boutons d'action de l'écran d'édition (reprogrammer, aftermovie, etc.) si encore en dessous de 44px.
+- Ou passer à un autre écran du backlog (états loading/empty, ou autre écran non finalisé).
+- QA manuelle du flux édition en FR/EN, dark mode, 320–414px.
+
+## Incidents
+- Aucun cette session. Édition via clone local + git push (évite connecteur).
+
+## Note fusion
+- Tentative de fusion origin/main dans FRONTEND-iA : conflits sur App.tsx, ArtistCard.tsx, DataSaverContext.tsx, index.css, HomeScreen.tsx, motion-2026.css. Abandonnée pour ne pas bloquer. À résoudre manuellement plus tard si besoin (commits main concernent surtout des restores CSS/Home de novembre).
