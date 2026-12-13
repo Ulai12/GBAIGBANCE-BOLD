@@ -794,7 +794,6 @@
     "noCategoryEvents": "Pas d'événement dans cette catégorie pour le moment",
     "nearbyTitle": "À proximité de vous",
     "nearbyAround": "Autour de votre position ({city})",
-    "nearbyAround": "Autour de votre position ({city})",
     "nearbyCityFallback": "Autour de {city} · position approximative",
     "noDiscoveryEvents": "Les événements publiés apparaîtront ici dès leur validation.",
     "trendingNotReady": "Les tendances se construisent progressivement",
@@ -1027,6 +1026,21 @@
       "ticketHasSales": "Ce billet a déjà des ventes ({count}).",
       "updateSuccess": "Événement mis à jour.",
       "updateSuccessShort": "Modifications enregistrées."
-    }
+    },
+    "loading": "Chargement de l'événement...",
+    "videoPreviewTitle": "Aperçu de la vidéo",
+    "videoValidated": "Vidéo validée pour l'événement",
+    "addPhotos": "Ajouter des photos",
+    "galleryAlt": "Galerie {index}",
+    "add": "Ajouter",
+    "ticketLabelPlaceholder": "Ex: Pass VIP Privilège",
+    "priceLabel": "Prix (FCFA)",
+    "memoriesToast": "Mode Souvenirs : Téléchargez les photos du public et ajoutez votre aftermovie vidéo !",
+    "deleteModalQuestion": "Que souhaitez-vous faire avec cet événement ?",
+    "markCancelled": "Marquer comme Annulé (Recommandé)",
+    "markCancelledDesc": "Conserve l'historique et prévient les acheteurs d'un remboursement.",
+    "deletePermanent": "Supprimer définitivement",
+    "deletePermanentDesc": "Supprime l'événement de la base de données.",
+    "confirmAction": "Confirmer"
   }
 }

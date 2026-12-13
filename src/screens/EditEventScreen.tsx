@@ -512,7 +512,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
   const handleOpenMemoriesMode = () => {
     setActiveTab('media');
     onToast({
-      message: 'Mode Souvenirs : Téléchargez les photos du public et ajoutez votre aftermovie vidéo !',
+      message: t('events', 'edit.memoriesToast'),
       type: 'info',
     });
   };
@@ -673,7 +673,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 text-[#6600FF] animate-spin" />
           <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-            {t('events', 'edit.toasts.loadError')}...
+            {t('events', 'edit.loading')}
           </p>
         </div>
       </div>
@@ -688,8 +688,8 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
           <button
             type="button"
             onClick={onBack}
-            className="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 transition-colors cursor-pointer active:scale-95 shrink-0"
-            aria-label="Retour"
+            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/15 transition-colors cursor-pointer active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829]"
+            aria-label={t('common', 'back')}
           >
             <ChevronLeft className="w-5 h-5 text-[#17131D] dark:text-white" />
           </button>
@@ -1199,7 +1199,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                   <div className="relative aspect-video w-full">
                     <iframe
                       src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
-                      title="Aperçu de la vidéo"
+                      title={t('events', 'edit.videoPreviewTitle')}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
                       className="w-full h-full border-0"
@@ -1207,7 +1207,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                   </div>
                   <div className="p-2.5 flex items-center justify-between text-xs text-emerald-600 dark:text-emerald-400 font-bold">
                     <span className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4" /> Vidéo validée pour l'événement
+                      <CheckCircle2 className="w-4 h-4" /> {t('events', 'edit.videoValidated')}
                     </span>
                     <button
                       type="button"
@@ -1235,7 +1235,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                   onClick={() => galleryInputRef.current?.click()}
                   className="text-xs font-bold text-[#6600FF] dark:text-purple-400 flex items-center gap-1 hover:underline cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Ajouter des photos
+                  <Plus className="w-3.5 h-3.5" /> {t('events', 'edit.addPhotos')}
                 </button>
               </div>
               <input
@@ -1251,7 +1251,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-1">
                 {galleryUrls.map((url, i) => (
                   <div key={url} className="relative aspect-square rounded-2xl overflow-hidden border border-black/[0.08] group shadow-xs">
-                    <img src={url} alt={`Galerie ${i}`} className="w-full h-full object-cover" />
+                    <img src={url} alt={t('events', 'edit.galleryAlt').replace('{index}', String(i + 1))} className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => removeGalleryUrl(i)}
@@ -1286,7 +1286,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                   className="aspect-square rounded-2xl border-2 border-dashed border-gray-300 dark:border-white/20 flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-[#6600FF] hover:border-[#6600FF] transition-colors cursor-pointer"
                 >
                   <Plus className="w-5 h-5" />
-                  <span className="text-[10px] font-bold">Ajouter</span>
+                  <span className="text-[10px] font-bold">{t('events', 'edit.add')}</span>
                 </button>
               </div>
             </div>
@@ -1385,14 +1385,14 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                               prev.map((item, i) => (i === idx ? { ...item, label: val } : item))
                             );
                           }}
-                          placeholder="Ex: Pass VIP Privilège"
+                          placeholder={t('events', 'edit.ticketLabelPlaceholder')}
                           className="w-full px-3 py-2 bg-gray-50 dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.06] rounded-xl text-xs font-bold text-[#17131D] dark:text-white focus:ring-1 focus:ring-[#6600FF]"
                         />
                       </div>
 
                       <div>
                         <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">
-                          Prix (FCFA)
+                          {t('events', 'edit.priceLabel')}
                         </label>
                         <input
                           type="number"
@@ -1631,7 +1631,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
               <button
                 type="button"
                 onClick={() => setShowRescheduleModal(false)}
-                className="flex-1 py-2.5 rounded-xl border border-black/10 dark:border-white/10 text-xs font-bold hover:bg-black/5 cursor-pointer"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl border border-black/10 dark:border-white/10 text-xs font-bold hover:bg-black/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829]"
               >
                 {t('events', 'edit.rescheduleCancel')}
               </button>
@@ -1660,7 +1660,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             </div>
 
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Que souhaitez-vous faire avec cet événement ?
+              {t('events', 'edit.deleteModalQuestion')}
             </p>
 
             <div className="space-y-2">
@@ -1673,9 +1673,9 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                     : 'border-black/[0.08] dark:border-white/[0.08]'
                 }`}
               >
-                <p className="text-xs font-black">Marquer comme Annulé (Recommandé)</p>
+                <p className="text-xs font-black">{t('events', 'edit.markCancelled')}</p>
                 <p className="text-[10px] text-gray-400">
-                  Conserve l'historique et prévient les acheteurs d'un remboursement.
+                  {t('events', 'edit.markCancelledDesc')}
                 </p>
               </button>
 
@@ -1688,9 +1688,9 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                     : 'border-black/[0.08] dark:border-white/[0.08]'
                 }`}
               >
-                <p className="text-xs font-black text-red-600">Supprimer définitivement</p>
+                <p className="text-xs font-black text-red-600">{t('events', 'edit.deletePermanent')}</p>
                 <p className="text-[10px] text-gray-400">
-                  Supprime l'événement de la base de données.
+                  {t('events', 'edit.deletePermanentDesc')}
                 </p>
               </button>
             </div>
@@ -1701,15 +1701,15 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
                 onClick={() => setShowDeleteModal(false)}
                 className="flex-1 py-2.5 rounded-xl border border-black/10 dark:border-white/10 text-xs font-bold hover:bg-black/5 cursor-pointer"
               >
-                Fermer
+                {t('common', 'close')}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={deleting}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 shadow-sm active:scale-95 cursor-pointer disabled:opacity-50"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829]"
               >
-                {deleting ? t('common', 'loading') : 'Confirmer'}
+                {deleting ? t('common', 'loading') : t('events', 'edit.confirmAction')}
               </button>
             </div>
           </div>

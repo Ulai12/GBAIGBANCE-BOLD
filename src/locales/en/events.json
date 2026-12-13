@@ -794,7 +794,6 @@
     "noCategoryEvents": "There are no events in this category right now",
     "nearbyTitle": "Near you",
     "nearbyAround": "Around your location ({city})",
-    "nearbyAround": "Around your location ({city})",
     "nearbyCityFallback": "Around {city} · approximate location",
     "noDiscoveryEvents": "Published events will appear here as soon as they are approved.",
     "trendingNotReady": "Trends are building over time",
@@ -1026,6 +1025,21 @@
       "ticketHasSales": "This ticket already has sales ({count}).",
       "updateSuccess": "Event updated.",
       "updateSuccessShort": "Changes saved."
-    }
+    },
+    "loading": "Loading event...",
+    "videoPreviewTitle": "Video preview",
+    "videoValidated": "Video validated for the event",
+    "addPhotos": "Add photos",
+    "galleryAlt": "Gallery {index}",
+    "add": "Add",
+    "ticketLabelPlaceholder": "Ex: VIP Privilege Pass",
+    "priceLabel": "Price (FCFA)",
+    "memoriesToast": "Memories mode: Upload audience photos and add your aftermovie video!",
+    "deleteModalQuestion": "What would you like to do with this event?",
+    "markCancelled": "Mark as Cancelled (Recommended)",
+    "markCancelledDesc": "Keeps the history and notifies buyers of a refund.",
+    "deletePermanent": "Delete permanently",
+    "deletePermanentDesc": "Deletes the event from the database.",
+    "confirmAction": "Confirm"
   }
 }
