@@ -1040,6 +1040,9 @@
     "markCancelledDesc": "Keeps the history and notifies buyers of a refund.",
     "deletePermanent": "Delete permanently",
     "deletePermanentDesc": "Deletes the event from the database.",
-    "confirmAction": "Confirm"
+    "confirmAction": "Confirm",
+    "ticketsSoldLabel": "Tickets",
+    "salesLabel": "Sales",
+    "fillRateLabel": "Venue fill rate"
   }
 }

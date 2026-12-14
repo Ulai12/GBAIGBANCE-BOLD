@@ -669,10 +669,41 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8F9FE] dark:bg-[#0D0B14]">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 text-[#6600FF] animate-spin" />
-          <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">
+      <div className="min-h-screen bg-[#F8F9FE] dark:bg-[#0D0B14] text-[#17131D] dark:text-white">
+        {/* Skeleton header */}
+        <header className="sticky top-0 z-40 px-5 pt-safe-header pb-3.5 bg-white/90 dark:bg-[#12101F]/90 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-full bg-black/5 dark:bg-white/10 animate-pulse" />
+            <div className="space-y-1.5">
+              <div className="h-3.5 w-32 bg-black/10 dark:bg-white/10 rounded animate-pulse" />
+              <div className="h-2.5 w-20 bg-black/5 dark:bg-white/5 rounded animate-pulse" />
+            </div>
+          </div>
+          <div className="h-9 w-20 bg-[#6600FF]/30 rounded-full animate-pulse" />
+        </header>
+        <div className="px-5 py-4 space-y-4">
+          {/* Stats skeleton */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {[1,2,3,4].map((i) => (
+              <div key={i} className="p-2.5 rounded-2xl bg-white dark:bg-[#1A1829] border border-black/[0.04] dark:border-white/[0.06] space-y-2">
+                <div className="h-2.5 w-12 mx-auto bg-black/10 dark:bg-white/10 rounded animate-pulse" />
+                <div className="h-4 w-16 mx-auto bg-black/15 dark:bg-white/15 rounded animate-pulse" />
+              </div>
+            ))}
+          </div>
+          {/* Tabs skeleton */}
+          <div className="flex gap-1 p-1 bg-black/[0.04] dark:bg-white/[0.06] rounded-2xl">
+            {[1,2,3,4,5].map((i) => (
+              <div key={i} className="flex-1 h-10 bg-white/50 dark:bg-white/5 rounded-xl animate-pulse" />
+            ))}
+          </div>
+          {/* Form fields skeleton */}
+          <div className="space-y-3">
+            <div className="h-12 w-full bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl animate-pulse" />
+            <div className="h-24 w-full bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl animate-pulse" />
+            <div className="h-12 w-full bg-white dark:bg-[#1A1829] border border-black/[0.08] dark:border-white/[0.08] rounded-2xl animate-pulse" />
+          </div>
+          <p className="text-center text-sm font-semibold text-gray-500 dark:text-gray-400 pt-4">
             {t('events', 'edit.loading')}
           </p>
         </div>
@@ -799,7 +830,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             <div className="p-2.5 rounded-2xl bg-gray-50/80 dark:bg-white/[0.03] border border-black/[0.03] dark:border-white/[0.04]">
               <div className="flex items-center justify-center gap-1 text-gray-400 mb-0.5">
                 <TicketIcon className="w-3.5 h-3.5 text-[#6600FF]" />
-                <span className="text-[10px] font-bold uppercase">Billets</span>
+                <span className="text-[10px] font-bold uppercase">{t('events', 'edit.ticketsSoldLabel')}</span>
               </div>
               <p className="text-sm sm:text-base font-black text-[#6600FF]">
                 {stats.ticketsSold} <span className="text-[10px] text-gray-400 font-normal">/ {stats.capacity}</span>
@@ -809,7 +840,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
             <div className="p-2.5 rounded-2xl bg-gray-50/80 dark:bg-white/[0.03] border border-black/[0.03] dark:border-white/[0.04]">
               <div className="flex items-center justify-center gap-1 text-gray-400 mb-0.5">
                 <DollarSign className="w-3.5 h-3.5 text-emerald-500" />
-                <span className="text-[10px] font-bold uppercase">Ventes</span>
+                <span className="text-[10px] font-bold uppercase">{t('events', 'edit.salesLabel')}</span>
               </div>
               <p className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 truncate">
                 {stats.revenue > 0 ? `${formatNumber(stats.revenue)} F` : '0 F'}
@@ -821,7 +852,7 @@ export function EditEventScreen({ eventId, onBack, onSaved, onToast }: EditEvent
           {stats.capacity > 0 && (
             <div className="mt-3 pt-2.5 border-t border-black/[0.04] dark:border-white/[0.05]">
               <div className="flex items-center justify-between text-[11px] font-bold mb-1">
-                <span className="text-gray-400">Remplissage de la salle</span>
+                <span className="text-gray-400">{t('events', 'edit.fillRateLabel')}</span>
                 <span className="text-[#6600FF] font-black">{stats.progressPercent}%</span>
               </div>
               <div className="w-full h-2 rounded-full bg-gray-100 dark:bg-white/10 overflow-hidden">

@@ -988,3 +988,30 @@ Amélioration significative de la cohérence i18n sur l'écran d'édition. Les d
 
 ## Note fusion
 - Tentative de fusion origin/main dans FRONTEND-iA : conflits sur App.tsx, ArtistCard.tsx, DataSaverContext.tsx, index.css, HomeScreen.tsx, motion-2026.css. Abandonnée pour ne pas bloquer. À résoudre manuellement plus tard si besoin (commits main concernent surtout des restores CSS/Home de novembre).
+
+## 2026-12-14 — Skeleton de chargement + finalisation labels stats sur EditEventScreen (P2)
+
+### Objectif
+Améliorer l'expérience perçue sur les connexions lentes (Android entrée de gamme) pendant le chargement de l'écran d'édition, et terminer les derniers libellés hardcodés des KPIs (billets / ventes / remplissage).
+
+### Changements
+- `src/screens/EditEventScreen.tsx` : 
+  - Remplacement du spinner centré par un skeleton structuré (header, 4 cartes stats, barre d'onglets, champs formulaire) qui préfigure le layout réel.
+  - Remplacement des hardcodes « Billets », « Ventes », « Remplissage de la salle » par `t('events', 'edit.ticketsSoldLabel|salesLabel|fillRateLabel')`.
+- `src/locales/fr/events.json` + `en/events.json` : ajout des 3 clés de labels stats.
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles avant : TSX 79195 o, FR ~48580 o, EN ~43638 o.
+- Après : TSX 81349 o (+2,7 %), FR 48691 o, EN 43740 o (augmentations voulues, pas de troncature).
+- Commit poussé sur FRONTEND-iA. Relecture distante à confirmer après push.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode skeleton, prefers-reduced-motion (les animate-pulse sont CSS, ok).
+
+### Prochaine étape
+- Vérifier visuellement le skeleton sur 320–414px et en dark mode.
+- Polish a11y restant sur boutons d'action secondaires si nécessaire.
+- Ou avancer sur états empty/loading d'un autre écran (Favorites, Tickets, etc.).
+
+## Incidents
+- Aucun. Édition locale + git push.
+

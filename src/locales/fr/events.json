@@ -1041,6 +1041,9 @@
     "markCancelledDesc": "Conserve l'historique et prévient les acheteurs d'un remboursement.",
     "deletePermanent": "Supprimer définitivement",
     "deletePermanentDesc": "Supprime l'événement de la base de données.",
-    "confirmAction": "Confirmer"
+    "confirmAction": "Confirmer",
+    "ticketsSoldLabel": "Billets",
+    "salesLabel": "Ventes",
+    "fillRateLabel": "Remplissage de la salle"
   }
 }
