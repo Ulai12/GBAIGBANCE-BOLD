@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2026-12-08
+**Dernière mise à jour** : 2026-12-14
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : `b27266cfc46cd7c5ef93940e41050add6efa87d9` (feat(onboarding): i18n demo content + a11y polish)
+**Commit de référence (HEAD)** : `a1e65befb7ac503e0625b7f07f5e25c288b7c240` (fix: restore EditEventScreen after accidental placeholder write)
 
 ---
 
@@ -17,7 +17,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | Branche active | FRONTEND-iA |
 | main (non touchée) | 833a5bbc0dea53ff6e48f2de904ce9edc5fb646d |
 | Supabase | lwwiolbofrqakvrdvbbj |
-| Stack | React 18, TypeScript, Vite 8, Tailwind 3, Supabase JS, Motion, Express (server.ts) |
+| Stack | React 18, TypeScript 5.5, Vite 8, Tailwind 3, Supabase JS 2.57, Motion 13, Express 5 |
 | Architecture | Voir **ARCHITECTURE_DECISIONS.md** (ADR-001 → ADR-008) |
 
 ### Architecture shell
@@ -30,7 +30,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 
 ---
 
-## 2. Programme fonctionnel (PROJECT_MEMORY)
+## 2. Programme fonctionnel (PROJECT_MEMORY + historique)
 
 | ID | Sujet | État |
 |----|--------|------|
@@ -39,27 +39,29 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | C | Wizard création | **Avancé** |
 | D | Paiement billets | Code présent — **[Propriétaire]** |
 | E | Préférences AI | **Fait** |
-| F+ | Claim tickets | **Fait + polish** (normalizeClaimToken) |
+| F+ | Claim tickets | **Fait + polish** |
 | G | Onboarding i18n + a11y | **Fait** (b27266c) |
+| H | EditEventScreen i18n + skeleton + a11y KPIs | **Quasi-complet** (c1bec6f, 433fce1, restore a1e65be) |
 
 ---
 
 ## 3. Priorités (architecture en tête)
 
-### Priorité architecture (demande 2026-12-07)
+### Priorité architecture
 1. Cartographie documentée dans ARCHITECTURE_DECISIONS.md — **Fait**.
 2. Préserver couches `features` / `services` / `screens` ; ne pas monolithe-iser plus AppContent.
-3. Aligner system prompts AI (server / constants / edge) si divergence prouvée — **NON VÉRIFIÉ contenu texte**.
-4. Gros fichiers (wizard, BookingModal, scanner) : patches ciblés uniquement.
+3. Alignement system prompts AI — **NON VÉRIFIÉ contenu texte**.
+4. Gros fichiers (wizard, BookingModal, scanner, EditEvent) : patches ciblés uniquement.
 
 ### P0 — Sécurité / paiement
 1. **[Propriétaire]** `PAYMENT_WEBHOOK_SECRET` + staging.
 
 ### P1 — Fonction
-1. Validation claim + like/follow non-démo.
+1. Validation claim + like/follow non-démo (compteurs).
 
 ### P2 — Qualité
-1. typecheck / lint — **NON VÉRIFIÉ**.
+1. typecheck / lint / build — **NON VÉRIFIÉ**.
+2. Polish a11y/i18n restant ciblé (Auth, etc.) si demandé.
 
 ---
 
@@ -71,7 +73,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | FRONTEND_MEMORY / BACKEND_MEMORY | Ne pas écraser |
 | Explorer | **GELÉ** |
 | App.tsx / AppContent.tsx | Shell vs logique |
-| Fichiers >25 ko | Risque troncature |
+| Fichiers >25 ko | Risque troncature (incident EditEventScreen résolu a1e65be) |
 
 ---
 
@@ -90,7 +92,8 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 |---------|--------|
 | Baseline orchestration | **Fait** |
 | Audit architecture + ADR | **Fait** (2026-12-07) |
-| Onboarding i18n + a11y | **Fait** (b27266c, 2026-12-08) |
+| Onboarding i18n + a11y | **Fait** (b27266c) |
+| EditEventScreen localisation + skeleton + KPIs | **Quasi-complet** (2026-12-14) |
 
 ---
 
@@ -103,13 +106,14 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 ## 8. Prochaines étapes
 
 1. Propriétaire : P0 paiement.
-2. Si demande : vérifier alignement prompts AI (lecture seule) ou typecheck.
+2. Si demande : typecheck / lint ciblé, ou polish a11y restant.
 3. Ne pas refactorer les gros écrans sans besoin mesurable.
-4. Continuer polish a11y/i18n ciblé si besoin (AuthScreen, etc.).
+4. Continuer patches ciblés uniquement.
 
 ---
 
 ## 9. Historique
 
-- **2026-12-08** : HEAD = b27266c (onboarding i18n + a11y). Mémoire orchestration mise à jour. Aucun refactor applicatif.
-- **2026-12-07** : ORCHESTRATION créée ; audit architecture ; ARCHITECTURE_DECISIONS.md ajouté. Aucun refactor applicatif.
+- **2026-12-14** : HEAD = a1e65be (restore EditEventScreen après placeholder). Skeleton + i18n KPIs + a11y action targets (c1bec6f / 433fce1). Mémoire orchestration synchronisée. Aucun refactor applicatif.
+- **2026-12-08** : HEAD = b27266c (onboarding i18n + a11y).
+- **2026-12-07** : ORCHESTRATION créée ; audit architecture ; ARCHITECTURE_DECISIONS.md ajouté.
