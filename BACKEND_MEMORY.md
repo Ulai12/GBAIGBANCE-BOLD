@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité compteurs d'engagement — CHECK non-négatifs.
+Intégrité cycle de vie billets / paiements / remboursements — CHECK cohérence check-in et confirmation.
 
 ## Objectif
-Empêcher les compteurs (likes, views, attendees, followers, events) et les tentatives de challenge de devenir négatifs.
+Empêcher les états incohérents : billet 'used' sans date de check-in, check-in sans statut used, paiement 'succeeded' sans confirmed_at, remboursement reviewé sans reviewed_at.
 
 ## Progression
-- Vérification : 0 ligne violante (tables vides ou counters >=0).
-- Migration 20261213120000_enforce_non_negative_counters créée, appliquée et versionnée.
+- Vérification : 0 ligne (tables vides).
+- Migration 20261214120000_enforce_ticket_checkin_and_payment_confirmation_consistency créée, appliquée et versionnée.
 - Contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261213120000_enforce_non_negative_counters.sql
+- supabase/migrations/20261214120000_enforce_ticket_checkin_and_payment_confirmation_consistency.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-13 — CHECK >=0 sur events.likes_count/views_count/attendees_count, artists.followers_count/events_count, organizations.followers_count/events_count, tickets.challenge_attempts.
+2026-12-14 — CHECK cohérence tickets (used ↔ checked_in_at), payments (succeeded → confirmed_at), ticket_refunds (approved/rejected/refunded → reviewed_at).
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,8 +29,8 @@ Empêcher les compteurs (likes, views, attendees, followers, events) et les tent
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes events_likes_count_non_negative, events_views_count_non_negative, events_attendees_count_non_negative, artists_followers_count_non_negative, artists_events_count_non_negative, organizations_followers_count_non_negative, organizations_events_count_non_negative, tickets_challenge_attempts_non_negative présentes. OK.
-- Fichier migration distant vérifié (contenu complet, taille 1796 o, pas de troncature). OK.
+- Contraintes tickets_used_requires_checked_in_at, tickets_checked_in_requires_used_status, payments_succeeded_requires_confirmed_at, ticket_refunds_reviewed_requires_reviewed_at présentes. OK.
+- Fichier migration distant vérifié (contenu complet, taille 1294 o, pas de troncature). OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -42,7 +42,7 @@ Empêcher les compteurs (likes, views, attendees, followers, events) et les tent
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, réactions emoji non vide, badges présence name/icon/challenge_type non vides, raisons remboursement details/rejection non vides si présentes, AI rate limit identifier non vide, compteurs d'engagement non-négatifs (CHECK), RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, réactions emoji non vide, badges présence name/icon/challenge_type non vides, raisons remboursement details/rejection non vides si présentes, AI rate limit identifier non vide, compteurs d'engagement non-négatifs (CHECK), cohérence check-in billets (used ↔ checked_in_at), confirmation paiements (succeeded → confirmed_at), review remboursements (approved/rejected/refunded → reviewed_at), RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -53,6 +53,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261214120000_enforce_ticket_checkin_and_payment_confirmation_consistency (appliquée 2026-12-14)
 - 20261213120000_enforce_non_negative_counters (appliquée 2026-12-13)
 - 20261211120000_enforce_refund_reasons_and_ai_identifier_integrity (appliquée 2026-12-11)
 - 20261210130000_enforce_reactions_and_badges_integrity (appliquée 2026-12-10)
@@ -95,6 +96,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-14 : CHECK cohérence check-in billets (used ↔ checked_in_at), confirmation paiements (succeeded → confirmed_at), review remboursements (approved/rejected/refunded → reviewed_at).
 - 2026-12-13 : CHECK >=0 sur compteurs d'engagement (likes/views/attendees/followers/events) + challenge_attempts.
 - 2026-12-11 : CHECK non-vides sur reason_details / rejection_reason (si présents) de ticket_refunds + identifier non vide sur ai_rate_limits.
 - 2026-12-10 (PM) : CHECK emoji non vide sur event_reactions + comment_reactions ; badge_name / badge_icon / challenge_type non vides sur event_presence_badges.
@@ -143,6 +145,9 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Badges de présence : badge_name, badge_icon, challenge_type non vides (trim).
 - AI rate limits : identifier non vide (trim).
 - Compteurs d'engagement : likes_count, views_count, attendees_count, followers_count, events_count >= 0 (CHECK). challenge_attempts >= 0.
+- Billets check-in : statut 'used' exige checked_in_at non NULL ; checked_in_at exige statut 'used'. Le front / RPCs de scan doivent maintenir cette cohérence.
+- Paiements : statut 'succeeded' exige confirmed_at non NULL.
+- Remboursements : statuts approved / rejected / refunded exigent reviewed_at non NULL.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -171,6 +176,9 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Remboursements : reason_details et rejection_reason non vides si fournis (ou omettre/NULL).
 - [Automatisation frontend / backend] AI rate limits : identifier non vide.
 - [Automatisation frontend / backend] Compteurs : ne jamais envoyer de valeurs négatives (déjà empêché côté base).
+- [Automatisation frontend / RPC] Check-in billets : maintenir cohérence status='used' ↔ checked_in_at.
+- [Automatisation frontend / RPC] Paiements : confirmer avec confirmed_at si status='succeeded'.
+- [Automatisation frontend / RPC] Remboursements : renseigner reviewed_at lors du passage à approved/rejected/refunded.
 
 ## 2026-12-10 — Note pour automatisations
 - [Backend] CHECK body non vide si présent sur notifications (migration 20261210120000). Le front doit envoyer un body non vide ou NULL. Aucune action frontend urgente.
@@ -186,3 +194,6 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Localisation de EditEventScreen quasiment complète (media, tickets, modale suppression, toasts souvenirs). Clés `edit.loading`, `edit.memoriesToast`, `edit.deleteModal*`, `edit.video*`, `edit.addPhotos`, etc. disponibles en FR/EN. Explorer par catégories non touché.
 - [Automatisation frontend] Les boutons de la modale de suppression et le bouton retour de EditEventScreen ont désormais des cibles ≥44px + focus-visible.
 - [Backend] CHECK >=0 sur compteurs d'engagement (likes_count, views_count, attendees_count, followers_count, events_count) et challenge_attempts (migration 20261213120000). Le front / RPCs ne doivent jamais produire de valeurs négatives (déjà protégé).
+
+## 2026-12-14 — Note pour automatisations
+- [Backend] CHECK cohérence cycle de vie : billets used ↔ checked_in_at, paiements succeeded → confirmed_at, remboursements reviewed → reviewed_at (migration 20261214120000). Le front / RPCs de scan, confirmation paiement et review remboursement doivent maintenir ces champs en cohérence. Aucune action frontend urgente tant que les flux existants le font déjà.
