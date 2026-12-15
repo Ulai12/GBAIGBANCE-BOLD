@@ -742,8 +742,15 @@ export function FavoritesScreen({
                 {[1, 2, 3, 4].map((i) => (
                   <div
                     key={i}
-                    className="aspect-[0.8] rounded-3xl bg-gray-200 dark:bg-[#1A1829] animate-pulse"
-                  />
+                    className="rounded-3xl bg-white dark:bg-[#1A1829] border border-black/[0.05] dark:border-white/[0.08] overflow-hidden shadow-xs"
+                  >
+                    <div className="aspect-[4/5] bg-gray-200 dark:bg-white/5 animate-pulse" />
+                    <div className="p-3 space-y-2">
+                      <div className="h-3.5 w-3/4 bg-gray-200 dark:bg-white/5 rounded animate-pulse" />
+                      <div className="h-2.5 w-1/2 bg-gray-200 dark:bg-white/5 rounded animate-pulse" />
+                      <div className="h-2.5 w-2/3 bg-gray-200 dark:bg-white/5 rounded animate-pulse" />
+                    </div>
+                  </div>
                 ))}
               </div>
             ) : totalFavEventsCount === 0 ? (
