@@ -1015,3 +1015,30 @@ Améliorer l'expérience perçue sur les connexions lentes (Android entrée de g
 ## Incidents
 - Aucun. Édition locale + git push.
 
+
+## 2026-12-15 — Restauration EditEventScreen + skeleton structuré Favorites (P2)
+
+### Objectif
+Corriger une troncature critique (placeholder) sur EditEventScreen et améliorer la perception de chargement sur l'écran Favoris (grille événements).
+
+### Changements
+- Restauration de `src/screens/EditEventScreen.tsx` depuis le commit sain `c1bec6f` (81349 o). Le fichier distant était à 23 o (« RESTORE_FROM_LOCAL_FILE »).
+- Commit de restauration : `9e9f0f3`.
+- Amélioration du skeleton de chargement dans `src/screens/FavoritesScreen.tsx` : remplacement du bloc gris simple par un skeleton qui préfigure le layout des cartes (zone image aspect + 3 lignes de texte). Visible sur connexions lentes.
+- Commit : `e82f9c7`.
+
+### Vérifications
+- EditEventScreen : taille distante confirmée 81349 o après push.
+- FavoritesScreen : taille locale 44554 → 45112 o (+1,3 %, voulu). Push OK. Relecture distante partielle (contenu présent).
+- Édition via clone local + git push (évite connecteur).
+
+### Non vérifié
+- Build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion.
+
+### Prochaine étape
+- Vérifier visuellement les skeletons (Edit + Favorites) sur 320–414px et dark mode.
+- Continuer polish empty/loading ou a11y sur un autre écran.
+- Explorer par catégories non touché.
+
+## Incidents
+- 2026-12-15 : EditEventScreen.tsx distant était un placeholder (23 o). Restauré immédiatement depuis c1bec6f via git local. Cause probable : écriture précédente via connecteur.
