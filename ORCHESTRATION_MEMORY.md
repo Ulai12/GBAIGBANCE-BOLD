@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2026-12-15
+**Dernière mise à jour** : 2026-12-16
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : `ec5ae6dbf4083c1d69edba12bf8bb25dfefb538d` (docs: update memory after EditEvent restore and Favorites skeleton)
+**Commit de référence (HEAD)** : `af8771d6e177e839bdba31de75e9a210c21f9331` (docs: update memory after structured skeletons Tickets/Notifications 2026-12-16)
 
 ---
 
@@ -42,6 +42,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | F+ | Claim tickets | **Fait + polish** |
 | G | Onboarding i18n + a11y | **Fait** (b27266c) |
 | H | EditEventScreen i18n + skeleton + a11y KPIs | **Quasi-complet** (c1bec6f, 433fce1, restore a1e65be) |
+| I | Skeletons structurés Tickets / Notifications | **Fait** (6045896 / af8771d) |
 
 ---
 
@@ -94,6 +95,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | Audit architecture + ADR | **Fait** (2026-12-07) |
 | Onboarding i18n + a11y | **Fait** (b27266c) |
 | EditEventScreen localisation + skeleton + KPIs | **Quasi-complet** (2026-12-14) |
+| Skeletons Tickets + Notifications | **Fait** (2026-12-16) |
 
 ---
 
@@ -114,7 +116,8 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 
 ## 9. Historique
 
-- **2026-12-15** : HEAD = ec5ae6db (docs memory after EditEvent restore + Favorites skeleton). Mémoire orchestration synchronisée. Aucun refactor applicatif.
+- **2026-12-16** : HEAD = af8771d6 (docs memory after structured skeletons Tickets/Notifications). Mémoire orchestration synchronisée. Aucun refactor applicatif.
+- **2026-12-15** : HEAD = ec5ae6db (docs memory after EditEvent restore + Favorites skeleton). Mémoire orchestration synchronisée. Aucun refactor applicatif. Backend CHECK événements status (007cfa9).
 - **2026-12-14** : HEAD = a1e65be (restore EditEventScreen après placeholder). Skeleton + i18n KPIs + a11y action targets (c1bec6f / 433fce1). Mémoire orchestration synchronisée. Aucun refactor applicatif.
 - **2026-12-08** : HEAD = b27266c (onboarding i18n + a11y).
 - **2026-12-07** : ORCHESTRATION créée ; audit architecture ; ARCHITECTURE_DECISIONS.md ajouté.
