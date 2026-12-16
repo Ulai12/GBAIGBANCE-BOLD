@@ -1042,3 +1042,27 @@ Corriger une troncature critique (placeholder) sur EditEventScreen et améliorer
 
 ## Incidents
 - 2026-12-15 : EditEventScreen.tsx distant était un placeholder (23 o). Restauré immédiatement depuis c1bec6f via git local. Cause probable : écriture précédente via connecteur.
+
+## 2026-12-16 — Skeletons structurés Tickets + Notifications (P2)
+
+### Objectif
+Améliorer la perception de performance sur connexions lentes (Android entrée de gamme) pendant le chargement des écrans Billets et Notifications, en préfigurant le layout réel au lieu de blocs gris ou spinner.
+
+### Changements
+- `src/screens/TicketsScreen.tsx` : skeleton de chargement remplacé par des cartes structurées (zone image 36h + titre + sous-titre + 2 boutons pill). Cohérent avec le style des WalletPosterTicket.
+- `src/screens/NotificationsScreen.tsx` : spinner central remplacé par 4 items de liste structurés (icône ronde + titre + 2 lignes de description).
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles avant : Tickets 21392 o, Notifications 15117 o.
+- Après : Tickets 22058 o (+3,1 %), Notifications 15675 o (+3,7 %) — augmentations voulues.
+- Commit `6045896` poussé sur FRONTEND-iA. Relecture distante : contenu complet des deux fichiers confirmé, skeletons présents, HEAD confirmé. Aucune troncature.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion (animate-pulse CSS standard).
+
+### Prochaine étape
+- Vérifier visuellement les skeletons sur 320–414px et en dark mode.
+- Continuer polish empty/loading ou a11y sur un autre écran (Home, Profile, ou parcours réservation).
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push.
