@@ -276,8 +276,17 @@ export function NotificationsScreen({ onBack, onToast, onLogin }: NotificationsS
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 rounded-full border-3 border-[#6600FF]/30 border-t-[#6600FF] animate-spin" />
+          <div className="space-y-2.5">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex items-start gap-3.5 p-4 rounded-3xl bg-white dark:bg-white/5 border border-black/[0.04] dark:border-white/[0.06] animate-pulse">
+                <div className="w-10 h-10 rounded-2xl bg-gray-200/80 dark:bg-white/10 flex-shrink-0" />
+                <div className="flex-1 space-y-2 min-w-0">
+                  <div className="h-3.5 w-2/3 bg-gray-200/80 dark:bg-white/10 rounded" />
+                  <div className="h-3 w-full bg-gray-200/60 dark:bg-white/8 rounded" />
+                  <div className="h-3 w-4/5 bg-gray-200/50 dark:bg-white/6 rounded" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : displayedNotifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">

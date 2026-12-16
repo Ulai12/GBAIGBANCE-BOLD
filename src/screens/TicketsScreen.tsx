@@ -411,9 +411,19 @@ export function TicketsScreen({ onEventClick, onLogin, onToast }: TicketsScreenP
 
       <div className="px-5 mt-4 gba-tickets-content" key={activeTab}>
         {loading ? (
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-44 rounded-2xl bg-gray-200/70 dark:bg-white/10 animate-pulse" />
+              <div key={i} className="rounded-3xl overflow-hidden bg-white dark:bg-white/5 border border-black/[0.04] dark:border-white/[0.06] animate-pulse">
+                <div className="h-36 bg-gray-200/80 dark:bg-white/10" />
+                <div className="p-4 space-y-2.5">
+                  <div className="h-4 w-3/4 bg-gray-200/80 dark:bg-white/10 rounded-lg" />
+                  <div className="h-3 w-1/2 bg-gray-200/60 dark:bg-white/8 rounded" />
+                  <div className="flex gap-2 pt-1">
+                    <div className="h-8 w-20 bg-gray-200/70 dark:bg-white/10 rounded-full" />
+                    <div className="h-8 w-24 bg-gray-200/70 dark:bg-white/10 rounded-full" />
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         ) : displayedTickets.length === 0 ? (
