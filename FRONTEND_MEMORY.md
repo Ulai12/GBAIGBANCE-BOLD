@@ -1066,3 +1066,26 @@ Améliorer la perception de performance sur connexions lentes (Android entrée d
 
 ## Incidents
 - Aucun. Édition locale + git push.
+
+## 2026-12-17 — Skeleton structuré grille événements ProfileScreen (P2)
+
+### Objectif
+Continuer l'amélioration de la perception de performance sur connexions lentes (Android entrée de gamme) pendant le chargement des événements du profil créateur.
+
+### Changements
+- `src/screens/ProfileScreen.tsx` : dans l'onglet « Mes événements », le loading simple (blocs gris animate-pulse) est remplacé par une grille de `EventCardSkeleton` (4 cartes).
+- Préfigure le layout réel des EventCard (zone image + lignes de texte + footer).
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Taille avant : 30809 o, après : 30776 o (légère baisse voulue, code plus court grâce à la réutilisation du composant).
+- Commit `e37b19a` poussé sur FRONTEND-iA. Relecture distante : contenu complet confirmé, `EventCardSkeleton` présent dans le loading, HEAD confirmé. Aucune troncature.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion.
+
+### Prochaine étape
+- Vérifier visuellement le skeleton Profile sur 320–414px et en dark mode.
+- Continuer polish empty/loading ou a11y sur un autre écran (parcours réservation, Home sections secondaires, ou Artist/Organizer detail).
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push.
