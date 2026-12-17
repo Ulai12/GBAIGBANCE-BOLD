@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2026-12-16
+**Dernière mise à jour** : 2026-12-17
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : `af8771d6e177e839bdba31de75e9a210c21f9331` (docs: update memory after structured skeletons Tickets/Notifications 2026-12-16)
+**Commit de référence (HEAD)** : `a1d1143a88fa218b06ac7afe7b2949c9b9eb94ae` (docs: update memory after Profile events structured skeleton 2026-12-17)
 
 ---
 
@@ -43,6 +43,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | G | Onboarding i18n + a11y | **Fait** (b27266c) |
 | H | EditEventScreen i18n + skeleton + a11y KPIs | **Quasi-complet** (c1bec6f, 433fce1, restore a1e65be) |
 | I | Skeletons structurés Tickets / Notifications | **Fait** (6045896 / af8771d) |
+| J | Skeleton structuré grille événements ProfileScreen | **Fait** (e37b19a / a1d1143) |
 
 ---
 
@@ -96,6 +97,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | Onboarding i18n + a11y | **Fait** (b27266c) |
 | EditEventScreen localisation + skeleton + KPIs | **Quasi-complet** (2026-12-14) |
 | Skeletons Tickets + Notifications | **Fait** (2026-12-16) |
+| Skeleton ProfileScreen events | **Fait** (2026-12-17) |
 
 ---
 
@@ -116,6 +118,7 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 
 ## 9. Historique
 
+- **2026-12-17** : HEAD = a1d1143a (docs memory after Profile events structured skeleton). Mémoire orchestration synchronisée. Aucun refactor applicatif.
 - **2026-12-16** : HEAD = af8771d6 (docs memory after structured skeletons Tickets/Notifications). Mémoire orchestration synchronisée. Aucun refactor applicatif.
 - **2026-12-15** : HEAD = ec5ae6db (docs memory after EditEvent restore + Favorites skeleton). Mémoire orchestration synchronisée. Aucun refactor applicatif. Backend CHECK événements status (007cfa9).
 - **2026-12-14** : HEAD = a1e65be (restore EditEventScreen après placeholder). Skeleton + i18n KPIs + a11y action targets (c1bec6f / 433fce1). Mémoire orchestration synchronisée. Aucun refactor applicatif.
