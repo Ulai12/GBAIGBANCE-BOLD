@@ -26,7 +26,7 @@ import { useApp } from '@/hooks/useApp';
 import { useFavorites } from '@/contexts/FavoritesContext';
 import { supabase } from '@/services/supabase';
 import { fetchPendingInvitations, respondToInvitation } from '@/services/events';
-import { ProfileScreenSkeleton } from '@/components/Skeleton';
+import { ProfileScreenSkeleton, EventCardSkeleton } from '@/components/Skeleton';
 import type { Event, EventCollaborator } from '@/types';
 import type { ToastData } from '@/components/Toast';
 
@@ -435,8 +435,8 @@ export function ProfileScreen({
           <div className="px-5 mt-5 space-y-4 animate-fade-in">
             {loading ? (
               <div className="grid grid-cols-2 gap-4">
-                {[1, 2].map((i) => (
-                  <div key={i} className="bg-gray-200 dark:bg-gray-800 animate-pulse h-52 rounded-3xl" />
+                {[1, 2, 3, 4].map((i) => (
+                  <EventCardSkeleton key={i} />
                 ))}
               </div>
             ) : myEvents.length === 0 ? (
