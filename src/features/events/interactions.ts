@@ -131,15 +131,48 @@ export async function toggleOrganizationFollow(organizationId: string, userId: s
 
 /** Favori / like evenement — RPC atomique, uniquement avec une session authentifiée. */
 export async function toggleEventLike(eventId: string): Promise<boolean> {
-  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError || !sessionData.session?.user?.id) {
-    throw new Error('Connectez-vous pour gérer vos favoris.');
+  // 1) Lire la session locale
+  let { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) {
+    throw new Error(sessionError.message || 'Session indisponible. Reconnectez-vous.');
+  }
+
+  // 2) Si pas de JWT, tenter un refresh (cas fréquent sur mobile après veille)
+  if (!sessionData.session?.user?.id) {
+    const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+    if (refreshError || !refreshed.session?.user?.id) {
+      throw new Error('Connectez-vous pour gérer vos favoris.');
+    }
+    sessionData = refreshed;
+  }
+
+  // 3) Vérifier que le serveur reconnaît encore l'utilisateur
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData.user?.id) {
+    throw new Error('Session expirée. Reconnectez-vous pour gérer vos favoris.');
   }
 
   const { data, error } = await supabase.rpc('toggle_event_like', {
     p_event_id: eventId,
   });
-  const rec = assertRpcOk(error, data, 'Impossible de mettre en favori');
+
+  // Messages plus précis pour le toast (au lieu de « problème réseau » générique)
+  if (error) {
+    const msg = error.message || '';
+    const code = (error as { code?: string }).code || '';
+    if (code === 'PGRST301' || /JWT|expired|session/i.test(msg)) {
+      throw new Error('Session expirée. Reconnectez-vous pour gérer vos favoris.');
+    }
+    if (code === 'PGRST202' || /could not find.*function|does not exist/i.test(msg)) {
+      throw new Error('Service favoris indisponible. Réessayez dans un instant.');
+    }
+    if (/network|fetch|Failed to fetch|timeout/i.test(msg)) {
+      throw new Error('Problème réseau. Vérifiez votre connexion et réessayez.');
+    }
+    throw new Error(msg || 'Impossible de mettre en favori');
+  }
+
+  const rec = assertRpcOk(null, data, 'Impossible de mettre en favori');
   return rec.liked === true;
 }
 
