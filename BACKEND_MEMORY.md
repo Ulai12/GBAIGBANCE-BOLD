@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité identifiants paiements et billets — CHECK non-vide si présent pour idempotency_key, provider_ref, qr_code.
+Intégrité champs texte optionnels — CHECK non-vide si présent pour description, adresse, bio, noms, URLs, etc.
 
 ## Objectif
-Empêcher les identifiants vides (chaînes blanches) sur les clés d'idempotence, références provider et QR codes, critiques pour les paiements et la validation des billets.
+Empêcher les chaînes vides (espaces uniquement) sur les champs descriptifs et d'identité optionnels, pour maintenir la qualité des données affichées et échangées.
 
 ## Progression
-- Vérification : 0 ligne (tables vides).
-- Migration 20261216120000_enforce_payment_and_ticket_identifier_integrity créée, appliquée et versionnée.
+- Vérification : 0 violation (tables vides ou données propres).
+- Migration 20261217120000_enforce_optional_text_fields_not_empty créée, appliquée et versionnée.
 - Contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261216120000_enforce_payment_and_ticket_identifier_integrity.sql
+- supabase/migrations/20261217120000_enforce_optional_text_fields_not_empty.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-16 — CHECK non-vide si présent sur payments.idempotency_key, payments.provider_ref, tickets.qr_code.
+2026-12-17 — CHECK non-vide si présent sur events.description / location_address / city / country / cover_url / video_url / whatsapp_message, profiles.bio, ticket_options.description, tickets.buyer_name / recipient_name / seat_info.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,9 +29,9 @@ Empêcher les identifiants vides (chaînes blanches) sur les clés d'idempotence
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes payments_idempotency_key_not_empty_if_present, payments_provider_ref_not_empty_if_present, tickets_qr_code_not_empty_if_present présentes. OK.
-- Fichier migration distant vérifié (contenu complet, taille 1036 o, pas de troncature). OK.
-- Commit 76fa2ab dans l'historique. OK.
+- Contraintes events_description_not_empty_if_present, events_location_address_not_empty_if_present, events_city_not_empty_if_present, events_country_not_empty_if_present, events_cover_url_not_empty_if_present, events_video_url_not_empty_if_present, events_whatsapp_message_not_empty_if_present, profiles_bio_not_empty_if_present, ticket_options_description_not_empty_if_present, tickets_buyer_name_not_empty_if_present, tickets_recipient_name_not_empty_if_present, tickets_seat_info_not_empty_if_present présentes. OK.
+- Fichier migration distant vérifié (contenu complet, taille 2993 o, pas de troncature). OK.
+- Commit 96251c45 dans l'historique. OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -43,7 +43,7 @@ Empêcher les identifiants vides (chaînes blanches) sur les clés d'idempotence
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, réactions emoji non vide, badges présence name/icon/challenge_type non vides, raisons remboursement details/rejection non vides si présentes, AI rate limit identifier non vide, compteurs d'engagement non-négatifs (CHECK), cohérence check-in billets (used ↔ checked_in_at), confirmation paiements (succeeded → confirmed_at), review remboursements (approved/rejected/refunded → reviewed_at), cohérence statuts événements (cancelled/suspended/postponed require fields), identifiants paiements/billets non vides si présents (idempotency_key, provider_ref, qr_code), RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, réactions emoji non vide, badges présence name/icon/challenge_type non vides, raisons remboursement details/rejection non vides si présentes, AI rate limit identifier non vide, compteurs d'engagement non-négatifs (CHECK), cohérence check-in billets (used ↔ checked_in_at), confirmation paiements (succeeded → confirmed_at), review remboursements (approved/rejected/refunded → reviewed_at), cohérence statuts événements (cancelled/suspended/postponed require fields), identifiants paiements/billets non vides si présents (idempotency_key, provider_ref, qr_code), champs texte optionnels descriptifs/identité non vides si présents (description, address, city, country, cover/video url, whatsapp_message, bio, buyer/recipient name, seat_info), RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -54,6 +54,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261217120000_enforce_optional_text_fields_not_empty (appliquée 2026-12-17)
 - 20261216120000_enforce_payment_and_ticket_identifier_integrity (appliquée 2026-12-16)
 - 20261215120000_enforce_event_status_reason_consistency (appliquée 2026-12-15)
 - 20261214120000_enforce_ticket_checkin_and_payment_confirmation_consistency (appliquée 2026-12-14)
@@ -99,6 +100,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-17 : CHECK non-vide si présent sur champs texte optionnels descriptifs/identité (events description/address/city/country/cover/video/whatsapp_message, profiles.bio, ticket_options.description, tickets buyer/recipient name + seat_info).
 - 2026-12-16 : CHECK non-vide si présent sur payments.idempotency_key / provider_ref et tickets.qr_code.
 - 2026-12-15 : CHECK cohérence statuts événements (cancelled → cancellation_reason, suspended → suspension_reason, postponed → postponed_to).
 - 2026-12-14 : CHECK cohérence check-in billets (used ↔ checked_in_at), confirmation paiements (succeeded → confirmed_at), review remboursements (approved/rejected/refunded → reviewed_at).
@@ -155,6 +157,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Remboursements : statuts approved / rejected / refunded exigent reviewed_at non NULL.
 - Événements : statut 'cancelled' exige cancellation_reason non NULL ; 'suspended' exige suspension_reason non NULL ; 'postponed' exige postponed_to non NULL. Le front / RPCs de changement de statut doivent renseigner ces champs.
 - Paiements : idempotency_key et provider_ref non vides (trim) si présents. Billets : qr_code non vide (trim) si présent. Le front / RPCs doivent envoyer des valeurs non vides ou omettre/NULL.
+- Champs texte optionnels : description, location_address, city, country, cover_url, video_url, whatsapp_message (events), bio (profiles), description (ticket_options), buyer_name / recipient_name / seat_info (tickets) non vides (trim) si présents. Le front doit envoyer des valeurs non vides ou omettre/NULL.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -188,6 +191,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend / RPC] Remboursements : renseigner reviewed_at lors du passage à approved/rejected/refunded.
 - [Automatisation frontend / RPC] Statuts événements : renseigner cancellation_reason pour cancelled, suspension_reason pour suspended, postponed_to pour postponed.
 - [Automatisation frontend / RPC] Paiements : idempotency_key et provider_ref non vides si fournis. Billets : qr_code non vide si fourni (ou omettre/NULL).
+- [Automatisation frontend] Champs optionnels : description, adresse, ville, pays, URLs, message WhatsApp, bio, noms acheteur/destinataire, info siège non vides si fournis (ou omettre/NULL).
 
 ## 2026-12-10 — Note pour automatisations
 - [Backend] CHECK body non vide si présent sur notifications (migration 20261210120000). Le front doit envoyer un body non vide ou NULL. Aucune action frontend urgente.
@@ -212,3 +216,6 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 
 ## 2026-12-16 — Note pour automatisations
 - [Backend] CHECK non-vide si présent sur payments.idempotency_key, payments.provider_ref et tickets.qr_code (migration 20261216120000). Le front / RPCs doivent envoyer des valeurs non vides (trim) ou omettre/NULL pour ces identifiants optionnels. Aucune action frontend urgente si les flux existants le font déjà.
+
+## 2026-12-17 — Note pour automatisations
+- [Backend] CHECK non-vide si présent sur champs texte optionnels (events description/address/city/country/cover_url/video_url/whatsapp_message, profiles.bio, ticket_options.description, tickets buyer_name/recipient_name/seat_info) — migration 20261217120000. Le front doit envoyer des valeurs non vides (trim) ou omettre/NULL. Aucune action frontend urgente si les flux existants le font déjà.
