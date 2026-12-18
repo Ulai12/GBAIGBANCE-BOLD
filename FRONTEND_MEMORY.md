@@ -1089,3 +1089,28 @@ Continuer l'amélioration de la perception de performance sur connexions lentes 
 
 ## Incidents
 - Aucun. Édition locale + git push.
+
+## 2026-12-18 — Skeletons structurés ArtistDetail + OrganizerDetail (P2)
+
+### Objectif
+Harmoniser la perception de performance pendant le chargement des grilles d'événements sur les écrans de détail artiste et organisateur. Remplacer les skeletons ad-hoc (image + 2 lignes) par le composant partagé `EventCardSkeleton` déjà utilisé sur Home, Explore et Profile.
+
+### Changements
+- `src/screens/ArtistDetailScreen.tsx` : import `EventCardSkeleton` ; grille loading utilise désormais 4 cartes structurées (image aspect + titre + meta + footer).
+- `src/screens/OrganizerDetailScreen.tsx` : même traitement.
+- Cohérence visuelle avec les autres grilles EventCard. Aucun changement de données, logique, ou Explorer par catégorie.
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles avant : Artist 16358 o, Organizer 16748 o.
+- Après : Artist 16074 o (-1,7 %), Organizer 16464 o (-1,7 %) — réduction voulue (code plus court).
+- Commit poussé sur FRONTEND-iA. Relecture distante à confirmer après push.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion.
+
+### Prochaine étape
+- Vérifier visuellement les skeletons sur 320–414px et en dark mode.
+- Continuer polish empty/loading ou a11y sur un autre écran (parcours réservation, Home sections secondaires, ou UserProfile).
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push.

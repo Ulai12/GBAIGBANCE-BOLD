@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { ChevronLeft, ChevronDown, Music2, Calendar, Share2, Heart, Eye, Sparkles, UserCheck } from 'lucide-react';
 import { EventCard } from '@/components/EventCard';
-import { Skeleton } from '@/components/Skeleton';
+import { EventCardSkeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useApp } from '@/hooks/useApp';
@@ -307,13 +307,7 @@ export function ArtistDetailScreen({ artist, onBack, onEventClick, onToast, onLo
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="card overflow-hidden">
-                  <Skeleton className="rounded-none h-32 w-full" />
-                  <div className="p-3 space-y-2">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-3 w-1/2" />
-                  </div>
-                </div>
+                <EventCardSkeleton key={i} />
               ))}
             </div>
           ) : events.length === 0 ? (

@@ -16,7 +16,7 @@ import { fetchOrganizationById, fetchEventsByOrganization } from '@/services/eve
 import { useFavorites } from '@/contexts/FavoritesContext';
 import { useApp } from '@/hooks/useApp';
 import { EventCard } from '@/components/EventCard';
-import { Skeleton } from '@/components/Skeleton';
+import { EventCardSkeleton } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { UserAvatar } from '@/components/UserAvatar';
 import { getDefaultOrgCover } from '@/utils/defaultImages';
@@ -330,13 +330,7 @@ export function OrganizerDetailScreen({
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="card overflow-hidden">
-                  <Skeleton className="rounded-none h-32 w-full" />
-                  <div className="p-3 space-y-2">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-3 w-1/2" />
-                  </div>
-                </div>
+                <EventCardSkeleton key={i} />
               ))}
             </div>
           ) : events.length > 0 ? (
