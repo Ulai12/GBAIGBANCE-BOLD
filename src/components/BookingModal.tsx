@@ -531,9 +531,37 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
             <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Les ventes ne sont pas ouvertes pour cet événement.</p>
           </div>
         ) : loading ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-            <Loader2 className="w-6 h-6 text-[#6600FF] animate-spin motion-reduce:animate-none" />
-            <p className="text-xs text-gray-500 dark:text-gray-400">Chargement des billets disponibles…</p>
+          <div className="space-y-4 animate-pulse motion-reduce:animate-none">
+            {/* Skeleton catégorie de pass */}
+            <div className="space-y-2">
+              <div className="h-3 w-32 rounded bg-gray-200 dark:bg-white/10" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {[1, 2].map((i) => (
+                  <div key={i} className="min-h-11 p-3 rounded-2xl border-2 border-gray-100 dark:border-white/5 bg-gray-50 dark:bg-white/[0.03]">
+                    <div className="h-3 w-24 rounded bg-gray-200 dark:bg-white/10 mb-1.5" />
+                    <div className="h-2.5 w-16 rounded bg-gray-200 dark:bg-white/10" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Skeleton quantité + destinataire */}
+            <div className="space-y-2">
+              <div className="h-3 w-28 rounded bg-gray-200 dark:bg-white/10" />
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-gray-200 dark:bg-white/10" />
+                <div className="h-6 w-8 rounded bg-gray-200 dark:bg-white/10" />
+                <div className="w-11 h-11 rounded-full bg-gray-200 dark:bg-white/10" />
+              </div>
+            </div>
+
+            {/* Skeleton paiement */}
+            <div className="space-y-2">
+              <div className="h-3 w-36 rounded bg-gray-200 dark:bg-white/10" />
+              <div className="h-12 rounded-2xl bg-gray-100 dark:bg-white/5" />
+            </div>
+
+            <p className="text-center text-xs text-gray-500 dark:text-gray-400 pt-2">Chargement des billets disponibles…</p>
           </div>
         ) : fetchError ? (
           <div className="text-center py-8">
