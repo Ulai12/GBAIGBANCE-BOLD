@@ -1114,3 +1114,26 @@ Harmoniser la perception de performance pendant le chargement des grilles d'év�
 
 ## Incidents
 - Aucun. Édition locale + git push.
+
+## 2026-12-19 — Skeleton structuré dans BookingModal (P2)
+
+### Objectif
+Amélioration significative de la perception de performance sur le parcours central de réservation. Remplacer le spinner simple par un skeleton qui préfigure le layout réel (grille d'options, quantité, paiement) pendant le chargement des catégories de billets.
+
+### Changements
+- `src/components/BookingModal.tsx` : état `loading` utilise maintenant un skeleton animé (`animate-pulse` + `motion-reduce:animate-none`) qui mime les sections principales.
+- Cohérence avec les `EventCardSkeleton` récents. Aucun changement de logique, données, ou Explorer par catégorie.
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Taille avant : 43986 o → après : 45362 o (+3,1 %, OK).
+- Commit `27f02e5` poussé sur FRONTEND-iA. Relecture distante : skeleton présent, contenu complet confirmé. Aucune troncature.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion.
+
+### Prochaine étape
+- Vérifier visuellement le skeleton BookingModal sur 320–414px et en dark mode.
+- Continuer polish empty/loading ou a11y sur un autre écran (Home sections secondaires, ou finaliser UserProfile si besoin).
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push.
