@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Intégrité champs texte optionnels artistes / organisations / profils — CHECK non-vide si présent pour bio, URLs sociales, avatars, emails, etc.
+Intégrité champs texte optionnels profiles / ticket_refunds / events categories — CHECK non-vide si présent.
 
 ## Objectif
-Empêcher les chaînes vides (espaces uniquement) sur les champs descriptifs, d'identité et d'URLs optionnels des artistes, organisations et profils.
+Empêcher les chaînes vides (espaces uniquement) sur les champs optionnels restants des profils, des remboursements et des catégories d'événements.
 
 ## Progression
 - Vérification : 0 violation (tables vides).
-- Migration 20261218120000_enforce_artist_org_optional_text_integrity créée, appliquée et versionnée.
-- Contraintes confirmées en base (artists_*, organizations_*, profiles_avatar_url_*, etc.).
+- Migration 20261219120000_enforce_profiles_and_refund_optional_text_integrity créée, appliquée et versionnée.
+- Contraintes confirmées en base.
 
 ## Fichiers concernés
-- supabase/migrations/20261218120000_enforce_artist_org_optional_text_integrity.sql
+- supabase/migrations/20261219120000_enforce_profiles_and_refund_optional_text_integrity.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-18 — CHECK non-vide si présent sur artists.bio / photo_url / cover_url / city / country / instagram_url / twitter_url / youtube_url / spotify_url, organizations.description / logo_url / cover_url / website / email / city / country, profiles.avatar_url, event_sponsors.logo_url / website_url, notifications.entity_type, tickets.recipient_email.
+2026-12-19 — CHECK non-vide si présent sur profiles.city / country / cover_url / email, ticket_refunds.operator_reference / payment_provider, events.main_category / subcategory / created_by_role.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,9 +29,9 @@ Empêcher les chaînes vides (espaces uniquement) sur les champs descriptifs, d'
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes artists_bio_not_empty_if_present, artists_photo_url_not_empty_if_present, artists_cover_url_not_empty_if_present, artists_city_not_empty_if_present, artists_country_not_empty_if_present, artists_instagram_url_not_empty_if_present, artists_twitter_url_not_empty_if_present, artists_youtube_url_not_empty_if_present, artists_spotify_url_not_empty_if_present, organizations_description_not_empty_if_present, organizations_logo_url_not_empty_if_present, organizations_cover_url_not_empty_if_present, organizations_website_not_empty_if_present, organizations_email_not_empty_if_present, organizations_city_not_empty_if_present, organizations_country_not_empty_if_present, profiles_avatar_url_not_empty_if_present, event_sponsors_logo_url_not_empty_if_present, event_sponsors_website_url_not_empty_if_present, notifications_entity_type_not_empty_if_present, tickets_recipient_email_not_empty_if_present présentes. OK.
-- Fichier migration distant vérifié (contenu complet, taille 3614 o, pas de troncature). OK.
-- Commit 5d222121 dans l'historique. OK.
+- Contraintes profiles_city_not_empty_if_present, profiles_country_not_empty_if_present, profiles_cover_url_not_empty_if_present, profiles_email_not_empty_if_present, ticket_refunds_operator_reference_not_empty_if_present, ticket_refunds_payment_provider_not_empty_if_present, events_main_category_not_empty_if_present, events_subcategory_not_empty_if_present, events_created_by_role_not_empty_if_present présentes. OK.
+- Fichier migration distant vérifié (contenu complet, taille 2251 o, pas de troncature). OK.
+- Commit 24bfbfa7 dans l'historique. OK.
 - Aucune troncature cette session.
 
 ## Cartographie des données (domaine social)
@@ -43,7 +43,7 @@ Empêcher les chaînes vides (espaces uniquement) sur les champs descriptifs, d'
 - RLS : SELECT public, INSERT/DELETE own (authenticated) sur les 4 tables social
 - Realtime : publication supabase_realtime sur les 4 tables + notifications
 
-Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, réactions emoji non vide, badges présence name/icon/challenge_type non vides, raisons remboursement details/rejection non vides si présentes, AI rate limit identifier non vide, compteurs d'engagement non-négatifs (CHECK), cohérence check-in billets (used ↔ checked_in_at), confirmation paiements (succeeded → confirmed_at), review remboursements (approved/rejected/refunded → reviewed_at), cohérence statuts événements (cancelled/suspended/postponed require fields), identifiants paiements/billets non vides si présents (idempotency_key, provider_ref, qr_code), champs texte optionnels descriptifs/identité non vides si présents (description, address, city, country, cover/video url, whatsapp_message, bio, buyer/recipient name, seat_info, artists/orgs URLs/avatars/emails), RLS sur tables exposées.
+Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK), dates UTC, numéros E.164 (+228/+229…) enforced par CHECK, access_type coherence enforced, dates/capacity cohérence enforced, quantités billets/inventaire enforced, fenêtre vente options + free=0 + refund ≥0 enforced, price_min ≤ price_max, labels/comment body non vides, reason signalement non vide + unique, titres/noms/questions non vides (trim), claim_token unique + non vide, free tickets price_paid=0, cohérence frais paiements enforced (fee_payer), programme/sponsors/liens live non vides + dates cohérentes, notifications title non vide + body non vide si présent, réactions emoji non vide, badges présence name/icon/challenge_type non vides, raisons remboursement details/rejection non vides si présentes, AI rate limit identifier non vide, compteurs d'engagement non-négatifs (CHECK), cohérence check-in billets (used ↔ checked_in_at), confirmation paiements (succeeded → confirmed_at), review remboursements (approved/rejected/refunded → reviewed_at), cohérence statuts événements (cancelled/suspended/postponed require fields), identifiants paiements/billets non vides si présents (idempotency_key, provider_ref, qr_code), champs texte optionnels descriptifs/identité non vides si présents (description, address, city, country, cover/video url, whatsapp_message, bio, buyer/recipient name, seat_info, artists/orgs URLs/avatars/emails, profiles city/country/cover/email, refunds operator_reference/payment_provider, events categories/role), RLS sur tables exposées.
 
 ## Liaisons front/back
 - OK favoris événements : toggle_event_like (COUNT + is_demo)
@@ -54,6 +54,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - À confirmer : proxy Vercel /api/ai/assistant/stream, secret PAYMENT_WEBHOOK_SECRET
 
 ## Migrations appliquées récentes
+- 20261219120000_enforce_profiles_and_refund_optional_text_integrity (appliquée 2026-12-19)
 - 20261218120000_enforce_artist_org_optional_text_integrity (appliquée 2026-12-18)
 - 20261217120000_enforce_optional_text_fields_not_empty (appliquée 2026-12-17)
 - 20261216120000_enforce_payment_and_ticket_identifier_integrity (appliquée 2026-12-16)
@@ -101,6 +102,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Déplacer pg_net hors public (non supporté nativement).
 
 ## Historique
+- 2026-12-19 : CHECK non-vide si présent sur profiles.city/country/cover_url/email, ticket_refunds.operator_reference/payment_provider, events.main_category/subcategory/created_by_role.
 - 2026-12-18 : CHECK non-vide si présent sur champs optionnels artistes/orgs/profils (bio, URLs, avatars, emails, city/country, entity_type, recipient_email).
 - 2026-12-17 : CHECK non-vide si présent sur champs texte optionnels descriptifs/identité (events description/address/city/country/cover/video/whatsapp_message, profiles.bio, ticket_options.description, tickets buyer/recipient name + seat_info).
 - 2026-12-16 : CHECK non-vide si présent sur payments.idempotency_key / provider_ref et tickets.qr_code.
@@ -159,7 +161,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - Remboursements : statuts approved / rejected / refunded exigent reviewed_at non NULL.
 - Événements : statut 'cancelled' exige cancellation_reason non NULL ; 'suspended' exige suspension_reason non NULL ; 'postponed' exige postponed_to non NULL. Le front / RPCs de changement de statut doivent renseigner ces champs.
 - Paiements : idempotency_key et provider_ref non vides (trim) si présents. Billets : qr_code non vide (trim) si présent. Le front / RPCs doivent envoyer des valeurs non vides ou omettre/NULL.
-- Champs texte optionnels : description, location_address, city, country, cover_url, video_url, whatsapp_message (events), bio (profiles), description (ticket_options), buyer_name / recipient_name / seat_info (tickets), artists/orgs bio/URLs/avatars/emails/city/country non vides (trim) si présents. Le front doit envoyer des valeurs non vides ou omettre/NULL.
+- Champs texte optionnels : description, location_address, city, country, cover_url, video_url, whatsapp_message (events), bio (profiles), description (ticket_options), buyer_name / recipient_name / seat_info (tickets), artists/orgs bio/URLs/avatars/emails/city/country, profiles.city/country/cover_url/email, ticket_refunds.operator_reference/payment_provider, events.main_category/subcategory/created_by_role non vides (trim) si présents. Le front doit envoyer des valeurs non vides ou omettre/NULL.
 
 ## Taches À faire
 - [Propriétaire] Configurer PAYMENT_WEBHOOK_SECRET et tester le flux paiements en staging.
@@ -185,7 +187,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend] Liens live : url et platform non vides.
 - [Automatisation frontend] Réactions : emoji non vide.
 - [Automatisation frontend] Badges de présence : badge_name, badge_icon et challenge_type non vides.
-- [Automatisation frontend] Remboursements : reason_details et rejection_reason non vides si fournis (ou omettre/NULL).
+- [Automatisation frontend] Remboursements : reason_details et rejection_reason non vides si fournis (ou omettre/NULL) ; operator_reference et payment_provider non vides si fournis.
 - [Automatisation frontend / backend] AI rate limits : identifier non vide.
 - [Automatisation frontend / backend] Compteurs : ne jamais envoyer de valeurs négatives (déjà empêché côté base).
 - [Automatisation frontend / RPC] Check-in billets : maintenir cohérence status='used' ↔ checked_in_at.
@@ -193,34 +195,7 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 - [Automatisation frontend / RPC] Remboursements : renseigner reviewed_at lors du passage à approved/rejected/refunded.
 - [Automatisation frontend / RPC] Statuts événements : renseigner cancellation_reason pour cancelled, suspension_reason pour suspended, postponed_to pour postponed.
 - [Automatisation frontend / RPC] Paiements : idempotency_key et provider_ref non vides si fournis. Billets : qr_code non vide si fourni (ou omettre/NULL).
-- [Automatisation frontend] Champs optionnels : description, adresse, ville, pays, URLs, message WhatsApp, bio, noms acheteur/destinataire, info siège, URLs sociales, avatars, emails non vides si fournis (ou omettre/NULL).
+- [Automatisation frontend] Champs optionnels : description, adresse, ville, pays, URLs, message WhatsApp, bio, noms acheteur/destinataire, info siège, URLs sociales, avatars, emails, categories, role, operator_reference non vides si fournis (ou omettre/NULL).
 
-## 2026-12-10 — Note pour automatisations
-- [Backend] CHECK body non vide si présent sur notifications (migration 20261210120000). Le front doit envoyer un body non vide ou NULL. Aucune action frontend urgente.
-- [Backend] CHECK emoji non vide sur event_reactions et comment_reactions + badge_name/icon/challenge_type non vides sur event_presence_badges (migration 20261210130000). Le front doit envoyer des valeurs non vides pour ces champs.
-- [Automatisation frontend] Continuer localisation EditEventScreen si besoin. Explorer par catégories non touché.
-
-## 2026-12-11 — Note pour automatisations
-- [Automatisation frontend] Localisation progressive EditEventScreen poursuivie (onglets, statuts, modale). Continuer les labels restants si besoin. Explorer par catégories non touché.
-- [Automatisation frontend] Les toasts et labels du formulaire d'édition doivent utiliser les clés t('events', 'edit.*') nouvellement ajoutées.
-- [Backend] CHECK reason_details et rejection_reason non vides si présents sur ticket_refunds + identifier non vide sur ai_rate_limits (migration 20261211120000). Le front doit envoyer des textes non vides ou omettre/NULL pour les raisons optionnelles.
-
-## 2026-12-13 — Note pour automatisations
-- [Automatisation frontend] Localisation de EditEventScreen quasiment complète (media, tickets, modale suppression, toasts souvenirs). Clés `edit.loading`, `edit.memoriesToast`, `edit.deleteModal*`, `edit.video*`, `edit.addPhotos`, etc. disponibles en FR/EN. Explorer par catégories non touché.
-- [Automatisation frontend] Les boutons de la modale de suppression et le bouton retour de EditEventScreen ont désormais des cibles ≥44px + focus-visible.
-- [Backend] CHECK >=0 sur compteurs d'engagement (likes_count, views_count, attendees_count, followers_count, events_count) et challenge_attempts (migration 20261213120000). Le front / RPCs ne doivent jamais produire de valeurs négatives (déjà protégé).
-
-## 2026-12-14 — Note pour automatisations
-- [Backend] CHECK cohérence cycle de vie : billets used ↔ checked_in_at, paiements succeeded → confirmed_at, remboursements reviewed → reviewed_at (migration 20261214120000). Le front / RPCs de scan, confirmation paiement et review remboursement doivent maintenir ces champs en cohérence. Aucune action frontend urgente tant que les flux existants le font déjà.
-
-## 2026-12-15 — Note pour automatisations
-- [Backend] CHECK cohérence statuts événements : cancelled exige cancellation_reason, suspended exige suspension_reason, postponed exige postponed_to (migration 20261215120000). Le front / RPCs de changement de statut (set_event_status etc.) doivent renseigner ces champs. Aucune action frontend urgente si les flux existants le font déjà.
-
-## 2026-12-16 — Note pour automatisations
-- [Backend] CHECK non-vide si présent sur payments.idempotency_key, payments.provider_ref et tickets.qr_code (migration 20261216120000). Le front / RPCs doivent envoyer des valeurs non vides (trim) ou omettre/NULL pour ces identifiants optionnels. Aucune action frontend urgente si les flux existants le font déjà.
-
-## 2026-12-17 — Note pour automatisations
-- [Backend] CHECK non-vide si présent sur champs texte optionnels (events description/address/city/country/cover_url/video_url/whatsapp_message, profiles.bio, ticket_options.description, tickets buyer_name/recipient_name/seat_info) — migration 20261217120000. Le front doit envoyer des valeurs non vides (trim) ou omettre/NULL. Aucune action frontend urgente si les flux existants le font déjà.
-
-## 2026-12-18 — Note pour automatisations
-- [Backend] CHECK non-vide si présent sur artists.bio/photo_url/cover_url/city/country/instagram_url/twitter_url/youtube_url/spotify_url, organizations.description/logo_url/cover_url/website/email/city/country, profiles.avatar_url, event_sponsors.logo_url/website_url, notifications.entity_type, tickets.recipient_email (migration 20261218120000). Le front doit envoyer des valeurs non vides (trim) ou omettre/NULL. Aucune action frontend urgente si les flux existants le font déjà.
+## 2026-12-19 — Note pour automatisations
+- [Backend] CHECK non-vide si présent sur profiles.city/country/cover_url/email, ticket_refunds.operator_reference/payment_provider, events.main_category/subcategory/created_by_role (migration 20261219120000). Le front doit envoyer des valeurs non vides ou NULL.
