@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2026-12-18
+**Dernière mise à jour** : 2026-12-19
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : `80554d59f23f18d982c1710d04fba3d7785ce677` (feat(ui): structured EventCardSkeleton on Artist and Organizer detail screens)
+**Commit de référence (HEAD)** : `af6054db708fa893ebb6d10e2155ef7c7f52873f` (docs(frontend): update FRONTEND_MEMORY for BookingModal skeleton)
 
 ---
 
@@ -45,6 +45,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | I | Skeletons structurés Tickets / Notifications | **Fait** (6045896 / af8771d) |
 | J | Skeleton structuré grille événements ProfileScreen | **Fait** (e37b19a / a1d1143) |
 | K | Skeletons structurés ArtistDetail + OrganizerDetail | **Fait** (80554d5) |
+| L | Skeleton structuré BookingModal (options + quantité + paiement) | **Fait** (27f02e5 / af6054d) |
 
 ---
 
@@ -100,6 +101,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | Skeletons Tickets + Notifications | **Fait** (2026-12-16) |
 | Skeleton ProfileScreen events | **Fait** (2026-12-17) |
 | Skeletons ArtistDetail + OrganizerDetail | **Fait** (2026-12-18) |
+| Skeleton structuré BookingModal | **Fait** (2026-12-19) |
 
 ---
 
@@ -120,6 +122,7 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 
 ## 9. Historique
 
+- **2026-12-19** : HEAD = af6054db (docs memory after structured skeleton in BookingModal). Mémoire orchestration synchronisée. Aucun refactor applicatif.
 - **2026-12-18** : HEAD = 80554d59 (feat structured EventCardSkeleton on Artist and Organizer detail). Mémoire orchestration synchronisée. Aucun refactor applicatif.
 - **2026-12-17** : HEAD = a1d1143a (docs memory after Profile events structured skeleton). Mémoire orchestration synchronisée. Aucun refactor applicatif.
 - **2026-12-16** : HEAD = af8771d6 (docs memory after structured skeletons Tickets/Notifications). Mémoire orchestration synchronisée. Aucun refactor applicatif.
