@@ -923,7 +923,8 @@
     "greetingEvening": "Good evening",
     "greetingNight": "Good night",
     "verifiedAccount": "Verified account",
-    "defaultRegion": "Africa"
+    "defaultRegion": "Africa",
+    "exploreAction": "Discover events"
   },
   "cardStatus": {
     "cancelled": "Cancelled",

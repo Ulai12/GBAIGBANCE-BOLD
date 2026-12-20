@@ -924,7 +924,8 @@
     "greetingEvening": "Bonsoir",
     "greetingNight": "Bonne nuit",
     "verifiedAccount": "Compte vérifié",
-    "defaultRegion": "Afrique"
+    "defaultRegion": "Afrique",
+    "exploreAction": "Découvrir des événements"
   },
   "cardStatus": {
     "cancelled": "Annulé",

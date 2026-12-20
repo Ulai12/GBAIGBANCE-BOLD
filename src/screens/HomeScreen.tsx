@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { NotificationBell } from '@/components/NotificationBell';
 import type { SeeMoreSectionType } from '@/components/SeeMoreModal';
 import { UserAvatar } from '@/components/UserAvatar';
+import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/hooks/useApp';
 import { useFavorites } from '@/contexts/FavoritesContext';
 import { MAIN_CATEGORIES, eventMatchesCategoryFilter, hydrateEventCategories } from '@/constants';
@@ -88,6 +89,7 @@ export function HomeScreen({
   onOpenSettings,
   onToast,
 }: HomeScreenProps) {
+  const navigate = useNavigate();
   const { user, theme, t } = useApp();
   const { likedEventIds, followedArtistIds, followedOrgIds } = useFavorites();
 
@@ -623,7 +625,7 @@ export function HomeScreen({
             onEventClick={onEventClick}
             onBookEvent={onBookEvent || onEventClick}
           />
-        ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noDiscoveryEvents')} />}
+        ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noDiscoveryEvents')} actionLabel={t('events', 'home.exploreAction')} onAction={() => navigate('/explore')} />}
       </section>
 
       {/* SECTION 2: Explorer par catégorie */}
@@ -744,7 +746,7 @@ export function HomeScreen({
       <section className="mt-8 px-5 gba-section-defer" aria-label={t('events', 'trending')}>
         {loading && trending.length === 0 ? <TrendingDeckSkeleton /> : trending.length > 0
           ? <TrendingDeck events={trending} onEventClick={onEventClick} onBookEvent={onBookEvent || onEventClick} />
-          : <EmptyState title={t('events', 'home.trendingNotReady')} description={t('events', 'home.noTrendData')} />}
+          : <EmptyState title={t('events', 'home.trendingNotReady')} description={t('events', 'home.noTrendData')} actionLabel={t('events', 'home.exploreAction')} onAction={() => navigate('/explore')} />}
       </section>
 
       {/* Rubriques temporelles alimentées par le même moteur de découverte */}
@@ -760,7 +762,7 @@ export function HomeScreen({
         </div>
         {weekendEvents.length > 0 ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {weekendEvents.map((event) => <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />)}
-        </div> : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noWeekendEvents')} />}
+        </div> : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noWeekendEvents')} actionLabel={t('events', 'home.exploreAction')} onAction={() => navigate('/explore')} />}
       </section>
 
       <section className="mt-9 px-5" aria-label={t('events', 'home.newestEvents')}>
@@ -775,7 +777,7 @@ export function HomeScreen({
         </div>
         {newestEvents.length > 0 ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {newestEvents.map((event) => <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />)}
-        </div> : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noNewestEvents')} />}
+        </div> : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noNewestEvents')} actionLabel={t('events', 'home.exploreAction')} onAction={() => navigate('/explore')} />}
       </section>
 
       <section className="mt-9 px-5" aria-label={t('events', 'home.lastChanceEvents')}>
@@ -790,7 +792,7 @@ export function HomeScreen({
         </div>
         {lastChanceEvents.length > 0 ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {lastChanceEvents.map((event) => <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />)}
-        </div> : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noLastChanceEvents')} />}
+        </div> : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noLastChanceEvents')} actionLabel={t('events', 'home.exploreAction')} onAction={() => navigate('/explore')} />}
       </section>
 
       {/* SECTION 4: Proximité / Sorties locales (Strictement masqué si la localisation n'est pas autorisée) */}
@@ -836,7 +838,7 @@ export function HomeScreen({
                 onClick={() => onEventClick(event)}
                 onBook={onBookEvent ? () => onBookEvent(event) : undefined}
               />
-            )) : <div className="w-full"><EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noNearbyEvents')} /></div>}
+            )) : <div className="w-full"><EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noNearbyEvents')} actionLabel={t('events', 'home.exploreAction')} onAction={() => navigate('/explore')} /></div>}
           </div>
         </section>
       )}
@@ -875,7 +877,7 @@ export function HomeScreen({
                 <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />
               ))}
             </div>
-          ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noRecommendations')} />}
+          ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noRecommendations')} actionLabel={t('events', 'home.exploreAction')} onAction={() => navigate('/explore')} />}
         </section>
       )}
 
@@ -913,7 +915,7 @@ export function HomeScreen({
                 <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />
               ))}
             </div>
-          ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noFreeEvents')} />}
+          ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noFreeEvents')} actionLabel={t('events', 'home.exploreAction')} onAction={() => navigate('/explore')} />}
         </section>
       )}
 
@@ -951,7 +953,7 @@ export function HomeScreen({
                 <EventCard key={event.id} event={event} onClick={() => onEventClick(event)} />
               ))}
             </div>
-          ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noUnmissableEvents')} />}
+          ) : <EmptyState title={t('events', 'noEvents')} description={t('events', 'home.noUnmissableEvents')} actionLabel={t('events', 'home.exploreAction')} onAction={() => navigate('/explore')} />}
         </section>
       )}
 
