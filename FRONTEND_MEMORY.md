@@ -1137,3 +1137,28 @@ Amélioration significative de la perception de performance sur le parcours cent
 
 ## Incidents
 - Aucun. Édition locale + git push.
+
+
+## 2026-12-20 — CTA « Découvrir des événements » sur les empty states Home (P2)
+
+### Objectif
+Amélioration significative de la découverte sur l'écran d'accueil. Lorsque les sections principales sont vides (À la une, Tendances, week-end, nouveautés, dernières places, proximité, recommandations, gratuits, incontournables), un bouton principal violet « Découvrir des événements » / « Discover events » mène directement vers /explore. Cohérence avec les empty states déjà traités sur Favoris, Billets et Abonnements. L'utilisateur n'est plus bloqué face à un message vide.
+
+### Changements
+- `src/screens/HomeScreen.tsx` : import `useNavigate` ; 9 EmptyState reçoivent `actionLabel={t('events','home.exploreAction')}` + `onAction={() => navigate('/explore')}`.
+- `src/locales/fr/events.json` + `en/events.json` : nouvelle clé `home.exploreAction`.
+- Explorer par catégorie non modifié.
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles : HomeScreen.tsx 53742 → 54598 o (+1,6 %, voulu). FR events.json +52 o, EN +40 o.
+- Commit `bca7271` poussé sur FRONTEND-iA. Relecture distante : navigate et exploreAction présents, contenu complet, pas de placeholder.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion, test du bouton sur chaque section vide.
+
+### Prochaine étape
+- Vérifier visuellement les empty states + CTA sur 320–414px et en dark mode.
+- Continuer polish a11y ou loading sur un autre écran (EventDetail sticky CTA, ou UserProfile).
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.
