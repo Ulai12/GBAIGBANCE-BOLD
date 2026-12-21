@@ -1162,3 +1162,28 @@ Amélioration significative de la découverte sur l'écran d'accueil. Lorsque le
 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
+
+
+## 2026-12-21 — CTA « Découvrir des événements » sur l'état vide des billets du Profil (P2)
+
+### Objectif
+Amélioration significative de la découverte. Sur l'onglet « Mes billets » du Profil (participants), lorsqu'il n'y a aucun billet, un bouton principal violet « Découvrir des événements » / « Discover events » mène directement vers /explore. Cohérence avec les empty states Home, Favoris, Billets et Abonnements. L'utilisateur n'est plus bloqué face à un message vide.
+
+### Changements
+- `src/screens/ProfileScreen.tsx` : import `useNavigate` ; bouton CTA avec `min-h-[44px]` + focus-visible + `navigate('/explore')` dans l'état vide tickets.
+- `src/locales/fr/profile.json` + `en/profile.json` : nouvelle clé `emptyTicketsAction`.
+- Explorer par catégorie non modifié.
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles : ProfileScreen.tsx 30776 → 31303 o (+1,7 %, voulu). FR profile.json ~ +40 o, EN ~ +35 o.
+- Commit `e631d56` poussé sur FRONTEND-iA. Relecture distante : navigate et emptyTicketsAction présents, contenu complet, pas de placeholder.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion, test du bouton sur compte sans billets.
+
+### Prochaine étape
+- Vérifier visuellement le CTA sur 320–414px et en dark mode.
+- Continuer polish a11y ou loading sur un autre écran (EventDetail sticky CTA, ou invitations vides).
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.

@@ -201,3 +201,8 @@ Conventions : montants entiers XOF (enforced), currency forcée à 'XOF' (CHECK)
 
 ## 2026-12-20 — Note pour automatisations
 - [Backend] CHECK non-vide si présent + role valide sur public_profiles (migration 20261220120000). Le front doit envoyer des valeurs non vides ou NULL pour name/avatar_url/cover_url/role/city/country/bio ; role doit être participant/organizer/artist/admin ou NULL.
+
+
+## 2026-12-21 — Note pour automatisations (frontend)
+- [Frontend] CTA « Découvrir des événements » ajouté sur l'état vide des billets du Profil (participants). Navigation vers /explore. Aucun changement backend requis.
+- [Backend] Aucune action immédiate. Continuer le suivi des CHECK d'intégrité déjà en place.
