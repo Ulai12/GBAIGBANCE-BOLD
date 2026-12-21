@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Calendar,
   Settings,
@@ -72,6 +73,7 @@ export function ProfileScreen({
   onToast,
 }: ProfileScreenProps) {
   const { user, session, refreshProfile, t } = useApp();
+  const navigate = useNavigate();
   const activeUserIdRef = useRef(user?.id);
   activeUserIdRef.current = user?.id;
   const { followedArtistIds, followedOrgIds, followedUserIds } = useFavorites();
@@ -425,6 +427,13 @@ export function ProfileScreen({
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-xs mx-auto">
                   {t('profile', 'noTicketsDesc')}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => navigate('/explore')}
+                  className={`mt-4 min-h-[44px] px-6 py-2.5 rounded-full bg-[#6600FF] text-white text-xs font-bold hover:bg-[#5800DC] shadow-purple transition-all inline-flex items-center gap-1.5 cursor-pointer ${PROFILE_FOCUS_RING}`}
+                >
+                  {t('profile', 'emptyTicketsAction')}
+                </button>
               </div>
             )}
           </div>

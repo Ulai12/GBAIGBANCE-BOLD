@@ -56,5 +56,6 @@
   "metricFollowersAria": "Voir les abonnés ({count})",
   "metricFollowingAria": "Voir les abonnements ({count})",
   "shareTitle": "Profil de {name} sur Gbaigbance",
-  "shareDescription": "Découvrez le profil et les événements de {name} sur Gbaigbance"
+  "shareDescription": "Découvrez le profil et les événements de {name} sur Gbaigbance",
+  "emptyTicketsAction": "Découvrir des événements"
 }
