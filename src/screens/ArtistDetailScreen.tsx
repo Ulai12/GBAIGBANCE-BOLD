@@ -1,6 +1,7 @@
 // ArtistDetailScreen.tsx - Vue profil artiste avec vérification de perspective (soi-même vs public),
 // rafraîchissement silencieux 3s en arrière-plan et grille responsive Apple HIG (mobile, tablette, PC).
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronDown, Music2, Calendar, Share2, Heart, Eye, Sparkles, UserCheck } from 'lucide-react';
 import { EventCard } from '@/components/EventCard';
 import { EventCardSkeleton } from '@/components/Skeleton';
@@ -27,6 +28,7 @@ interface ArtistDetailScreenProps {
 export function ArtistDetailScreen({ artist, onBack, onEventClick, onToast, onLogin }: ArtistDetailScreenProps) {
   const { language, session, user, t } = useApp();
   const { isFollowingArtist, toggleFollowArtist } = useFavorites();
+  const navigate = useNavigate();
   const [fullArtist, setFullArtist] = useState<Artist>(artist);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -314,6 +316,8 @@ export function ArtistDetailScreen({ artist, onBack, onEventClick, onToast, onLo
             <EmptyState
               title={t('events', 'noEvents') || 'Aucun événement'}
               description={t('events', 'artist.noEvents') || "Cet artiste n'a pas d'événement programmé pour le moment."}
+              actionLabel={t('events', 'home.exploreAction')}
+              onAction={() => navigate('/explore')}
             />
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">

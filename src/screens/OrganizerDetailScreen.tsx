@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
   MapPin,
@@ -39,6 +40,7 @@ export function OrganizerDetailScreen({
 }: OrganizerDetailScreenProps) {
   const { session, user, t } = useApp();
   const { isFollowingOrg, toggleFollowOrg } = useFavorites();
+  const navigate = useNavigate();
   const [fullOrg, setFullOrg] = useState<Organization | null>(organization);
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -347,6 +349,8 @@ export function OrganizerDetailScreen({
             <EmptyState
               title={t('events', 'noEvents') || 'Aucun événement'}
               description={t('events', 'organizer.noEvents') || "Cet organisateur n'a pas d'événement programmé pour l'instant."}
+              actionLabel={t('events', 'home.exploreAction')}
+              onAction={() => navigate('/explore')}
             />
           )}
         </div>

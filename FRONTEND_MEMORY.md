@@ -1187,3 +1187,28 @@ Amélioration significative de la découverte. Sur l'onglet « Mes billets » du
 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
+
+## 2026-12-22 — CTA « Découvrir des événements » sur états vides ArtistDetail + OrganizerDetail (P2)
+
+### Objectif
+Amélioration significative de la découverte. Quand un artiste ou un organisateur n'a aucun événement programmé, un bouton principal violet « Découvrir des événements » mène directement vers /explore. Cohérence avec les empty states Home, Favoris, Billets, Abonnements et Profil. L'utilisateur n'est plus bloqué face à un profil sans événements.
+
+### Changements
+- `src/screens/ArtistDetailScreen.tsx` : import `useNavigate` ; CTA `actionLabel` + `onAction` → `/explore` dans l'EmptyState événements.
+- `src/screens/OrganizerDetailScreen.tsx` : même traitement.
+- Réutilisation de la clé existante `home.exploreAction` (events domain). Aucune nouvelle clé de traduction.
+- Explorer par catégorie non modifié.
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles : ArtistDetailScreen.tsx 16042 → 16238 o (+1,2 %, voulu). OrganizerDetailScreen.tsx 16438 → 16634 o (+1,2 %, voulu).
+- Commit poussé sur FRONTEND-iA. Relecture distante à confirmer après push.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion, test du bouton sur profils sans événements.
+
+### Prochaine étape
+- Vérifier visuellement les empty states + CTA sur 320–414px et en dark mode.
+- Continuer polish a11y ou loading sur un autre écran (EventDetail sticky CTA, ou invitations).
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.
