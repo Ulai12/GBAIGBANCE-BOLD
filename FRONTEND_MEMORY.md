@@ -1212,3 +1212,32 @@ Amélioration significative de la découverte. Quand un artiste ou un organisate
 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
+
+## 2026-12-23 — Localisation + polish BookingModal (parcours d'achat) (P2)
+
+### Objectif
+Amélioration significative du parcours critique d'achat de billet. Le modal de réservation (BookingModal) contenait de nombreux textes français hardcodés. Localisation complète FR/EN + hiérarchie visuelle renforcée du total sur mobile (text-2xl + tabular-nums). L'utilisateur en anglais voit désormais un flux cohérent, et le montant total est plus lisible sur petits écrans (320–414 px).
+
+### Changements
+- `src/components/BookingModal.tsx` : 
+  - Ajout de `t` depuis useApp.
+  - Remplacement des hardcodes (titre, états indisponible/chargement/erreur/aucun/complet, étapes, restants/complet/gratuit, titulaire, pour moi/offrir, quantité, aria-labels, total, génération, confirmation, débit) par `t('tickets', 'booking*')`.
+  - Total à payer passé en `text-2xl font-black tabular-nums` pour meilleure lecture mobile.
+  - Conservation complète des cibles ≥44 px, focus-visible, skeleton, logique métier et a11y existante.
+- `src/locales/fr/tickets.json` + `en/tickets.json` : ajout de ~30 clés booking* (title, unavailable, loading, inventoryError, noTickets, soldOut, stepCategory, remaining, soldOutOption, free, stepHolder, forMe, gift, quantity, increase/decrease, total, generating, immediate, debit, etc.).
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles avant : BookingModal.tsx 45362 o, FR tickets.json 4970 o, EN 4536 o.
+- Après : BookingModal.tsx ~45531 o (+0,4 %), FR 6551 o, EN 5967 o (augmentations voulues).
+- Commit `51bd92c` poussé sur FRONTEND-iA. Relecture distante : t() présents, clés booking* présentes dans les JSON, contenu complet (pas de placeholder). Aucune troncature.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion, test complet du flux d'achat en FR/EN, interpolation dynamique des boutons (restée en français pour les cas complexes).
+
+### Prochaine étape
+- Localiser les messages d'erreur et le bouton de confirmation dynamique restants dans BookingModal (ou success screen).
+- Polish a11y supplémentaire ou skeleton sur un autre écran critique si besoin.
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.
+
