@@ -40,7 +40,7 @@ interface BookingModalProps {
 }
 
 export function BookingModal({ open, event, initialOptionId, onClose, onSuccess }: BookingModalProps) {
-  const { user, session, isSessionResolving } = useApp();
+  const { user, session, isSessionResolving, t } = useApp();
   const [options, setOptions] = useState<TicketOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(false);
@@ -503,7 +503,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
   }
 
   return (
-    <Modal open={open} onClose={handleCloseModal} title="Réserver des billets">
+    <Modal open={open} onClose={handleCloseModal} title={t('tickets', 'bookingTitle')}>
       <div className="space-y-4 max-h-[80vh] overflow-y-auto pr-1">
         {/* En-tête de l'événement compact */}
         <div className="flex items-center gap-3 p-3 bg-[#6600FF]/5 dark:bg-white/5 rounded-2xl">
@@ -527,8 +527,8 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
         {eventUnavailable ? (
           <div className="text-center py-8">
             <Ticket className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-            <p className="text-sm font-semibold text-[#171726] dark:text-white">Réservation indisponible</p>
-            <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Les ventes ne sont pas ouvertes pour cet événement.</p>
+            <p className="text-sm font-semibold text-[#171726] dark:text-white">{t('tickets', 'bookingUnavailable')}<//p>
+            <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{t('tickets', 'bookingUnavailableDesc')}</p>
           </div>
         ) : loading ? (
           <div className="space-y-4 animate-pulse motion-reduce:animate-none">
@@ -561,13 +561,13 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
               <div className="h-12 rounded-2xl bg-gray-100 dark:bg-white/5" />
             </div>
 
-            <p className="text-center text-xs text-gray-500 dark:text-gray-400 pt-2">Chargement des billets disponibles…</p>
+            <p className="text-center text-xs text-gray-500 dark:text-gray-400 pt-2">{t('tickets', 'bookingLoading')}<//p>
           </div>
         ) : fetchError ? (
           <div className="text-center py-8">
             <AlertCircle className="w-12 h-12 text-amber-500 mx-auto mb-3" />
-            <p className="text-sm font-semibold text-[#171726] dark:text-white">Inventaire indisponible</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Impossible de récupérer les billets. Vérifiez votre connexion puis réessayez.</p>
+            <p className="text-sm font-semibold text-[#171726] dark:text-white">{t('tickets', 'bookingInventoryError')}<//p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('tickets', 'bookingInventoryErrorDesc')}</p>
             <button
               type="button"
               onClick={loadOptions}
@@ -579,19 +579,19 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
         ) : options.length === 0 ? (
           <div className="text-center py-8">
             <Ticket className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-            <p className="text-sm font-semibold text-gray-600 dark:text-gray-300">Aucun billet disponible pour le moment.</p>
-            <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">L’organisateur n’a pas encore publié de catégorie de billet pour cet événement.</p>
+            <p className="text-sm font-semibold text-gray-600 dark:text-gray-300">{t('tickets', 'bookingNoTickets')}<//p>
+            <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{t('tickets', 'bookingNoTicketsDesc')}</p>
           </div>
         ) : soldOut ? (
           <div className="text-center py-8">
             <Ticket className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-            <p className="text-sm font-semibold text-red-500 dark:text-red-300">Événement complet</p>
+            <p className="text-sm font-semibold text-red-500 dark:text-red-300">{t('tickets', 'bookingSoldOut')}<//p>
           </div>
         ) : (
           <>
             {/* 1. Choix du pass */}
             <div className="space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-gray-400">1. Catégorie de pass</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-400">{t('tickets', 'bookingStepCategory')}<//p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {options.map((opt) => {
                   const optAvailable = Math.max(0, (Number(opt.quantity_total) || 0) - (Number(opt.quantity_sold) || 0));
@@ -615,10 +615,10 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                     >
                       <div>
                         <p className="font-bold text-xs text-[#1A1A2E] dark:text-white">{opt.label || opt.ticket_type.toUpperCase()}</p>
-                        <p className="text-[10px] text-gray-500 dark:text-gray-400">{optAvailable > 0 ? `${optAvailable} restants` : 'Complet'}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400">{optAvailable > 0 ? `${optAvailable} ${t('tickets', 'bookingRemaining')}` : t('tickets', 'bookingSoldOutOption')}</p>
                       </div>
                       <span className="font-extrabold text-[#6600FF] text-xs">
-                        {opt.price === 0 ? 'Gratuit' : `${opt.price.toLocaleString('fr-FR')} F`}
+                        {opt.price === 0 ? t('tickets', 'bookingFree') : `${opt.price.toLocaleString('fr-FR')} F`}
                       </span>
                     </button>
                   );
@@ -629,10 +629,10 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
             {/* 2. Destination du billet : Pour moi OU Offrir à un ami */}
             {selectedOption && available > 0 && (
               <div className="space-y-2.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-400">2. Titulaire du billet</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-400">{t('tickets', 'bookingStepHolder')}<//p>
 
                 {/* Segmented Control Apple Style */}
-                <div className="grid grid-cols-2 p-1 bg-gray-100 dark:bg-white/10 rounded-2xl" role="radiogroup" aria-label="Titulaire du billet">
+                <div className="grid grid-cols-2 p-1 bg-gray-100 dark:bg-white/10 rounded-2xl" role="radiogroup" aria-label={t('tickets', 'bookingStepHolder')}>
                   <button
                     type="button"
                     role="radio"
@@ -644,7 +644,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                         : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
                     }`}
                   >
-                    <Ticket className="w-3.5 h-3.5" /> Pour moi
+                    <Ticket className="w-3.5 h-3.5" /> {t('tickets', 'bookingForMe')}
                   </button>
 
                   <button
@@ -658,7 +658,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                         : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
                     }`}
                   >
-                    <Gift className="w-3.5 h-3.5 text-[#6600FF]" /> Offrir à un ami
+                    <Gift className="w-3.5 h-3.5 text-[#6600FF]" /> {t('tickets', 'bookingGift')}
                   </button>
                 </div>
 
@@ -752,7 +752,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
             {selectedOption && available > 1 && (
               <div className="p-3 rounded-2xl bg-gray-50 dark:bg-white/5 flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-[#1A1A2E] dark:text-white block">Quantité</span>
+                  <span className="text-xs font-bold text-[#1A1A2E] dark:text-white block">{t('tickets', 'bookingQuantity')}</span>
                   <span className="text-[10px] text-gray-500 dark:text-gray-400">
                     {purchaseTarget === 'friend' ? 'Billets pour des amis' : 'Places pour vous ou accompagnateurs'}
                   </span>
@@ -762,7 +762,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                     type="button"
                     onClick={() => handleQuantityChange(Math.max(1, quantity - 1))}
                     disabled={quantity <= 1}
-                    aria-label="Diminuer la quantité"
+                    aria-label={t('tickets', 'bookingDecrease')}
                     className="w-11 h-11 rounded-full bg-white dark:bg-[#14121E] dark:text-white shadow-sm border border-gray-200 dark:border-white/[0.12] flex items-center justify-center disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF]"
                   >
                     <Minus className="w-3.5 h-3.5" />
@@ -772,7 +772,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                     type="button"
                     onClick={() => handleQuantityChange(Math.min(available, quantity + 1))}
                     disabled={quantity >= available || quantity >= 10}
-                    aria-label="Augmenter la quantité"
+                    aria-label={t('tickets', 'bookingIncrease')}
                     className="w-11 h-11 rounded-full bg-white dark:bg-[#14121E] dark:text-white shadow-sm border border-gray-200 dark:border-white/[0.12] flex items-center justify-center disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF]"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -879,9 +879,9 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
               <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-3 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-gray-500 dark:text-gray-400 block">Total à payer</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400 block">{t('tickets', 'bookingTotal')}</span>
                     <span className="text-[10px] text-gray-400 dark:text-gray-500 block">
-                      {isFreeCheckout ? 'Confirmation immédiate, sans débit' : 'Débit Mobile Money sur le numéro indiqué'}
+                      {isFreeCheckout ? '{t('tickets', 'bookingImmediate')}' : '{t('tickets', 'bookingDebit')}'}
                     </span>
                     {!isFreeCheckout && feeBreakdown && feeBreakdown.total_amount > 0 && (
                       <span className="text-[10px] text-[#6600FF]/80 font-medium block mt-0.5">
@@ -894,8 +894,8 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                       </span>
                     )}
                   </div>
-                  <span className="text-xl font-black text-[#1A1A2E] dark:text-white">
-                    {isFreeCheckout ? 'Gratuit' : `${(feeBreakdown?.total_amount ?? totalPrice).toLocaleString('fr-FR')} F CFA`}
+                  <span className="text-2xl font-black text-[#1A1A2E] dark:text-white tabular-nums">
+                    {isFreeCheckout ? t('tickets', 'bookingFree') : `${(feeBreakdown?.total_amount ?? totalPrice).toLocaleString('fr-FR')} F CFA`}
                   </span>
                 </div>
 
@@ -908,7 +908,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                   {booking ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
-                      Génération du billet...
+                      {t('tickets', 'bookingGenerating')}
                     </>
                   ) : (
                     <>
