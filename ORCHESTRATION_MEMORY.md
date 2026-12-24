@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2026-12-23
+**Dernière mise à jour** : 2026-12-24
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : `876d5b946ea5b6c0af2bb829c4dff6d0795c1f26` (docs(frontend): update FRONTEND_MEMORY for BookingModal localization)
+**Commit de référence (HEAD)** : `1ac07de41928b059ed2311c1b58725100951c994` (localisation complète BookingModal FR/EN)
 
 ---
 
@@ -48,7 +48,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | L | Skeleton structuré BookingModal (options + quantité + paiement) | **Fait** (27f02e5 / af6054d) |
 | M | HomeScreen empty states CTA « Découvrir des événements » → /explore | **Fait** (bca7271 + docs df9b691) |
 | N | ArtistDetail + OrganizerDetail empty CTA → /explore | **Fait** (85f3577) |
-| O | Localisation + polish BookingModal (parcours d'achat) | **Fait** (51bd92c / 876d5b9) |
+| O | Localisation + polish BookingModal (parcours d'achat) | **Fait** (1ac07de) |
 
 ---
 
@@ -80,7 +80,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | FRONTEND_MEMORY / BACKEND_MEMORY | Ne pas écraser |
 | Explorer | **GELÉ** |
 | App.tsx / AppContent.tsx | Shell vs logique |
-| Fichiers >25 ko | Risque troncature (incident EditEventScreen résolu a1e65be) |
+| Fichiers >25 ko | Risque troncature (incident EditEventScreen résolu a1e65be). BookingModal.tsx ~47 ko — patches seulement. |
 
 ---
 
@@ -107,7 +107,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | Skeleton structuré BookingModal | **Fait** (2026-12-19) |
 | HomeScreen empty states CTA → /explore | **Fait** (2026-12-20, bca7271 / df9b691) |
 | ArtistDetail + OrganizerDetail empty CTA → /explore | **Fait** (2026-12-22, 85f3577) |
-| Localisation BookingModal (FR/EN) + polish total | **Fait** (2026-12-23, 51bd92c / 876d5b9) |
+| Localisation BookingModal (FR/EN) + polish total | **Fait** (2026-12-24, 1ac07de) |
 
 ---
 
@@ -128,6 +128,7 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 
 ## 9. Historique
 
+- **2026-12-24** : HEAD = 1ac07de41928b059ed2311c1b58725100951c994 (localisation complète BookingModal FR/EN). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-23** : HEAD = 876d5b946ea5b6c0af2bb829c4dff6d0795c1f26 (docs BookingModal localization). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-22** : HEAD = 85f3577727945c292f32a75f62e1f8f5cfd380e0 (feat CTA empty states ArtistDetail + OrganizerDetail → /explore). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-20** : HEAD = df9b691 (docs memory after HomeScreen empty state CTAs → /explore). Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé.
