@@ -57,7 +57,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
   const [followingFriends, setFollowingFriends] = useState<Profile[]>([]);
 
   const [recipients, setRecipients] = useState<TicketRecipientInput[]>([
-    { recipient_name: user?.name || 'Moi-même', recipient_phone: user?.phone || '', is_for_me: true },
+    { recipient_name: user?.name || t('tickets', 'bookingSelfDefault'), recipient_phone: user?.phone || '', is_for_me: true },
   ]);
 
   // Paiement Mobile Money (T-Money et Flooz uniquement, MTN MoMo supprimé)
@@ -151,7 +151,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
     setFriendPhone('');
     setSelectedFriendId(null);
     setRecipients([
-      { recipient_name: user?.name || 'Moi-même', recipient_phone: user?.phone || '', is_for_me: true },
+      { recipient_name: user?.name || t('tickets', 'bookingSelfDefault'), recipient_phone: user?.phone || '', is_for_me: true },
     ]);
     setPaymentPhone(user?.phone || '');
     setError(null);
@@ -179,13 +179,13 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
       if (target === 'friend') {
         return index === 0
           ? {
-              recipient_name: friendName.trim() || 'Mon ami',
+              recipient_name: friendName.trim() || t('tickets', 'bookingFriendDefault'),
               recipient_phone: friendPhone.trim(),
               recipient_user_id: selectedFriendId || undefined,
               is_for_me: false,
             }
           : {
-              recipient_name: `Invité #${index + 1}`,
+              recipient_name: t('tickets', 'bookingGuestDefault').replace('{index}', String(index + 1)),
               recipient_phone: friendPhone.trim(),
               is_for_me: false,
             };
@@ -193,12 +193,12 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
 
       return index === 0
         ? {
-            recipient_name: user?.name || 'Moi-même',
+            recipient_name: user?.name || t('tickets', 'bookingSelfDefault'),
             recipient_phone: user?.phone || '',
             is_for_me: true,
           }
         : {
-            recipient_name: `Ami #${index + 1}`,
+            recipient_name: t('tickets', 'bookingFriendNumDefault').replace('{index}', String(index + 1)),
             recipient_phone: '',
             is_for_me: false,
           };
@@ -212,7 +212,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
   const handleSelectFollowedFriend = (friend: Profile) => {
     haptic.selection();
     setSelectedFriendId(friend.id);
-    const chosenName = friend.name || 'Ami';
+    const chosenName = friend.name || t('tickets', 'bookingFriendDefault');
     const chosenPhone = friend.phone || '';
     setFriendName(chosenName);
     setFriendPhone(chosenPhone);
@@ -229,7 +229,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
       if (newQty > next.length) {
         for (let i = next.length; i < newQty; i++) {
           next.push({
-            recipient_name: purchaseTarget === 'friend' ? `Invité #${i + 1}` : `Ami #${i + 1}`,
+            recipient_name: purchaseTarget === 'friend' ? t('tickets', 'bookingGuestDefault').replace('{index}', String(i + 1)) : t('tickets', 'bookingFriendNumDefault').replace('{index}', String(i + 1)),
             recipient_phone: purchaseTarget === 'friend' ? friendPhone.trim() : '',
             is_for_me: purchaseTarget === 'self' && i === 0,
           });
@@ -307,26 +307,26 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
 
     // Le profil local peut être affiché avant la restauration de la session Supabase.
     if (isSessionResolving) {
-      setError('Vérification de votre session en cours. Réessayez dans un instant.');
+      setError(t('tickets', 'bookingSessionChecking'));
       return;
     }
     if (!session?.user?.id || !user?.id || session.user.id !== user.id) {
-      setError('Votre session est absente ou expirée. Reconnectez-vous pour réserver un billet.');
+      setError(t('tickets', 'bookingSessionExpired'));
       return;
     }
 
     if (quantity > available) {
-      setError('Quantité demandée supérieure au stock disponible.');
+      setError(t('tickets', 'bookingQuantityExceeds'));
       return;
     }
 
     if (purchaseTarget === 'friend') {
       if (friendName.trim().length < 2) {
-        setError('Veuillez renseigner le nom ou prénom de votre ami(e).');
+        setError(t('tickets', 'bookingFriendNameRequired'));
         return;
       }
       if (toWhatsAppNumber(friendPhone).length < 11) {
-        setError('Indiquez le numéro WhatsApp de votre ami (8 chiffres, ex. 90 12 34 56).');
+        setError(t('tickets', 'bookingFriendPhoneInvalid'));
         return;
       }
     }
@@ -334,7 +334,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
     // Garde-fou : aucune divergence entre la quantité facturée et les billets générés.
     const alignedRecipients = Array.from({ length: quantity }, (_, index) =>
       recipients[index] ?? {
-        recipient_name: purchaseTarget === 'friend' ? `Invité #${index + 1}` : `Ami #${index + 1}`,
+        recipient_name: purchaseTarget === 'friend' ? t('tickets', 'bookingGuestDefault').replace('{index}', String(index + 1)) : t('tickets', 'bookingFriendNumDefault').replace('{index}', String(index + 1)),
         recipient_phone: purchaseTarget === 'friend' ? friendPhone.trim() : '',
         is_for_me: purchaseTarget === 'self' && index === 0,
       }
@@ -344,7 +344,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
       if (purchaseTarget === 'friend') {
         const primary = i === 0;
         return {
-          recipient_name: (primary ? friendName.trim() : (r.recipient_name || '').trim()) || `Invité #${i + 1}`,
+          recipient_name: (primary ? friendName.trim() : (r.recipient_name || '').trim()) || t('tickets', 'bookingGuestDefault').replace('{index}', String(i + 1)),
           recipient_phone: (primary ? friendPhone.trim() : (r.recipient_phone || friendPhone).trim()) || '',
           // Sans cet identifiant, le pass offert n’atterrissait jamais sur le compte de l’ami choisi.
           recipient_user_id: primary ? (selectedFriendId || r.recipient_user_id) : r.recipient_user_id,
@@ -353,7 +353,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
       }
       return {
         ...r,
-        recipient_name: (r.recipient_name || '').trim() || (i === 0 ? (user?.name || 'Moi-même') : ''),
+        recipient_name: (r.recipient_name || '').trim() || (i === 0 ? (user?.name || t('tickets', 'bookingSelfDefault')) : ''),
         recipient_phone: r.recipient_phone || user?.phone || '',
         is_for_me: i === 0,
       };
@@ -365,14 +365,14 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
         return (r.recipient_name || '').trim().length < 2;
       });
       if (unnamed) {
-        setError('Indiquez le nom de chaque titulaire (2 caractères minimum).');
+        setError(t('tickets', 'bookingHolderNameRequired'));
         return;
       }
     }
 
     const buyerDigits = paymentPhone.replace(/\D/g, '');
     if (!isFreeCheckout && buyerDigits.length < 8) {
-      setError('Veuillez renseigner un numéro de téléphone Mobile Money valide.');
+      setError(t('tickets', 'bookingPhoneInvalid'));
       return;
     }
 
@@ -390,12 +390,12 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
         paymentProvider,
         paymentPhone: isFreeCheckout ? (user?.phone || '00000000') : paymentPhone.trim(),
         userId: callerUserId,
-        buyerName: user?.name || 'Un ami',
+        buyerName: user?.name || t('tickets', 'bookingUnknownBuyer'),
         unitPrice,
       });
 
       if (!res.success) {
-        setError(res.error || 'Échec de la commande');
+        setError(res.error || t('tickets', 'bookingOrderFailed'));
         setBooking(false);
         return;
       }
@@ -414,7 +414,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
 
       window.dispatchEvent(new CustomEvent('gba-ticket-booked'));
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Une erreur inattendue est survenue');
+      setError(err instanceof Error ? err.message : t('tickets', 'bookingUnexpectedError'));
       setBooking(false);
     }
   };
@@ -436,14 +436,14 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
 
           <div>
             <h3 className="text-xl font-black">
-              {isGift ? `Billet offert à ${friendName || 'votre ami'} !` : 'Commande validée !'}
+              {isGift ? t('tickets', 'bookingSuccessGiftTitle').replace('{name}', friendName || t('tickets', 'bookingFriendDefault')) : t('tickets', 'bookingSuccessTitle')}
             </h3>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-xs mx-auto">
               {isGift
-                ? `L'achat est confirmé. Le pass est attribué à votre ami et enregistré dans votre onglet « Billets offerts ».`
+                ? t('tickets', 'bookingSuccessGiftDesc')
                 : quantity === 1
-                ? 'Votre pass d’entrée est prêt dans l’onglet « Mes billets ».'
-                : `${quantity} billets générés avec succès.`}
+                ? t('tickets', 'bookingSuccessSelfDesc')
+                : t('tickets', 'bookingSuccessMultiDesc').replace('{count}', String(quantity))}
             </p>
           </div>
 
@@ -451,7 +451,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
           {isGift && (
             <div className="w-full p-4 rounded-2xl bg-purple-50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800/40 text-left space-y-3">
               <span className="text-xs font-bold text-[#6600FF] dark:text-purple-300 block">
-                Envoyer le pass d'accès à {friendName || 'votre ami'}
+                {t('tickets', 'bookingSendPassTo').replace('{name}', friendName || t('tickets', 'bookingFriendDefault'))}
               </span>
 
               <div className="grid grid-cols-2 gap-2">
@@ -460,14 +460,17 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                   onClick={() => {
                     const waNumber = toWhatsAppNumber(friendPhone);
                     const eventTitle = event.title;
-                    const text = `Salut ${friendName || 'l\'ami'} ! Je t'ai offert un billet pour ${eventTitle} sur Gbaïgbancê 🎟️. Voici ton pass : ${claimLink}`;
+                    const text = t('tickets', 'bookingWhatsAppShare')
+                      .replace('{name}', friendName || t('tickets', 'bookingFriendDefault'))
+                      .replace('{event}', eventTitle)
+                      .replace('{link}', claimLink);
                     const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
                     if (waNumber) window.open(waUrl, '_blank');
                   }}
                   className="min-h-11 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all motion-reduce:transition-none shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#14121E]"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
-                  <span>Sur WhatsApp</span>
+                  <span>{t('tickets', 'bookingOnWhatsApp')}</span>
                 </button>
 
                 <button
@@ -481,7 +484,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                   className="min-h-11 py-2.5 px-3 rounded-xl bg-white text-[#6600FF] border border-purple-200 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:bg-[#14121E] dark:text-[#C4B5FD] dark:border-purple-400/30 dark:focus-visible:ring-offset-[#14121E]"
                 >
                   {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedLink ? 'Lien copié !' : 'Copier lien'}</span>
+                  <span>{copiedLink ? t('tickets', 'bookingCopied') : t('tickets', 'bookingCopyLink')}</span>
                 </button>
               </div>
             </div>
@@ -495,7 +498,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
             }}
             className="w-full min-h-12 py-3.5 rounded-2xl bg-[#6600FF] text-white font-bold text-sm active:scale-98 transition-transform motion-reduce:transition-none shadow-lg shadow-purple-900/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#14121E]"
           >
-            {isGift ? 'Voir dans mes billets offerts' : 'Accéder à mes billets'}
+            {isGift ? t('tickets', 'bookingViewGifted') : t('tickets', 'bookingViewMyTickets')}
           </button>
         </div>
       </Modal>
@@ -721,7 +724,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
 
                     <div className="space-y-1">
                       <label htmlFor="friend_phone_input" className="text-[11px] font-bold text-gray-700 dark:text-gray-200 block cursor-pointer">
-                        Numéro de téléphone de l'ami (WhatsApp / Appel)
+                        {t('tickets', 'bookingFriendPhoneLabel')}
                       </label>
                       <input
                         id="friend_phone_input"
@@ -741,7 +744,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                     </div>
 
                     <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                      💡 Le pass sera généré pour votre ami(e). Vous retrouverez la confirmation d'achat dans votre onglet « Billets offerts ».
+                      {t('tickets', 'bookingGiftTip')}
                     </p>
                   </div>
                 )}
@@ -754,7 +757,7 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                 <div>
                   <span className="text-xs font-bold text-[#1A1A2E] dark:text-white block">{t('tickets', 'bookingQuantity')}</span>
                   <span className="text-[10px] text-gray-500 dark:text-gray-400">
-                    {purchaseTarget === 'friend' ? 'Billets pour des amis' : 'Places pour vous ou accompagnateurs'}
+                    {purchaseTarget === 'friend' ? t('tickets', 'bookingFriendsTitle') : t('tickets', 'bookingSelfTitle')}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -914,10 +917,12 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                     <>
                       {purchaseTarget === 'friend' ? <Gift className="w-4 h-4" /> : <Ticket className="w-4 h-4" />}
                       {purchaseTarget === 'friend'
-                        ? `Offrir à ${friendName || 'mon ami'} (${isFreeCheckout ? 'Gratuit' : `${totalPrice.toLocaleString('fr-FR')} F`})`
+                        ? t('tickets', 'bookingGiftButtonDynamic')
+                          .replace('{name}', friendName || t('tickets', 'bookingFriendDefault'))
+                          .replace('{price}', isFreeCheckout ? t('tickets', 'bookingFree') : `${totalPrice.toLocaleString('fr-FR')} F`)
                         : isFreeCheckout
-                        ? `Confirmer ${quantity} billet${quantity > 1 ? 's' : ''} gratuit${quantity > 1 ? 's' : ''}`
-                        : `Payer et valider (${quantity} billet${quantity > 1 ? 's' : ''})`}
+                        ? t('tickets', 'bookingConfirmFree').replace('{{count}}', String(quantity)).replace('{{s}}', quantity > 1 ? 's' : '')
+                        : t('tickets', 'bookingPayButton').replace('{{count}}', String(quantity)).replace('{{s}}', quantity > 1 ? 's' : '')}
                     </>
                   )}
                 </button>

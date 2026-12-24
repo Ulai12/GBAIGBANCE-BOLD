@@ -1241,3 +1241,29 @@ Amélioration significative du parcours critique d'achat de billet. Le modal de 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
 
+
+## 2026-12-24 — Localisation complète du parcours d'achat BookingModal (P2)
+
+### Objectif
+Finaliser l'internationalisation du modal de réservation (parcours critique d'achat de billet). Tous les messages d'erreur, l'écran de succès (cadeau et achat personnel), les textes dynamiques (boutons, titres, partage WhatsApp, tip) et les valeurs par défaut sont maintenant traduits FR/EN. Un utilisateur en anglais voit un flux entièrement cohérent, y compris après confirmation.
+
+### Changements
+- `src/components/BookingModal.tsx` : 
+  - Remplacement de ~25 chaînes hardcodées (erreurs de session/stock/nom/téléphone, messages de succès, partage WhatsApp, CTA, tip, titres de section, boutons de confirmation dynamiques, noms par défaut « Moi-même / Invité / Ami ») par des appels `t('tickets', 'booking*')` + `.replace()` pour les interpolations.
+  - Conservation stricte de la logique métier, a11y (min-h-11, focus-visible), skeleton et comportement existant.
+- `src/locales/fr/tickets.json` + `en/tickets.json` : ajout de ~25 nouvelles clés booking* (sessionChecking, successGiftTitle, whatsAppShare, giftTip, confirmFree avec {{count}}/{{s}}, etc.).
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles avant : BookingModal.tsx 45545 o, FR 6551 o, EN 5967 o.
+- Après : BookingModal.tsx ~46261 o (+1,6 %), FR ~8787 o, EN ~8027 o (augmentations voulues, pas de troncature).
+- Commit poussé sur FRONTEND-iA. Relecture distante à confirmer après push.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion, test complet du flux d'achat en FR et EN (erreurs + succès + cadeau).
+
+### Prochaine étape
+- Vérifier visuellement le modal de réservation sur 320–414 px (FR/EN) et en dark mode.
+- Polish a11y supplémentaire ou skeleton sur un autre écran critique si besoin.
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.
