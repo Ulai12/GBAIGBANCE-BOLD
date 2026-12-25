@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2026-12-24
+**Dernière mise à jour** : 2026-12-25
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : `1ac07de41928b059ed2311c1b58725100951c994` (localisation complète BookingModal FR/EN)
+**Commit de référence (HEAD)** : `1a9ee684713691a91bb269d68f73420fbe7e64fb` (a11y touch target + ARIA sur bouton expand description EventDetail)
 
 ---
 
@@ -49,6 +49,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | M | HomeScreen empty states CTA « Découvrir des événements » → /explore | **Fait** (bca7271 + docs df9b691) |
 | N | ArtistDetail + OrganizerDetail empty CTA → /explore | **Fait** (85f3577) |
 | O | Localisation + polish BookingModal (parcours d'achat) | **Fait** (1ac07de) |
+| P | a11y EventDetail description expand (min-h44 + ARIA) | **Fait** (1a9ee68) |
 
 ---
 
@@ -80,7 +81,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | FRONTEND_MEMORY / BACKEND_MEMORY | Ne pas écraser |
 | Explorer | **GELÉ** |
 | App.tsx / AppContent.tsx | Shell vs logique |
-| Fichiers >25 ko | Risque troncature (incident EditEventScreen résolu a1e65be). BookingModal.tsx ~47 ko — patches seulement. |
+| Fichiers >25 ko | Risque troncature. BookingModal.tsx ~47 ko, EventDetailScreen.tsx ~54 ko — patches seulement. |
 
 ---
 
@@ -108,6 +109,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | HomeScreen empty states CTA → /explore | **Fait** (2026-12-20, bca7271 / df9b691) |
 | ArtistDetail + OrganizerDetail empty CTA → /explore | **Fait** (2026-12-22, 85f3577) |
 | Localisation BookingModal (FR/EN) + polish total | **Fait** (2026-12-24, 1ac07de) |
+| a11y EventDetail expand button | **Fait** (2026-12-25, 1a9ee68) |
 
 ---
 
@@ -128,6 +130,7 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 
 ## 9. Historique
 
+- **2026-12-25** : HEAD = 1a9ee684713691a91bb269d68f73420fbe7e64fb (a11y touch target + ARIA sur bouton "Lire plus / Lire moins" EventDetailScreen). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-24** : HEAD = 1ac07de41928b059ed2311c1b58725100951c994 (localisation complète BookingModal FR/EN). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-23** : HEAD = 876d5b946ea5b6c0af2bb829c4dff6d0795c1f26 (docs BookingModal localization). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-22** : HEAD = 85f3577727945c292f32a75f62e1f8f5cfd380e0 (feat CTA empty states ArtistDetail + OrganizerDetail → /explore). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
