@@ -906,7 +906,8 @@ export function EventDetailScreen({
             {displayEvent.description ? (
               <div>
                 <div
-                  className={`relative transition-all duration-300 ${
+                  id="event-description"
+                  className={`relative transition-all duration-300 motion-reduce:transition-none ${
                     !isDescriptionExpanded && displayEvent.description.length > 240
                       ? 'max-h-24 overflow-hidden'
                       : 'max-h-none'
@@ -927,11 +928,13 @@ export function EventDetailScreen({
                       haptic.selection();
                       setIsDescriptionExpanded(!isDescriptionExpanded);
                     }}
-                    className="mt-2 text-xs font-bold text-[#6600FF] dark:text-[#A78BFA] hover:underline cursor-pointer inline-flex items-center gap-1.5 active:scale-95 transition-transform"
+                    aria-expanded={isDescriptionExpanded}
+                    aria-controls="event-description"
+                    className="mt-2 min-h-[44px] px-3 py-2 -ml-3 text-xs font-bold text-[#6600FF] dark:text-[#A78BFA] hover:underline cursor-pointer inline-flex items-center gap-1.5 active:scale-95 transition-transform motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#14121E] rounded-xl"
                   >
                     <span>{detailText(isDescriptionExpanded ? 'readLess' : 'readMore')}</span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                      className={`w-4 h-4 transition-transform duration-300 motion-reduce:transition-none ${
                         isDescriptionExpanded ? 'rotate-180' : ''
                       }`}
                     />

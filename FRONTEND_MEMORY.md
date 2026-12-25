@@ -1267,3 +1267,31 @@ Finaliser l'internationalisation du modal de réservation (parcours critique d'a
 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
+
+## 2026-12-25 — Polish a11y « Lire plus / Lire moins » sur EventDetailScreen (P2)
+
+### Objectif
+Améliorer l’accessibilité et l’usage mobile de la section « À propos » de l’écran de détail d’événement (parcours critique). Le bouton d’expansion de la description longue était trop petit (texte seul) et sans état focus visible ni attributs ARIA.
+
+### Changements
+- `src/screens/EventDetailScreen.tsx` :
+  - Bouton « Lire plus / Lire moins » porté à une cible ≥44 px (`min-h-[44px]`, padding horizontal).
+  - Ajout de `focus-visible:ring`, `motion-reduce:transition-none`, `aria-expanded` et `aria-controls`.
+  - Identifiant `id="event-description"` sur le conteneur de texte pour lier le contrôle.
+  - Icône un peu plus grande et transitions respectant `prefers-reduced-motion`.
+- Aucun changement de logique métier, de données, ni de « Explorer par catégorie ».
+
+### Vérifications
+- Édition via clone git local (évite le connecteur).
+- Taille avant : 51897 o.
+- Après : 52322 o (+0,8 %, voulu).
+- Commit poussé sur FRONTEND-iA. Relecture distante à confirmer après push.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, lecteur d’écran.
+
+### Prochaine étape
+- Vérifier visuellement le bouton sur 320–414 px et en dark mode.
+- Continuer polish a11y ou skeleton sur un autre écran critique si besoin.
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.
