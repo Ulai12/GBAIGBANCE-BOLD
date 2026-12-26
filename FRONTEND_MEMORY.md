@@ -1295,3 +1295,24 @@ Améliorer l’accessibilité et l’usage mobile de la section « À propos » 
 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
+
+## 2026-12-26 — Restauration BACKEND_MEMORY.md (incident)
+
+### Objectif
+Corriger un incident de troncature sur BACKEND_MEMORY.md qui était réduit à un placeholder « RESTORING_FROM_HEALTHY_VERSION » (30 octets).
+
+### Changements
+- Restauration depuis le commit sain 115a4fbd (contenu complet ~20 ko).
+- Commit cc7a6f7 sur FRONTEND-iA.
+- Relecture distante confirmée : contenu complet présent, pas de placeholder.
+
+### Vérifications
+- Taille avant : 30 o → après : ~19993 o (restauration voulue).
+- Contenu vérifié (section « Pour les autres automatisations » présente).
+
+### Prochaine étape
+- Continuer le polish a11y/responsive sur un écran critique restant (ex. AuthScreen ou finalisation Profile).
+- Explorer par catégories non touché.
+
+## Incidents
+- 2026-12-26 : BACKEND_MEMORY.md tronqué à placeholder. Restauré immédiatement via git local depuis 115a4fbd. Cause probable : connecteur ou écriture partielle précédente. Aucune perte de données métier.
