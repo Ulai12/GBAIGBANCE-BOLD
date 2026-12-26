@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2026-12-25
+**Dernière mise à jour** : 2026-12-26
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : `1a9ee684713691a91bb269d68f73420fbe7e64fb` (a11y touch target + ARIA sur bouton expand description EventDetail)
+**Commit de référence (HEAD)** : `2802f3bcd7bd042001654dc8acdc53002a4a1cf3` (docs: note BACKEND_MEMORY restoration incident in FRONTEND_MEMORY)
 
 ---
 
@@ -130,6 +130,7 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 
 ## 9. Historique
 
+- **2026-12-26** : HEAD = 2802f3bcd7bd042001654dc8acdc53002a4a1cf3 (docs: note BACKEND_MEMORY restoration incident in FRONTEND_MEMORY). Activation Master Architect. Mémoire orchestration synchronisée. Incidents de placeholder sur BACKEND_MEMORY.md restaurés (commits cc7a6f70, e3e09f4e). Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-25** : HEAD = 1a9ee684713691a91bb269d68f73420fbe7e64fb (a11y touch target + ARIA sur bouton "Lire plus / Lire moins" EventDetailScreen). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-24** : HEAD = 1ac07de41928b059ed2311c1b58725100951c994 (localisation complète BookingModal FR/EN). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-23** : HEAD = 876d5b946ea5b6c0af2bb829c4dff6d0795c1f26 (docs BookingModal localization). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
