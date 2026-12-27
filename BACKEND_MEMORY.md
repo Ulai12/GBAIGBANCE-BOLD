@@ -4,22 +4,22 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Enforce consistency is_claimed ↔ claimed_at on tickets (gift claim integrity).
+Enforce consistency confirmed_at ↔ status=succeeded on payments.
 
 ## Objectif
-Empêcher les états incohérents sur le claim des billets cadeaux (is_claimed true sans date, ou date sans flag).
+Empêcher les états incohérents sur la confirmation des paiements (confirmed_at présent sans status succeeded).
 
 ## Progression
-- Contraintes CHECK ajoutées et appliquées en base (0 violations, table vide).
-- Migration 20261226120000_enforce_ticket_claim_consistency versionnée sur FRONTEND-iA (commit 24c5dcc4).
-- Vérifiée distante (taille 601 o, contenu complet).
+- Contrainte CHECK ajoutée et appliquée en base (0 violations, table vide).
+- Migration 20261227120000_enforce_payment_confirmed_at_consistency versionnée sur FRONTEND-iA (commit 9ede070d).
+- Vérifiée distante (taille 389 o, contenu complet).
 
 ## Fichiers concernés
-- supabase/migrations/20261226120000_enforce_ticket_claim_consistency.sql
+- supabase/migrations/20261227120000_enforce_payment_confirmed_at_consistency.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-26 — Migration claim consistency appliquée et versionnée. Incident troncature temporaire sur ce fichier restauré.
+2026-12-27 — Migration payment confirmed_at consistency appliquée et versionnée.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,17 +29,19 @@ Empêcher les états incohérents sur le claim des billets cadeaux (is_claimed t
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contraintes tickets_claimed_* présentes en base. OK.
-- Fichier migration distant vérifié (contenu complet, taille 601 o). OK.
-- Commit 24c5dcc4 dans l'historique. OK.
+- Contrainte payments_confirmed_at_requires_succeeded présente en base. OK.
+- Fichier migration distant vérifié (contenu complet, taille 389 o). OK.
+- Commit 9ede070d dans l'historique. OK.
 
-## Cartographie des données (domaine social)
-[... contenu précédent conservé dans historique ...]
+## Cartographie des données (domaine paiements)
+- Table payments : status, confirmed_at, montants XOF entiers, fee_payer, etc. Cohérence renforcée.
 
 ## Historique
+- 2026-12-27 : CHECK cohérence confirmed_at ⇒ status = 'succeeded' sur payments. Migration 20261227120000 appliquée et versionnée.
 - 2026-12-26 : CHECK cohérence claim billets (is_claimed true ⇒ claimed_at non NULL, et inverse). Migration 20261226120000 appliquée et versionnée.
 - 2026-12-24 : Fix search_path sur is_non_empty_trimmed_text_array.
 
 ## Pour les autres automatisations
 - Branche unique FRONTEND-iA.
 - Billets claim : maintenir cohérence is_claimed ↔ claimed_at.
+- Paiements : maintenir cohérence confirmed_at ↔ status=succeeded.
