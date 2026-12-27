@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2026-12-26
+**Dernière mise à jour** : 2026-12-27
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : `2802f3bcd7bd042001654dc8acdc53002a4a1cf3` (docs: note BACKEND_MEMORY restoration incident in FRONTEND_MEMORY)
+**Commit de référence (HEAD)** : `cd48f1e716e2e6396d1144c9c4e37e8bf9b3769d` (fix(docs): restore FRONTEND_MEMORY.md after truncation incident + note 2026-12-27 password strength)
 
 ---
 
@@ -50,6 +50,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | N | ArtistDetail + OrganizerDetail empty CTA → /explore | **Fait** (85f3577) |
 | O | Localisation + polish BookingModal (parcours d'achat) | **Fait** (1ac07de) |
 | P | a11y EventDetail description expand (min-h44 + ARIA) | **Fait** (1a9ee68) |
+| Q | Password strength meter on AuthScreen signup | **Fait** (1512d74b + i18n) |
 
 ---
 
@@ -110,6 +111,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | ArtistDetail + OrganizerDetail empty CTA → /explore | **Fait** (2026-12-22, 85f3577) |
 | Localisation BookingModal (FR/EN) + polish total | **Fait** (2026-12-24, 1ac07de) |
 | a11y EventDetail expand button | **Fait** (2026-12-25, 1a9ee68) |
+| Password strength meter AuthScreen | **Fait** (2026-12-27, 1512d74b) |
 
 ---
 
@@ -130,6 +132,7 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 
 ## 9. Historique
 
+- **2026-12-27** : HEAD = cd48f1e716e2e6396d1144c9c4e37e8bf9b3769d (password strength meter on AuthScreen signup + docs restore FRONTEND_MEMORY). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-26** : HEAD = 2802f3bcd7bd042001654dc8acdc53002a4a1cf3 (docs: note BACKEND_MEMORY restoration incident in FRONTEND_MEMORY). Activation Master Architect. Mémoire orchestration synchronisée. Incidents de placeholder sur BACKEND_MEMORY.md restaurés (commits cc7a6f70, e3e09f4e). Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-25** : HEAD = 1a9ee684713691a91bb269d68f73420fbe7e64fb (a11y touch target + ARIA sur bouton "Lire plus / Lire moins" EventDetailScreen). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-24** : HEAD = 1ac07de41928b059ed2311c1b58725100951c994 (localisation complète BookingModal FR/EN). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
