@@ -26,6 +26,20 @@ const fieldClass = (invalid: boolean) =>
       : 'border-black/[0.08] dark:border-white/[0.12]',
   ].join(' ');
 
+function getPasswordStrength(pwd: string): { score: number; labelKey: string; color: string; width: string } {
+  if (!pwd) return { score: 0, labelKey: '', color: 'bg-gray-200', width: '0%' };
+  let score = 0;
+  if (pwd.length >= 8) score += 1;
+  if (pwd.length >= 12) score += 1;
+  if (/[A-Z]/.test(pwd)) score += 1;
+  if (/[0-9]/.test(pwd)) score += 1;
+  if (/[^A-Za-z0-9]/.test(pwd)) score += 1;
+  score = Math.min(score, 3);
+  if (score <= 1) return { score, labelKey: 'strengthWeak', color: 'bg-red-500', width: '33%' };
+  if (score === 2) return { score, labelKey: 'strengthMedium', color: 'bg-amber-500', width: '66%' };
+  return { score, labelKey: 'strengthStrong', color: 'bg-emerald-500', width: '100%' };
+}
+
 export function AuthScreen({ mode, onSuccess, onGuestContinue, onToggleMode, onForgotPassword, onToast }: AuthScreenProps) {
   const { t } = useApp();
   const [email, setEmail] = useState('');
@@ -35,6 +49,8 @@ export function AuthScreen({ mode, onSuccess, onGuestContinue, onToggleMode, onF
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const strength = mode === 'signup' ? getPasswordStrength(password) : null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,6 +197,26 @@ export function AuthScreen({ mode, onSuccess, onGuestContinue, onToggleMode, onF
                 <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
                 {errors.password}
               </p>
+            )}
+            {mode === 'signup' && password && strength && (
+              <div className="mt-2" aria-live="polite">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-gray-500 dark:text-gray-400">{t('auth', 'passwordStrength')}</span>
+                  <span className={`font-semibold ${
+                    strength.score <= 1 ? 'text-red-600 dark:text-red-400' :
+                    strength.score === 2 ? 'text-amber-600 dark:text-amber-400' :
+                    'text-emerald-600 dark:text-emerald-400'
+                  }`}>
+                    {t('auth', strength.labelKey)}
+                  </span>
+                </div>
+                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-white/10">
+                  <div
+                    className={`h-full rounded-full transition-all motion-reduce:transition-none ${strength.color}`}
+                    style={{ width: strength.width }}
+                  />
+                </div>
+              </div>
             )}
           </div>
 
