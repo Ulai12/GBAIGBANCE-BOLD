@@ -201,7 +201,7 @@ export function OrganizerDashboardScreen({ onBack, onEventClick, onEditEvent, on
             <button
               type="button"
               onClick={() => setShowCreate(true)}
-              className="min-w-[44px] min-h-[44px] rounded-full bg-[#6600FF] flex items-center justify-center text-white shadow-purple active:scale-95 transition-all cursor-pointer"
+              className="min-w-[44px] min-h-[44px] rounded-full bg-[#6600FF] flex items-center justify-center text-white shadow-purple active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#6600FF]"
               aria-label={t('organizer', 'create.openAria')}
               title={t('organizer', 'create.openAria')}
             >
@@ -286,21 +286,42 @@ export function OrganizerDashboardScreen({ onBack, onEventClick, onEditEvent, on
             {loading ? (
               <div className="space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="card p-4 flex gap-3">
-                    <Skeleton className="w-16 h-16 rounded-xl" />
-                    <div className="flex-1 space-y-2 py-1">
+                  <div key={i} className="card p-4 flex items-center gap-3">
+                    <Skeleton className="w-14 h-14 rounded-xl shrink-0" />
+                    <div className="flex-1 space-y-2 py-1 min-w-0">
                       <Skeleton className="h-4 w-3/4" />
                       <Skeleton className="h-3 w-1/2" />
+                      <div className="flex gap-3">
+                        <Skeleton className="h-3 w-12" />
+                        <Skeleton className="h-3 w-12" />
+                      </div>
+                    </div>
+                    <div className="flex gap-1 shrink-0">
+                      <Skeleton className="w-11 h-11 rounded-full" />
+                      <Skeleton className="w-11 h-11 rounded-full" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : events.length === 0 ? (
-              <EmptyState
-                title={t('organizer', 'events.emptyTitle')}
-                description={t('organizer', 'events.emptyDescription')}
-                action={<button onClick={() => setShowCreate(true)} className="btn-purple px-6 py-2.5 text-sm">{t('organizer', 'actions.create')}</button>}
-              />
+              <div className="rounded-[2.2rem] bg-white dark:bg-[#1A1829] p-8 text-center border border-black/[0.05] dark:border-white/[0.08] shadow-xs">
+                <div className="w-16 h-16 rounded-2xl bg-[#6600FF]/10 text-[#6600FF] flex items-center justify-center mx-auto mb-4">
+                  <Plus className="w-8 h-8" />
+                </div>
+                <p className="text-base font-extrabold text-[#17131D] dark:text-white">
+                  {t('organizer', 'events.emptyTitle')}
+                </p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-xs mx-auto">
+                  {t('organizer', 'events.emptyDescription')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowCreate(true)}
+                  className="mt-5 min-h-[44px] px-6 py-2.5 rounded-full bg-[#6600FF] text-white text-sm font-bold hover:bg-[#5800DC] shadow-purple transition-all inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829]"
+                >
+                  <Plus className="w-4 h-4" /> {t('organizer', 'actions.create')}
+                </button>
+              </div>
             ) : (
               <div className="space-y-3 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
                 {events.map((event) => (
@@ -336,7 +357,7 @@ export function OrganizerDashboardScreen({ onBack, onEventClick, onEditEvent, on
                         setScannerEventId(event.id);
                         setScannerOpen(true);
                       }}
-                      className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[#6600FF] bg-[#6600FF]/10 hover:bg-[#6600FF]/20 transition-all shrink-0 cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[#6600FF] bg-[#6600FF]/10 hover:bg-[#6600FF]/20 transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829]"
                       aria-label={t('organizer', 'scanner.scanEventAria')}
                       title={t('organizer', 'scanner.scanAtDeskTitle')}
                     >
@@ -346,7 +367,7 @@ export function OrganizerDashboardScreen({ onBack, onEventClick, onEditEvent, on
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); onEditEvent(event); }}
-                        className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-gray-400 hover:text-[#6600FF] hover:bg-[#6600FF]/10 transition-all shrink-0 cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-gray-400 hover:text-[#6600FF] hover:bg-[#6600FF]/10 transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829]"
                         aria-label={t('organizer', 'actions.editEventAria')}
                         title={t('organizer', 'actions.editEventTitle')}
                       >
@@ -356,7 +377,7 @@ export function OrganizerDashboardScreen({ onBack, onEventClick, onEditEvent, on
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setManageTarget(event); }}
-                      className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-gray-400 hover:text-[#6600FF] hover:bg-[#6600FF]/10 transition-all shrink-0 cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-gray-400 hover:text-[#6600FF] hover:bg-[#6600FF]/10 transition-all shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6600FF] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829]"
                       aria-label={t('organizer', 'create.programSponsorsAria')}
                       title={t('organizer', 'create.programSponsorsAria')}
                     >
@@ -367,7 +388,7 @@ export function OrganizerDashboardScreen({ onBack, onEventClick, onEditEvent, on
                       onClick={(e) => { e.stopPropagation(); openDeleteModal(event); }}
                       aria-label={t('organizer', 'actions.manageDeletionAria')}
                       title={t('organizer', 'actions.manageDeletionAria')}
-                      className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all shrink-0"
+                      className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#1A1829]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
