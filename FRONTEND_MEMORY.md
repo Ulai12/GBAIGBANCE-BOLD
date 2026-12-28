@@ -1343,3 +1343,30 @@ Amélioration visible du parcours d’inscription (écran critique d’entrée).
 
 ## Incidents
 - 2026-12-27 : FRONTEND_MEMORY.md tronqué accidentellement lors de la mise à jour (contenu historique partiel envoyé). Restauré immédiatement depuis version saine 1512d74. Cause : argument trop long tronqué par le connecteur. Aucune perte de données métier.
+
+## 2026-12-28 — Polish OrganizerDashboard empty/loading + a11y focus (P2)
+
+### Objectif
+Amélioration visible de la perception de performance et de la cohérence visuelle sur le tableau de bord organisateur (écran critique pour créateurs). Skeleton structuré qui préfigure les cartes d'événements, empty state plus engageant avec CTA proéminent, et focus-visible cohérents sur les actions.
+
+### Changements
+- `src/screens/OrganizerDashboardScreen.tsx` : 
+  - Skeleton de chargement enrichi (image 14×14 + 3 lignes de meta + 2 boutons ronds) aligné sur le layout réel des cartes.
+  - Empty state personnalisé (icône Plus, hiérarchie typo, CTA min-h44 + focus-visible) à la place de EmptyState générique.
+  - Focus-visible rings ajoutés sur le bouton Créer du header et tous les boutons d'action de la liste (scan, edit, manage, delete).
+- Aucun changement de logique métier, backend, ni « Explorer par catégorie ».
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Taille avant : 36597 o → après : 38758 o (+6 %, voulu).
+- Commit `f7b0c39` poussé sur FRONTEND-iA.
+- Relecture distante : skeleton structuré et empty state personnalisé présents, contenu complet (pas de placeholder). Taille cohérente.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion.
+
+### Prochaine étape
+- Vérifier visuellement le skeleton et l'empty state sur 320–414 px et dark mode.
+- Continuer polish a11y/responsive ou empty states sur un autre écran critique si besoin.
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.
