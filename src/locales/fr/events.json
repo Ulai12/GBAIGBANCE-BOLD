@@ -776,7 +776,9 @@
       "copyLink": "Copier le lien",
       "copied": "Lien copié !",
       "downloadHd": "Télécharger HD"
-    }
+    },
+    "lastTicket": "Dernière place !",
+    "lowStock": "Plus que {count} places"
   },
   "home": {
     "brandTagline": "Billetterie & Événements",

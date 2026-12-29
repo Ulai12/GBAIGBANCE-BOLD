@@ -410,6 +410,8 @@ export function EventDetailScreen({
   const isOrganizer = !!(user && displayEvent.organizer_user_id === user.id);
   const eventHasEnded = isEventTerminated(displayEvent as Event) || hasEventEnded(displayEvent as Event);
   const canBook = displayEvent.status === 'published' && !eventHasEnded;
+  const totalRemaining = ticketOptions.reduce((sum, opt) => sum + Math.max(0, (opt.quantity_total || 0) - (opt.quantity_sold || 0)), 0);
+  const isLowStock = totalRemaining > 0 && totalRemaining <= 20;
   const statusLabel =
     displayEvent.status === 'paused'
       ? detailText('status.paused')
@@ -1089,6 +1091,11 @@ export function EventDetailScreen({
               ? detailText('free')
               : `${displayEvent.price_min.toLocaleString(language === 'fr' ? 'fr-FR' : 'en-US')} FCFA`}
           </p>
+          {isLowStock && (
+            <span className="inline-flex items-center mt-1 px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 text-[10px] font-bold">
+              {totalRemaining === 1 ? detailText('lastTicket') : detailText('lowStock').replace('{count}', String(totalRemaining))}
+            </span>
+          )}
         </div>
 
         {displayEvent.access_type === 'whatsapp' && toWhatsAppNumber(displayEvent.whatsapp_number).length >= 11 ? (

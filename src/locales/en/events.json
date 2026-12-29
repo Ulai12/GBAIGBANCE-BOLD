@@ -776,7 +776,9 @@
       "copyLink": "Copy link",
       "copied": "Link copied!",
       "downloadHd": "Download HD"
-    }
+    },
+    "lastTicket": "Last ticket!",
+    "lowStock": "Only {count} left"
   },
   "home": {
     "brandTagline": "Tickets & Events",
