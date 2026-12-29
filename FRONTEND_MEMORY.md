@@ -1370,3 +1370,28 @@ Amélioration visible de la perception de performance et de la cohérence visuel
 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
+
+## 2026-12-29 — Indicateur de stock faible sur la barre de réservation EventDetail (P2)
+
+### Objectif
+Amélioration visible de l'urgence et de la conversion sur l'écran critique de détail d'événement. Lorsque le stock total restant est bas (1 à 20 places), un badge rouge « Plus que X places » / « Only X left » apparaît sous le prix dans la barre flottante de réservation. L'utilisateur voit immédiatement la rareté sans ouvrir le modal.
+
+### Changements
+- `src/screens/EventDetailScreen.tsx` : calcul de `totalRemaining` et `isLowStock` à partir des `ticketOptions` ; badge conditionnel sous le prix dans la barre fixe (safe-area préservée).
+- `src/locales/fr/events.json` + `en/events.json` : clés `detail.lastTicket` et `detail.lowStock`.
+- Aucun changement de logique métier, backend, ni « Explorer par catégorie ».
+
+### Vérifications
+- Édition via clone git local + push.
+- Taille EventDetailScreen : ~52322 o → 52869 o (+1 %, voulu).
+- Commit `b9732b7` poussé sur FRONTEND-iA.
+- Relecture distante : `isLowStock` et `lowStock` présents, contenu complet, taille cohérente (pas de troncature).
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion, test avec stock réel bas.
+
+### Prochaine étape
+- Vérifier visuellement le badge sur 320–414 px et en dark mode (événement avec stock ≤20).
+- Étendre l'indicateur de stock faible dans BookingModal pour cohérence.
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.
