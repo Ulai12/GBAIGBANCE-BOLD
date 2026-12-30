@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2026-12-29
+**Dernière mise à jour** : 2026-12-30
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : `1d4c5f503e0eb51597735854156d60758a18c6f3` (docs FRONTEND_MEMORY after low stock badge)
+**Commit de référence (HEAD)** : `e51f58db7af0506da432cd234c29b5dc8345a545` (low stock indicator in BookingModal)
 
 ---
 
@@ -53,6 +53,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | Q | Password strength meter on AuthScreen signup | **Fait** (1512d74b + i18n) |
 | R | Polish OrganizerDashboardScreen (skeleton structuré + empty CTA + focus-visible) | **Fait** (f7b0c39 / f943f3f) |
 | S | Indicateur stock faible barre réservation EventDetail | **Fait** (b9732b7a / 1d4c5f50) |
+| T | Indicateur stock faible dans BookingModal (badges + bannière) | **Fait** (e51f58d) |
 
 ---
 
@@ -116,6 +117,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | Password strength meter AuthScreen | **Fait** (2026-12-27, 1512d74b) |
 | Polish OrganizerDashboardScreen skeleton + empty + a11y | **Fait** (2026-12-28, f7b0c39) |
 | Indicateur stock faible EventDetail réservation | **Fait** (2026-12-29, b9732b7a) |
+| Indicateur stock faible BookingModal (badges + bannière) | **Fait** (2026-12-30, e51f58d) |
 
 ---
 
@@ -136,6 +138,7 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 
 ## 9. Historique
 
+- **2026-12-30** : HEAD = e51f58db7af0506da432cd234c29b5dc8345a545 (indicateur stock faible dans BookingModal : badges sur options + bannière si ≤20, clés i18n bookingLowStock/bookingLastTicket). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-29** : HEAD = 1d4c5f503e0eb51597735854156d60758a18c6f3 (docs FRONTEND_MEMORY after low stock badge). Commit applicatif b9732b7a : indicateur stock faible (totalRemaining ≤ 20) sur barre de réservation EventDetailScreen + clés i18n FR/EN. Patch ciblé (+7 lignes TSX). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-28** : HEAD = f943f3f9df6d499f607dc5d8487be5cfd8a39f3e (docs FRONTEND_MEMORY after OrganizerDashboard polish). Commit applicatif f7b0c39 : structured skeleton (image+meta+actions), enhanced empty state with prominent CTA (min-h44 + focus-visible), consistent focus rings on action buttons. Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-27** : HEAD = cd48f1e716e2e6396d1144c9c4e37e8bf9b3769d (password strength meter on AuthScreen signup + docs restore FRONTEND_MEMORY). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
