@@ -163,5 +163,7 @@
   "bookingGiftTip": "💡 The pass will be generated for your friend. You will find the purchase confirmation in your “Gifted tickets” tab.",
   "bookingFriendsTitle": "Tickets for friends",
   "bookingSelfTitle": "Seats for you or companions",
-  "bookingGiftButtonDynamic": "Gift to {name} ({price})"
+  "bookingGiftButtonDynamic": "Gift to {name} ({price})",
+  "bookingLowStock": "Only {count} left",
+  "bookingLastTicket": "Last ticket!"
 }

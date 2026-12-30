@@ -163,5 +163,7 @@
   "bookingGiftTip": "💡 Le pass sera généré pour votre ami(e). Vous retrouverez la confirmation d'achat dans votre onglet « Billets offerts ».",
   "bookingFriendsTitle": "Billets pour des amis",
   "bookingSelfTitle": "Places pour vous ou accompagnateurs",
-  "bookingGiftButtonDynamic": "Offrir à {name} ({price})"
+  "bookingGiftButtonDynamic": "Offrir à {name} ({price})",
+  "bookingLowStock": "Plus que {count} places",
+  "bookingLastTicket": "Dernière place !"
 }

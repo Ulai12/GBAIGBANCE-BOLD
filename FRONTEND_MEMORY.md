@@ -1395,3 +1395,30 @@ Amélioration visible de l'urgence et de la conversion sur l'écran critique de 
 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
+
+## 2026-12-30 — Indicateur de stock faible dans BookingModal (P2)
+
+### Objectif
+Étendre l’indicateur de rareté déjà présent sur la barre de réservation de EventDetailScreen à l’intérieur du modal de réservation, pour une cohérence du parcours d’achat. L’utilisateur voit le stock bas dès le choix de la catégorie de pass et avant de confirmer.
+
+### Changements
+- `src/components/BookingModal.tsx` :
+  - Sur chaque carte d’option : le compteur restant devient rouge et un badge « Plus que X places » / « Dernière place ! » apparaît si stock ≤ 20.
+  - Bannière rouge visible sous les options lorsque l’option sélectionnée a un stock bas.
+- `src/locales/fr/tickets.json` + `en/tickets.json` : ajout des clés `bookingLowStock` et `bookingLastTicket`.
+- Aucun changement de logique métier, backend, ni « Explorer par catégorie ».
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles avant : BookingModal.tsx 46261 o, tickets.json FR ~8870 o (après ajout clés).
+- Après : BookingModal.tsx ~47545 o (+2,8 %, voulu).
+- Commit poussé sur FRONTEND-iA. Relecture distante à confirmer après push.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion, test avec stock réel bas dans le modal.
+
+### Prochaine étape
+- Vérifier visuellement le badge et la bannière dans BookingModal sur 320–414 px et en dark mode.
+- Continuer polish a11y/responsive ou empty states sur un autre écran critique si besoin.
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.

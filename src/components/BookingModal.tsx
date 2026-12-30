@@ -618,7 +618,16 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                     >
                       <div>
                         <p className="font-bold text-xs text-[#1A1A2E] dark:text-white">{opt.label || opt.ticket_type.toUpperCase()}</p>
-                        <p className="text-[10px] text-gray-500 dark:text-gray-400">{optAvailable > 0 ? `${optAvailable} ${t('tickets', 'bookingRemaining')}` : t('tickets', 'bookingSoldOutOption')}</p>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <p className={`text-[10px] ${optAvailable > 0 && optAvailable <= 20 ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-gray-500 dark:text-gray-400'}`}>
+                            {optAvailable > 0 ? `${optAvailable} ${t('tickets', 'bookingRemaining')}` : t('tickets', 'bookingSoldOutOption')}
+                          </p>
+                          {optAvailable > 0 && optAvailable <= 20 && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 text-[9px] font-bold leading-none">
+                              {optAvailable === 1 ? t('tickets', 'bookingLastTicket') : t('tickets', 'bookingLowStock').replace('{count}', String(optAvailable))}
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <span className="font-extrabold text-[#6600FF] text-xs">
                         {opt.price === 0 ? t('tickets', 'bookingFree') : `${opt.price.toLocaleString('fr-FR')} F`}
@@ -748,6 +757,15 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
                     </p>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Indicateur stock faible pour l'option sélectionnée */}
+            {selectedOption && available > 0 && available <= 20 && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400">
+                <span className="text-xs font-bold">
+                  {available === 1 ? t('tickets', 'bookingLastTicket') : t('tickets', 'bookingLowStock').replace('{count}', String(available))}
+                </span>
               </div>
             )}
 
