@@ -4,22 +4,21 @@ Branche : FRONTEND-iA.
 Projet Supabase : lwwiolbofrqakvrdvbbj (ACTIVE_HEALTHY)
 
 ## Tâche active
-Enforce that tickets with status 'used' require checked_in_by for auditability.
+Enforce that ticket_refunds with status 'rejected' require rejection_reason for auditability.
 
 ## Objectif
-Améliorer la piste d'audit des check-ins : un billet utilisé doit avoir l'identifiant de la personne qui a validé le QR.
+Améliorer la piste d'audit des remboursements : un remboursement rejeté doit avoir une raison de rejet.
 
 ## Progression
-- Contrainte CHECK tickets_used_requires_checked_in_by ajoutée et appliquée en base (0 violations, table vide).
-- Migration 20261230120000_enforce_ticket_used_requires_checked_in_by versionnée sur FRONTEND-iA (commit b8a17bef).
-- Vérifiée distante (taille 366 o, contenu complet).
+- Contrainte CHECK ticket_refunds_rejected_requires_reason ajoutée et appliquée en base (0 violations, table vide).
+- Migration 20261231120000_enforce_refund_rejected_requires_reason versionnée sur FRONTEND-iA.
 
 ## Fichiers concernés
-- supabase/migrations/20261230120000_enforce_ticket_used_requires_checked_in_by.sql
+- supabase/migrations/20261231120000_enforce_refund_rejected_requires_reason.sql
 - BACKEND_MEMORY.md
 
 ## Dernière action
-2026-12-30 — Migration used tickets require checked_in_by appliquée et versionnée.
+2026-12-31 — Migration rejected refunds require rejection_reason appliquée et versionnée.
 
 ## Prochaine étape
 - [Propriétaire] Tester un like / follow non-démo et observer le compteur.
@@ -29,14 +28,14 @@ Améliorer la piste d'audit des check-ins : un billet utilisé doit avoir l'iden
 
 ## Vérifications
 - Migration appliquée (success). OK.
-- Contrainte tickets_used_requires_checked_in_by présente en base. OK.
-- Fichier migration distant vérifié (contenu complet, taille 366 o). OK.
-- Commit b8a17bef dans l'historique. OK.
+- Contrainte ticket_refunds_rejected_requires_reason présente en base. OK.
+- Fichier migration distant à vérifier.
 
-## Cartographie des données (domaine billets)
-- Table tickets : status, checked_in_at, checked_in_by. Cohérence renforcée (used ⇒ checked_in_by non NULL).
+## Cartographie des données (domaine remboursements)
+- Table ticket_refunds : status, rejection_reason. Cohérence renforcée (rejected ⇒ rejection_reason non NULL).
 
 ## Historique
+- 2026-12-31 : CHECK rejected ⇒ rejection_reason IS NOT NULL sur ticket_refunds. Migration 20261231120000 appliquée et versionnée.
 - 2026-12-30 : CHECK used ⇒ checked_in_by IS NOT NULL sur tickets. Migration 20261230120000 appliquée et versionnée.
 - 2026-12-29 : CHECK cohérence reviewed_at ⇒ status in (approved, rejected, refunded) sur ticket_refunds. Migration 20261229120000 appliquée et versionnée.
 - 2026-12-28 : CHECK cohérence completed_at ⇔ status = 'refunded' sur ticket_refunds. Migration 20261228120000 appliquée et versionnée.
@@ -46,4 +45,4 @@ Améliorer la piste d'audit des check-ins : un billet utilisé doit avoir l'iden
 - Branche unique FRONTEND-iA.
 - Billets : maintenir cohérence status='used' ↔ checked_in_at et checked_in_by.
 - Paiements : maintenir cohérence confirmed_at ↔ status=succeeded.
-- Remboursements : maintenir cohérence completed_at ↔ status=refunded et reviewed_at ↔ status review.
+- Remboursements : maintenir cohérence completed_at ↔ status=refunded, reviewed_at ↔ status review, et rejected ⇒ rejection_reason.
