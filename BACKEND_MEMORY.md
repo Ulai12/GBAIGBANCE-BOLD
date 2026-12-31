@@ -11,7 +11,8 @@ Améliorer la piste d'audit des remboursements : un remboursement rejeté doit a
 
 ## Progression
 - Contrainte CHECK ticket_refunds_rejected_requires_reason ajoutée et appliquée en base (0 violations, table vide).
-- Migration 20261231120000_enforce_refund_rejected_requires_reason versionnée sur FRONTEND-iA.
+- Migration 20261231120000_enforce_refund_rejected_requires_reason versionnée sur FRONTEND-iA (commit 9d1f504).
+- Vérifiée distante (contenu complet, taille ~450 o).
 
 ## Fichiers concernés
 - supabase/migrations/20261231120000_enforce_refund_rejected_requires_reason.sql
@@ -29,7 +30,8 @@ Améliorer la piste d'audit des remboursements : un remboursement rejeté doit a
 ## Vérifications
 - Migration appliquée (success). OK.
 - Contrainte ticket_refunds_rejected_requires_reason présente en base. OK.
-- Fichier migration distant à vérifier.
+- Fichier migration distant vérifié (contenu complet). OK.
+- Commit 9d1f504 dans l'historique. OK.
 
 ## Cartographie des données (domaine remboursements)
 - Table ticket_refunds : status, rejection_reason. Cohérence renforcée (rejected ⇒ rejection_reason non NULL).
