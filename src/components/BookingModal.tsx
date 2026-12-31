@@ -447,6 +447,31 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
             </p>
           </div>
 
+          {/* Mini aperçu du billet — confirmation visuelle rassurante */}
+          <div className="w-full max-w-xs mx-auto overflow-hidden rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-sm motion-safe:animate-fade-in">
+            {event.cover_url ? (
+              <img
+                src={event.cover_url}
+                alt=""
+                className="w-full h-24 object-cover"
+                loading="eager"
+                decoding="async"
+              />
+            ) : (
+              <div className="w-full h-24 bg-gradient-to-br from-purple-500/20 to-[#6600FF]/30 flex items-center justify-center">
+                <Check className="w-8 h-8 text-purple-400" />
+              </div>
+            )}
+            <div className="p-3 text-left space-y-1">
+              <p className="font-bold text-sm line-clamp-2 text-[#1A1A2E] dark:text-white">{event.title}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {new Date(event.starts_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+                {' · '}
+                {quantity} {quantity > 1 ? t('tickets', 'bookingTicketsPlural') : t('tickets', 'bookingTicketSingular')}
+              </p>
+            </div>
+          </div>
+
           {/* Action cadeau directe WhatsApp / Copie */}
           {isGift && (
             <div className="w-full p-4 rounded-2xl bg-purple-50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-800/40 text-left space-y-3">

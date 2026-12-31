@@ -147,6 +147,8 @@
   "bookingSuccessGiftDesc": "Purchase confirmed. The pass is assigned to your friend and saved in your “Gifted tickets” tab.",
   "bookingSuccessSelfDesc": "Your entry pass is ready in the “My tickets” tab.",
   "bookingSuccessMultiDesc": "{count} tickets generated successfully.",
+  "bookingTicketSingular": "ticket",
+  "bookingTicketsPlural": "tickets",
   "bookingSendPassTo": "Send access pass to {name}",
   "bookingOnWhatsApp": "On WhatsApp",
   "bookingCopyLink": "Copy link",

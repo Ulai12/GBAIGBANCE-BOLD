@@ -147,6 +147,8 @@
   "bookingSuccessGiftDesc": "L'achat est confirmé. Le pass est attribué à votre ami et enregistré dans votre onglet « Billets offerts ».",
   "bookingSuccessSelfDesc": "Votre pass d’entrée est prêt dans l’onglet « Mes billets ».",
   "bookingSuccessMultiDesc": "{count} billets générés avec succès.",
+  "bookingTicketSingular": "billet",
+  "bookingTicketsPlural": "billets",
   "bookingSendPassTo": "Envoyer le pass d'accès à {name}",
   "bookingOnWhatsApp": "Sur WhatsApp",
   "bookingCopyLink": "Copier le lien",

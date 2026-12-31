@@ -1422,3 +1422,28 @@ Amélioration visible de l'urgence et de la conversion sur l'écran critique de 
 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
+
+## 2026-12-31 — Confirmation visuelle enrichie sur l’écran de succès BookingModal (P2)
+
+### Objectif
+Rendre la confirmation d’achat de billet plus rassurante et professionnelle sur mobile (connexions lentes, Android d’entrée de gamme). Après validation, l’utilisateur voit immédiatement un mini-aperçu du billet (couverture de l’événement + titre + date + quantité) au lieu d’un simple message texte. Cela renforce la confiance dans le parcours critique d’achat.
+
+### Changements
+- `src/components/BookingModal.tsx` : dans le bloc `if (success)`, ajout d’une carte compacte (max-w-xs, rounded-2xl, border) qui affiche `event.cover_url` (ou gradient de secours) + titre + date formatée + quantité (singulier/pluriel via i18n). Animation douce `motion-safe:animate-fade-in`. Logique métier, a11y et flux cadeau/WhatsApp inchangés.
+- `src/locales/fr/tickets.json` + `en/tickets.json` : ajout des clés `bookingTicketSingular` et `bookingTicketsPlural`.
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles avant : BookingModal.tsx 47545 o.
+- Après : BookingModal.tsx ~48867 o (+2,8 %, voulu).
+- JSON valides.
+- Commit à pousser sur FRONTEND-iA. Relecture distante à confirmer immédiatement après.
+- Non vérifié : build/typecheck/lint, QA mobile réelle, dark mode, prefers-reduced-motion, test avec événement sans couverture.
+
+### Prochaine étape
+- Vérifier visuellement le mini-billet sur 320–414 px et en dark mode (avec et sans cover_url).
+- Continuer polish a11y/responsive ou empty states sur un autre écran critique si besoin.
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.
