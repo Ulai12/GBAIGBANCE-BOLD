@@ -1447,3 +1447,27 @@ Rendre la confirmation d’achat de billet plus rassurante et professionnelle su
 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
+
+## 2027-01-01 — Polish style billet de l’aperçu succès BookingModal (P2)
+
+### Objectif
+Renforcer encore la confiance sur le parcours critique d’achat mobile. L’aperçu du billet après confirmation devient plus « billet » (séparateur en pointillés, hiérarchie claire, badge Confirmé, hauteur responsive) pour un rendu plus professionnel et rassurant sur Android d’entrée de gamme.
+
+### Changements
+- `src/components/BookingModal.tsx` : carte de confirmation améliorée (fond dark dédié, hauteur cover h-28 sm:h-24, alt text, séparateur dashed, ligne quantité + « Confirmé » en uppercase tracking). Animation motion-safe conservée. Aucune logique métier changée.
+- `src/locales/fr/tickets.json` + `en/tickets.json` : ajout de la clé `bookingConfirmed`.
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles avant : BookingModal.tsx 48867 o.
+- Après : BookingModal.tsx 49363 o (+1 %, voulu). JSON légèrement augmentés.
+- Commit `819631c` poussé sur FRONTEND-iA. Relecture distante : modifications présentes (dashed, bookingConfirmed, alt, h-28), taille cohérente, pas de placeholder.
+- Non vérifié : build/typecheck/lint, QA mobile réelle 320–414 px, dark mode, prefers-reduced-motion, test avec/sans cover_url.
+
+### Prochaine étape
+- Vérifier visuellement le style billet sur 320–414 px et en dark mode.
+- Continuer polish a11y/responsive ou empty states sur un autre écran critique si besoin.
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.
