@@ -447,28 +447,34 @@ export function BookingModal({ open, event, initialOptionId, onClose, onSuccess 
             </p>
           </div>
 
-          {/* Mini aperçu du billet — confirmation visuelle rassurante */}
-          <div className="w-full max-w-xs mx-auto overflow-hidden rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-sm motion-safe:animate-fade-in">
+          {/* Mini aperçu du billet — confirmation visuelle rassurante, style ticket */}
+          <div className="w-full max-w-xs mx-auto overflow-hidden rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1A1825] shadow-md motion-safe:animate-fade-in">
             {event.cover_url ? (
               <img
                 src={event.cover_url}
-                alt=""
-                className="w-full h-24 object-cover"
+                alt={event.title}
+                className="w-full h-28 sm:h-24 object-cover"
                 loading="eager"
                 decoding="async"
               />
             ) : (
-              <div className="w-full h-24 bg-gradient-to-br from-purple-500/20 to-[#6600FF]/30 flex items-center justify-center">
+              <div className="w-full h-28 sm:h-24 bg-gradient-to-br from-purple-500/25 to-[#6600FF]/40 flex items-center justify-center">
                 <Check className="w-8 h-8 text-purple-400" />
               </div>
             )}
-            <div className="p-3 text-left space-y-1">
-              <p className="font-bold text-sm line-clamp-2 text-[#1A1A2E] dark:text-white">{event.title}</p>
+            <div className="px-3 py-2.5 text-left space-y-1">
+              <p className="font-bold text-sm line-clamp-2 text-[#1A1A2E] dark:text-white leading-snug">{event.title}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 {new Date(event.starts_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
-                {' · '}
-                {quantity} {quantity > 1 ? t('tickets', 'bookingTicketsPlural') : t('tickets', 'bookingTicketSingular')}
               </p>
+              <div className="flex items-center justify-between pt-1.5 mt-1 border-t border-dashed border-gray-200 dark:border-white/15">
+                <span className="text-xs font-medium text-[#6600FF] dark:text-purple-300">
+                  {quantity} {quantity > 1 ? t('tickets', 'bookingTicketsPlural') : t('tickets', 'bookingTicketSingular')}
+                </span>
+                <span className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                  {t('tickets', 'bookingConfirmed')}
+                </span>
+              </div>
             </div>
           </div>
 

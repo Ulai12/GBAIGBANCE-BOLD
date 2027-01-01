@@ -167,5 +167,6 @@
   "bookingSelfTitle": "Places pour vous ou accompagnateurs",
   "bookingGiftButtonDynamic": "Offrir à {name} ({price})",
   "bookingLowStock": "Plus que {count} places",
-  "bookingLastTicket": "Dernière place !"
+  "bookingLastTicket": "Dernière place !",
+  "bookingConfirmed": "Confirmé"
 }

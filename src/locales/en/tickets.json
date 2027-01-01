@@ -167,5 +167,6 @@
   "bookingSelfTitle": "Seats for you or companions",
   "bookingGiftButtonDynamic": "Gift to {name} ({price})",
   "bookingLowStock": "Only {count} left",
-  "bookingLastTicket": "Last ticket!"
+  "bookingLastTicket": "Last ticket!",
+  "bookingConfirmed": "Confirmed"
 }
