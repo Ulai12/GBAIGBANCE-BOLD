@@ -1471,3 +1471,27 @@ Renforcer encore la confiance sur le parcours critique d’achat mobile. L’ape
 
 ## Incidents
 - Aucun. Édition locale + git push. Aucune troncature.
+
+## 2027-01-02 — Polish visuel du modal de réclamation de billet offert (P2)
+
+### Objectif
+Améliorer la confiance et la clarté du parcours de réclamation de billets cadeaux (flow critique pour les utilisateurs). Rendre le modal plus professionnel, rassurant et accessible sur mobile (Android d’entrée de gamme), avec une meilleure hiérarchie visuelle et des cibles tactiles confortables.
+
+### Changements
+- `src/screens/TicketsScreen.tsx` : modal de claim enrichi (icône Gift dans un conteneur coloré, description alignée, input plus haut min-h-48, meilleure typo, boutons min-h-48 avec micro-interaction active:scale, aria-label sur l’input, dark mode cohérent). Aucune logique métier changée.
+
+### Vérifications
+- Édition via clone git local (évite connecteur).
+- Tailles avant : TicketsScreen.tsx 22058 o.
+- Après : TicketsScreen.tsx 22556 o (+2,3 %, voulu).
+- Gift déjà importé. Pas de placeholder.
+- Commit à pousser sur FRONTEND-iA. Relecture distante à confirmer immédiatement après.
+- Non vérifié : build/typecheck/lint, QA mobile réelle 320–414 px, dark mode, prefers-reduced-motion.
+
+### Prochaine étape
+- Vérifier visuellement le modal de claim sur 320–414 px et en dark mode.
+- Continuer polish a11y/responsive ou empty states sur un autre écran critique si besoin.
+- Explorer par catégories non touché.
+
+## Incidents
+- Aucun. Édition locale + git push. Aucune troncature.
