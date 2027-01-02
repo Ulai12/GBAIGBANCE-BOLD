@@ -3,9 +3,9 @@
 Mémoire de coordination inter-agents (Frontend / Backend / QA / Sécurité / Perf).
 Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniquement.
 
-**Dernière mise à jour** : 2027-01-01
+**Dernière mise à jour** : 2027-01-02
 **Branche unique autorisée** : `FRONTEND-iA`
-**Commit de référence (HEAD)** : `eec7accb3747247c39c5989e870b4a5c894bb0e0` (docs après polish style billet sur écran de succès BookingModal)
+**Commit de référence (HEAD)** : `0073826fccf512ef58527a136e8ff3232cd33a6d` (polish visuel modal de réclamation billets cadeaux sur TicketsScreen)
 
 ---
 
@@ -56,6 +56,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | T | Indicateur stock faible dans BookingModal (badges + bannière) | **Fait** (e51f58d) |
 | U | Mini aperçu billet sur écran de succès BookingModal | **Fait** (3e3a1eb) |
 | V | Polish style billet (dashed separator, hiérarchie, alt, responsive) sur succès BookingModal | **Fait** (819631c) |
+| W | Polish visuel modal réclamation (claim) billets cadeaux sur TicketsScreen | **Fait** (0073826) |
 
 ---
 
@@ -122,6 +123,7 @@ Ne remplace pas FRONTEND_MEMORY.md ni BACKEND_MEMORY.md — les référence uniq
 | Indicateur stock faible BookingModal (badges + bannière) | **Fait** (2026-12-30, e51f58d) |
 | Mini aperçu billet écran succès BookingModal | **Fait** (2026-12-31, 3e3a1eb) |
 | Polish style billet (dashed, hiérarchie, alt, responsive) succès BookingModal | **Fait** (2027-01-01, 819631c) |
+| Polish visuel modal réclamation (claim) TicketsScreen | **Fait** (2027-01-02, 0073826) |
 
 ---
 
@@ -142,6 +144,7 @@ typecheck, lint, build, tests manuels, perf → **NON VÉRIFIÉ**.
 
 ## 9. Historique
 
+- **2027-01-02** : HEAD = 0073826fccf512ef58527a136e8ff3232cd33a6d (polish visuel modal de réclamation billets cadeaux sur TicketsScreen : icône Gift, cibles min-h-48, meilleure hiérarchie, dark mode, micro-interactions. Aucun changement de logique métier. Mise à jour FRONTEND_MEMORY. Incident placeholder temporaire résolu). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2027-01-01** : HEAD = eec7accb3747247c39c5989e870b4a5c894bb0e0 (docs FRONTEND_MEMORY after ticket-style polish). Commit applicatif 819631c : polish mini aperçu billet sur écran de succès BookingModal (séparateur dashed, meilleure hiérarchie, alt text, hauteur responsive) + clé i18n bookingConfirmed. Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-31** : HEAD = 3e3a1eb53a36e304c23608107970a27fb6f07a65 (mini aperçu billet sur écran de succès BookingModal : carte visuelle couverture + titre + date + quantité, clés i18n singular/plural). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
 - **2026-12-30** : HEAD = e51f58db7af0506da432cd234c29b5dc8345a545 (indicateur stock faible dans BookingModal : badges sur options + bannière si ≤20, clés i18n bookingLowStock/bookingLastTicket). Activation Master Architect. Mémoire orchestration synchronisée. Aucun refactor applicatif. Explorer gelé. main intacte.
